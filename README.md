@@ -6,4 +6,4 @@ Playing together uses [PeerJS](https://peerjs.com) (MIT, see LICENSE-peerjs.txt)
 
 ## Monstermuziek
 
-`muziek/` is a music maker (in Dutch): pick a style, switch parts on and off, and send the beat to the game. In the game: MUSIC, then MAKE YOUR OWN BEAT.
+`muziek/` is a music maker (in Dutch): pick a style, switch parts on and off, and send the beat to the game. In either game: MUSIC, then MAKE YOUR OWN BEAT.

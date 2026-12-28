@@ -59,6 +59,7 @@ input[type=range]{accent-color:var(--hot);height:44px;width:150px;margin:0}
 #msg{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:#12282a;padding:10px 16px;border-radius:6px;font-weight:700;z-index:9}
 #msg:empty{display:none}
 #moods{padding-bottom:18px}#moods [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#12282a}
+body.game .solo,body:not(.game) .ing{display:none!important}
 body:not(.adv) .x,body.adv .easy{display:none!important}
 #pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:760px}
 #pads>div{display:grid;gap:6px}
@@ -140,10 +141,13 @@ body:not(.adv) .x,body.adv .easy{display:none!important}
 <section class="alt"><div class="w two">
 <div><h2>In je game zetten</h2>
 <p>De loop gaat zonder hapering rond, goed voor achtergrondmuziek. <span class="x">De versie met einde klinkt uit, goed voor een overwinning of game over.</span></p>
-<div class="row"><button id="wavl" class="hot">Download loop (WAV)</button><button id="wave" class="x">Download met einde (WAV)</button></div></div>
+<button id="send" class="hot ing">Stuur naar de game</button>
+<p class="solo">Lukt downloaden niet? Tik op Kopieer code. Open in Midnight Marrow Music, dan Make your own beat, en plak de code onderaan.</p>
+<div class="row solo"><button id="wavl" class="hot">Download loop (WAV)</button><button id="wave" class="x">Download met einde (WAV)</button></div></div>
 <div><h2>Bewaren</h2>
 <p>Je liedjes staan in deze browser. <span class="x">Download ook een projectbestand als je ze zeker niet kwijt wilt, of op een ander apparaat verder wilt.</span></p>
 <div class="row"><button id="save">Bewaar liedje</button><button id="exp" class="x">Download project</button><button id="imp" class="x">Open project</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+<div class="row" style="margin-top:10px"><button id="codec">Kopieer code</button><input type="text" id="code" placeholder="Plak hier een code" aria-label="Plak hier een code" autocomplete="off" style="flex:1 1 180px"></div>
 <div id="songs"></div></div>
 </div></section>
 <section><div class="w"><button id="adv"></button></div></section>
@@ -467,6 +471,11 @@ async function give(blob,ext){
  say('Klaar: '+filename);
 }
 const wav=(id,loop)=>on(id,async b=>{const t=b.textContent;b.disabled=true;b.textContent='Even mixen…';try{await give(await render(S,loop),loop?'-loop.wav':'.wav')}catch(_){say('Downloaden is niet gelukt. Probeer het nog eens.')}b.textContent=t;b.disabled=false});
+// in de game geopend: beat mixen en doorgeven aan het muziekmenu
+if(window.name=='mmgame'&&parent!=window){document.body.classList.add('game');
+ on('send',async b=>{b.disabled=true;b.textContent='Even mixen…';if(playing)stop();try{const w=await(await render(S,true)).arrayBuffer();parent.postMessage({mm:'beat',name:S.name.trim()||'Mijn beat',wav:w},'*',[w])}catch(_){say('Versturen is niet gelukt. Probeer het nog eens.')}b.textContent='Stuur naar de game';b.disabled=false})}
+on('codec',async()=>{const c='MM1.'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));try{await navigator.clipboard.writeText(c);say('Code gekopieerd')}catch(_){$('code').value=c;$('code').select();say('Kopieer de code uit het vak')}});
+$('code').oninput=e=>{const m=e.target.value.trim().match(/^MM1\.([\w+/=]+)$/);if(!m)return;try{const x=JSON.parse(decodeURIComponent(escape(atob(m[1]))));open(x);e.target.value='';scrollTo(0,0)}catch(_){say('Deze code klopt niet helemaal')}};
 wav('wavl',true);wav('wave',false);
 on('save',()=>{const l=get(LIB)||{},had=Object.hasOwn(l,S.name);l[S.name]=S;if(put(LIB,l)){list();say((had?'Bijgewerkt: ':'Bewaard: ')+S.name)}else say('Bewaren lukt niet in deze browser. Download het project.')});
 on('exp',()=>give(new Blob([JSON.stringify(S)],{type:'application/json'}),'.json').catch(()=>say('Downloaden is niet gelukt.')));

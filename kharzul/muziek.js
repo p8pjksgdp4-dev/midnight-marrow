@@ -1,5 +1,5 @@
 /* muziek.js: eigen beats kiezen en maken. De maker zelf staat in muziek/index.html */
-{
+(()=>{'use strict';
 const MAKER=document.currentScript.dataset.maker||'muziek/index.html',KEY='kharzul-muziek',VOL='kharzul-muziekvolume';
 const load=(k,d)=>{try{return localStorage.getItem(k)??d}catch(_){return d}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
 const db=(mode,f)=>new Promise((ok,no)=>{const o=indexedDB.open('midnight-beats',1);o.onupgradeneeded=()=>o.result.createObjectStore('b');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('b',mode),q=f(t.objectStore('b'));t.oncomplete=()=>{o.result.close();ok(q.result)};t.onerror=t.onabort=()=>{o.result.close();no(t.error)}}});
@@ -47,4 +47,4 @@ Promise.all([db('readonly',s=>s.getAllKeys()),db('readonly',s=>s.getAll())]).the
 const btn=el('button','\u266B MUSIC',null,()=>{wake();draw();panel.style.display='flex';tick()});btn.id='muzbtn';
 const near=document.getElementById('settings');if(near){near.after(btn);btn.style.cssText=near.style.cssText;css.textContent+='#muzbtn{font:13px ui-monospace,Menlo,monospace;background:#1c2510;color:#e8efd0;border:2px solid #8a9a4e;border-radius:8px;padding:10px 14px;margin-top:12px}'}else $('card').append(btn);
 draw();
-}
+})();

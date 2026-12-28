@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Monstermuziek</title>
-<meta name="claude:search" content="Een muziekmaker voor games, in het Nederlands. Je kiest een stijl zoals techno, kerker of eindbaas, zet kick, hi-hat, klap, bas en melodie aan of uit met grote knoppen en downloadt de beat als WAV-loop. Wie meer wil, zet zelf noten in een raster. Pixelmonsters spelen mee op een donkergroen podium. Ook bekend als step sequencer, beat maker of chiptune maker.">
+<meta name="claude:search" content="Een muziekmaker voor games, in het Nederlands. Je kiest een stijl zoals techno, kerker of eindbaas, zet kick, hi-hat, klap, bas en melodie aan of uit met grote knoppen, laat de beat opbouwen naar een drop en downloadt de beat als WAV-loop. Wie meer wil, zet zelf noten in een raster. Pixelmonsters spelen mee op een donkergroen podium. Ook bekend als step sequencer, beat maker of chiptune maker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
@@ -70,6 +70,9 @@ body:not(.adv) .x,body.adv .easy{display:none!important}
 #pads .p[aria-pressed=true]:hover{border-color:var(--ink)}
 #pads .hit svg{animation:hop .18s}
 #speed{margin-top:20px;font-size:16px}#speed input{width:min(100%,420px)}
+#blocks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:760px;margin:12px 0}
+#blocks button{padding:6px 2px;background:var(--deep)}#blocks .cur{background:var(--hot);border-color:var(--hot);color:#241005}
+#arr[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#12282a}
 .two{display:grid;gap:28px}
 @media(min-width:800px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){#play{width:88px}#grid{grid-template-columns:28px repeat(16,minmax(0,1fr))}#grid.dr{grid-template-columns:52px repeat(16,minmax(0,1fr))}#band span{font-size:14px}}
@@ -89,6 +92,12 @@ body:not(.adv) .x,body.adv .easy{display:none!important}
 </div></div>
 <div class="alt x"><div class="w"><div id="band"></div></div></div>
 <main>
+<section class="alt"><div class="w">
+<h2>Zo verandert je beat</h2>
+<p>Tik op een deel om erheen te springen. Speelt hij door, dan is de melodie elke ronde weer een beetje anders.</p>
+<div id="blocks" role="group" aria-label="Delen van de beat"></div>
+<button id="arr"></button>
+</div></section>
 <section class="easy"><div class="w">
 <h2>Zet aan of uit</h2>
 <p>Tik op een monster om het mee te laten doen. Met Anders speelt het iets nieuws.</p>
@@ -207,14 +216,14 @@ function gen(P,b,k){ // maat b (0-7) van sfeer k; motief blijft per helft gelijk
 function make(k){
  const m=M[k],P={pr:pick(m.pr),r:[pick(m.r),pick(m.r)]};
  const parts=[...Array(8)].map((_,b)=>{if(b==4){P.pr=pick(m.pr);P.pos=9}return gen(P,b,k)});
- return{v:1,name:m.n+' '+(1+rnd(99)),mood:k,bpm:m.bpm[0]+rnd(m.bpm[1]-m.bpm[0]+1),root:rnd(12),scale:m.sc,verb:m.verb,echo:m.echo,swing:m.swing||0,dm:0,
+ return{v:1,name:m.n+' '+(1+rnd(99)),mood:k,bpm:m.bpm[0]+rnd(m.bpm[1]-m.bpm[0]+1),root:rnd(12),scale:m.sc,verb:m.verb,echo:m.echo,swing:m.swing||0,dm:0,arr:true,
   tr:[0,1,2,3].map(i=>({voice:m.v[i]||'',len:m.len[i]||1,vol:75,mute:false})),parts,order:[0,1,2,3,0,1,2,3,4,5,6,7,4,5,6,7]};
 }
 function norm(x){ // maakt elk ingelezen bestand veilig
  if(!x||!Array.isArray(x.parts)||!Array.isArray(x.order))throw Error('geen liedje');
  const own=(o,k,d)=>typeof k=='string'&&Object.hasOwn(o,k)?k:d;
  const o=x.order.slice(0,32).map(n=>clamp(n,0,7,0)|0);
- return{v:1,name:String(x.name||'Mijn liedje').slice(0,40),mood:own(M,x.mood,'kerker'),bpm:clamp(x.bpm,50,200,110),root:clamp(x.root,0,11,0)|0,scale:own(SCALES,x.scale,'mineur'),verb:clamp(x.verb,0,100,30),echo:clamp(x.echo,0,100,20),swing:clamp(x.swing,0,60,0),dm:clamp(x.dm,0,63,0)|0,
+ return{v:1,name:String(x.name||'Mijn liedje').slice(0,40),mood:own(M,x.mood,'kerker'),bpm:clamp(x.bpm,50,200,110),root:clamp(x.root,0,11,0)|0,scale:own(SCALES,x.scale,'mineur'),verb:clamp(x.verb,0,100,30),echo:clamp(x.echo,0,100,20),swing:clamp(x.swing,0,60,0),dm:clamp(x.dm,0,63,0)|0,arr:x.arr!==false,
   tr:[0,1,2,3].map(i=>{const t=x.tr?.[i]||{};return{voice:i==3?'':own(VOICES,t.voice,['blok','strijk','diep'][i]),len:clamp(t.len,1,8,2)|0,vol:clamp(t.vol,0,100,75),mute:!!t.mute}}),
   parts:[...Array(8)].map((_,p)=>[0,1,2,3].map(t=>[...Array(16)].map((_,i)=>(x.parts[p]?.[t]?.[i]|0)&(t==3?63:32767)))),order:o.length?o:[0]};
 }
@@ -236,9 +245,9 @@ function rig(c,S,raw){
   g.forEach((n,i)=>p(n.gain,S.tr[i].mute?0:T[i].g*(S.tr[i].vol/75)**1.6));p(vg.gain,S.verb/100*.8);p(eg.gain,S.echo/100*.7);p(dl.delayTime,Math.min(1.9,step(S)*3))}};
  r.set(S);return r;
 }
-function tone(r,i,t,dur,midi,v){
+function tone(r,i,t,dur,midi,v,br=1){
  const c=r.c,V=VOICES[v][1],f=440*2**((midi-69)/12),a=c.createGain(),lp=c.createBiquadFilter();
- lp.type='lowpass';if(V.q)lp.Q.value=V.q;lp.frequency.setValueAtTime(Math.min(16000,V.f*1.5+f),t);lp.frequency.setTargetAtTime(V.f*.7+f,t,.12);
+ lp.type='lowpass';if(V.q)lp.Q.value=V.q;lp.frequency.setValueAtTime(Math.min(16000,V.f*br*1.5+f),t);lp.frequency.setTargetAtTime(V.f*br*.7+f,t,.12);
  const end=t+(V.ring?V.d*2.2:Math.max(dur,V.a+.02)),stop=end+V.r*1.5,pk=.8;
  a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(pk,t+V.a);a.gain.setTargetAtTime(pk*V.s,t+V.a,V.d/2);a.gain.setTargetAtTime(0,end,V.r/4);
  lp.connect(a).connect(r.g[i]);let into=lp;if(V.dist){into=c.createWaveShaper();into.curve=curve;into.connect(lp)}
@@ -250,22 +259,41 @@ function drum(r,k,t,open){
  [()=>hit('highpass',5000,1.1,.3),()=>hit('highpass',8000,open?.17:.06,open?.32:.26),()=>{hit('bandpass',1500,.16,.8)},()=>boom(210,85,.3,.65),()=>{hit('highpass',1700,.17,.42);boom(230,130,.12,.45,'triangle')},()=>{boom(165,46,.32,1);hit('lowpass',3000,.015,.3)}][k]();
 }
 const midi=(S,i,row)=>T[i].base+S.root+SCALES[S.scale][1][row%7]+12*Math.floor(row/7);
-function bang(r,S,part,s,t){
+/* opbouw: [naam, drumbits, bas, melodie, akkoorden, helderheid] */
+const TB=[['Start',35,0,0,0,.6],['Bas erbij',35,1,0,0,.7],['Klap erbij',63,1,0,1,.8],['Alles',63,1,1,1,1.2],['Rust',0,0,1,1,.5],['Spanning',31,0,1,0,.9],['Drop',63,1,1,1,1.7],['Laatste stuk',63,1,1,0,1]];
+const GB=[['Start',3,0,0,1,.8],['Bas erbij',35,1,0,1,.9],['Melodie',35,1,1,0,1],['Alles',63,1,1,1,1.1],['Rust',0,0,1,1,.7],['Spanning',31,1,0,1,.9],['Climax',63,1,1,1,1.3],['Laatste stuk',63,1,1,0,1]];
+const blocks=S=>S.mood=='techno'?TB:GB,bars=S=>S.arr?S.order.length*Math.ceil(32/S.order.length):S.order.length;
+const blockAt=(S,b)=>Math.floor(b*8/bars(S));
+// welke lagen doen mee in dit deel; blijft er niets over, dan doet alles mee
+function layers(S,k){const B=blocks(S)[k],on=i=>!S.tr[i].mute;return B[1]&~S.dm&&on(3)||B[2]&&on(2)||B[3]&&on(0)||B[4]&&on(1)?B:['',63,1,1,1,1]}
+function view(S,bar,pass=0){ // de noten van een maat, na de opbouw
+ const p=S.parts[S.order[bar%S.order.length]];if(!S.arr)return{p,br:1};
+ const N=bars(S),k=blockAt(S,bar),B=layers(S,k),from=Math.ceil(k*N/8),to=Math.ceil((k+1)*N/8),end=bar==to-1,q=(bar-from+1)/(to-from),z=Array(16).fill(0);
+ const mel=!B[3]?z:p[0].map((_,i)=>{let m=p[0][(i+pass*6)%16];if((k==3||k==7||pass%2)&&i%3==0&&m&&m<128)m<<=7;return m});
+ let dr=p[3].map(m=>m&B[1]);
+ if(k==5&&B[0]){const every=q<=.5?4:q<1?2:1;dr=dr.map((m,i)=>m&~28|(i%every==0?16:0))} // roffel steeds sneller
+ else if(end&&B[1]==63&&p[3].some(m=>m&28))dr=dr.map((m,i)=>i>11?m&~32|(i%2||i==14?16:0):m); // overgang naar het volgende deel
+ if((k==3||k==6)&&bar==from)dr[0]|=1;
+ return{p:[mel,B[4]?p[1]:z,B[2]?p[2]:z,dr],br:B[5]*(k==5?.6+q:1)};
+}
+function bang(r,S,trs,s,t,br=1){
  const d=step(S);if(s%2)t+=d*S.swing/100;const hit=[];
- S.parts[part].forEach((tr,i)=>{const m=i==3?tr[s]&~S.dm:tr[s];if(!m||S.tr[i].mute)return;hit.push(i);if(i==3&&m&32&&S.mood=='techno')r.pump(t,d);
-  for(let row=0;row<15;row++)if(m>>row&1)i==3?drum(r,row,t,S.mood=='techno'&&s%4==2):tone(r,i,t,d*S.tr[i].len*.95,midi(S,i,row),S.tr[i].voice)});
+ trs.forEach((tr,i)=>{const m=i==3?tr[s]&~S.dm:tr[s];if(!m||S.tr[i].mute)return;hit.push(i);if(i==3&&m&32&&S.mood=='techno')r.pump(t,d);
+  for(let row=0;row<15;row++)if(m>>row&1)i==3?drum(r,row,t,S.mood=='techno'&&s%4==2):tone(r,i,t,d*S.tr[i].len*.95,midi(S,i,row),S.tr[i].voice,br)});
  return hit;
 }
 async function render(song,loop){
  const S=JSON.parse(JSON.stringify(song));
- const sr=44100,bar=16*step(S)*sr,L=Math.round(S.order.length*bar),tail=6*sr,n=L+(loop?0:tail),C=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+ const sr=44100,bar=16*step(S)*sr,N=bars(S),L=Math.round(N*bar),tail=6*sr,n=L+(loop?0:tail),C=window.OfflineAudioContext||window.webkitOfflineAudioContext;
  const mix=new C(2,1,sr).createBuffer(2,n,sr),out=[mix.getChannelData(0),mix.getChannelData(1)];
  // elk stukje een keer mixen, met galmstaart, en op zijn plekken optellen; bij een loop valt de staart terug in het begin
- await Promise.all([...new Set(S.order)].map(async p=>{
-  const c=new C(2,Math.ceil(bar)+tail,sr),r=rig(c,S,true);for(let s=0;s<16;s++)bang(r,S,p,s,s*step(S));
+ const uniq=new Map();for(let i=0;i<N;i++){const v=view(S,i),k=JSON.stringify(v);uniq.has(k)?uniq.get(k).at.push(i):uniq.set(k,{v,at:[i]})}
+ const todo=[...uniq.values()],work=async()=>{for(let u;u=todo.pop();){
+  const c=new C(2,Math.ceil(bar)+tail,sr),r=rig(c,S,true);for(let s=0;s<16;s++)bang(r,S,u.v.p,s,s*step(S),u.v.br);
   const b=await c.startRendering();
-  S.order.forEach((q,i)=>{if(q!=p)return;const at=Math.round(i*bar);for(let k=0;k<2;k++){const d=b.getChannelData(k),o=out[k];for(let j=0;j<d.length;j++){const x=at+j;if(x<n)o[x]+=d[j];else if(loop)o[x%n]+=d[j]}}});
- }));
+  for(const i of u.at){const at=Math.round(i*bar);for(let k=0;k<2;k++){const d=b.getChannelData(k),o=out[k];for(let j=0;j<d.length;j++){const x=at+j;if(x<n)o[x]+=d[j];else if(loop)o[x%n]+=d[j]}}}
+ }};
+ await Promise.all([work(),work(),work()]);
  const pre=loop?L:0,c=new C(2,pre+n,sr),src=c.createBufferSource();src.buffer=mix;src.loop=loop;src.connect(squeeze(c));src.start();
  const b=await c.startRendering(),ch=[0,1].map(k=>b.getChannelData(k).subarray(pre));
  let pk=.0001;for(const x of ch)for(let i=0;i<x.length;i++)pk=Math.max(pk,Math.abs(x[i]));
@@ -280,7 +308,7 @@ const KEY='monstermuziek',LIB='monstermuziek-liedjes';
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}};
 let S;try{S=norm(get(KEY))}catch(_){S=make('techno')}
 let past=[],future=[],tr=0,part=S.order[0],sel=-1,clip=null,only=false,adv=!!get(KEY+'-uitgebreid'),lastTag='',mt=0;
-let ac=null,R=null,timer=0,playing=false,pos=0,next=0,queue=[],shown=null;
+let ac=null,R=null,timer=0,playing=false,pos=0,pass=0,next=0,queue=[],shown=null;
 const say=t=>{$('msg').textContent=t;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',3500)};
 const mark=(tag='')=>{if(tag&&tag==lastTag)return;lastTag=tag;past.push(JSON.stringify(S));if(past.length>80)past.shift();future=[]};
 const keep=()=>{put(KEY,S);$('undo').disabled=!past.length;$('redo').disabled=!future.length;R?.set(S)};
@@ -288,22 +316,27 @@ function swap(a,b){if(!a.length)return;b.push(JSON.stringify(S));S=JSON.parse(a.
 function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();R=rig(ac,S)}if(ac.state!='running')ac.resume().catch(()=>{});return R}
 
 /* afspelen */
-function start(){audio();playing=true;pos=only?0:Math.max(0,sel)*16;next=ac.currentTime+.08;queue=[];timer=setInterval(tick,25);tick();requestAnimationFrame(look);$('play').textContent='Stop'}
+function start(){audio();playing=true;pass=0;pos=only?0:Math.max(0,sel)*16;next=ac.currentTime+.08;queue=[];timer=setInterval(tick,25);tick();requestAnimationFrame(look);$('play').textContent='Stop'}
 function stop(){playing=false;clearInterval(timer);queue=[];
  const old=R;old.g.forEach(g=>g.gain.setTargetAtTime(0,ac.currentTime,.02));R=rig(ac,S);light(null);$('play').textContent='Speel af'}
 function tick(){
  if(ac.state!='running'){next=ac.currentTime+.08;return}
  if(next<ac.currentTime-.2)next=ac.currentTime+.05; // tabblad sliep
  while(next<ac.currentTime+.18){
-  const N=only?16:S.order.length*16;pos%=N;const bar=pos>>4,p=only?part:S.order[bar],hit=bang(R,S,p,pos%16,next);
-  queue.push({t:next,s:pos%16,p,bar:only?-1:bar,hit});next+=step(S);pos++}
+  const N=only?16:bars(S)*16;if(pos>=N){pos%=N;pass++}const bar=pos>>4,p=only?part:S.order[bar%S.order.length],V=only?{p:S.parts[part],br:1}:view(S,bar,pass),hit=bang(R,S,V.p,pos%16,next,V.br);
+  queue.push({t:next,s:pos%16,p,bar:only?-1:bar%S.order.length,k:only||!S.arr?-1:blockAt(S,bar),m:V.p[3][pos%16],hit});next+=step(S);pos++}
 }
 function look(){if(!playing)return;let q;while(queue.length&&queue[0].t<=ac.currentTime)q=queue.shift();if(q)light(q);requestAnimationFrame(look)}
+function status(){ // welk deel klinkt, en welke monsters wachten nog
+ const k=shown?.k??-1,B=k<0?null:layers(S,k);
+ [...$('blocks').children].forEach((b,i)=>b.classList.toggle('cur',i==k));
+ PADS.forEach((P,i)=>{const w=B&&!(P[2]?B[1]&P[2]:B[[3,4,2][P[1]]]),t=!padOn(P)?'Uit':w?'Komt zo':'Aan',e=$('pads').children[i].querySelector('small');if(e.textContent!=t)e.textContent=t});
+}
 function light(q){
- document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));shown=q;if(!q)return;
+ document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));shown=q;status();if(!q)return;
  if(q.p==part)document.querySelectorAll(`#grid [data-s="${q.s}"]`).forEach(e=>e.classList.add('now'));
  $('order').children[q.bar]?.classList.add('now');$('parts').children[q.p]?.classList.add('now');
- const dm=S.tr[3].mute?0:S.parts[q.p][3][q.s]&~S.dm;
+ const dm=S.tr[3].mute?0:q.m&~S.dm;
  PADS.forEach(([,t,b],i)=>{if(b?dm&b:q.hit.includes(t)){const e=$('pads').children[i].firstChild;e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}});
  for(const i of q.hit){const b=$('band').children[i];b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}
 }
@@ -350,7 +383,9 @@ function draw(){
  grid();const t=S.tr[tr];
  document.body.classList.toggle('adv',adv);$('adv').textContent=adv?'Terug naar makkelijk':'Zelf noten zetten';
  [...$('moods').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==S.mood));
- PADS.forEach((P,i)=>{const e=$('pads').children[i].firstChild,on=padOn(P);e.setAttribute('aria-pressed',on);e.querySelector('small').textContent=on?'Aan':'Uit'});
+ PADS.forEach((P,i)=>{const e=$('pads').children[i].firstChild;e.setAttribute('aria-pressed',padOn(P))});
+ $('blocks').innerHTML=S.arr?blocks(S).map((b,i)=>`<button data-i="${i}">${b[0]}</button>`).join(''):'';status();
+ $('arr').textContent=S.arr?'Verandert vanzelf: aan':'Verandert vanzelf: uit';$('arr').setAttribute('aria-pressed',S.arr);
  $('bpm2').value=S.bpm;$('bpmw').textContent=S.bpm;
  [...$('band').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i==tr);b.classList.toggle('off',S.tr[i].mute)});
  [...$('parts').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==part));
@@ -362,7 +397,7 @@ function draw(){
  if(document.activeElement!=$('name'))$('name').value=S.name;
  for(const k of['bpm','root','scale','verb','echo','swing'])$(k).value=S[k];
  $('bpmv').textContent=S.bpm;$('left').disabled=sel<1;$('right').disabled=sel<0||sel>=S.order.length-1;$('del').disabled=sel<0||S.order.length<2;
- const sec=Math.round(S.order.length*16*step(S));$('time').textContent=`Duur: ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+ const sec=Math.round(bars(S)*16*step(S));$('time').textContent=`Duur: ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
  keep();
 }
 function list(){const l=get(LIB)||{},box=$('songs');box.replaceChildren(...Object.keys(l).sort().map(k=>{const d=document.createElement('div'),s=document.createElement('span'),o=document.createElement('button'),x=document.createElement('button');s.textContent=k;o.textContent='Open';x.textContent='Wis';
@@ -374,6 +409,8 @@ function open(x){const n=norm(x);mark();S=n;part=S.order[0];sel=-1;pos=0;draw();
 const on=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)f(b,b.dataset.i===undefined?-1:+b.dataset.i)});
 on('moods',b=>{mark();S=make(b.dataset.k);part=0;sel=-1;pos=0;only=false;draw();if(!playing)start()});
 on('pads',(b,i)=>b.dataset.n?otherPad(PADS[i]):togglePad(PADS[i]));
+on('arr',()=>{mark();S.arr=!S.arr;pos=0;draw()});
+on('blocks',(b,i)=>{const at=Math.ceil(i*bars(S)/8)*16;only=false;if(!playing)start();else{while(queue.length&&queue.at(-1).t>ac.currentTime)queue.pop();const old=R;old.g.forEach(g=>g.gain.setTargetAtTime(0,ac.currentTime,.02));R=rig(ac,S);next=ac.currentTime+.06}pos=at;draw()});
 on('adv',()=>{adv=!adv;put(KEY+'-uitgebreid',adv);if(only){only=false;pos=0}draw();scrollTo(0,0)});
 $('bpm2').oninput=e=>{mark('bpm');S.bpm=+e.target.value;draw()};$('bpm2').onchange=()=>lastTag='';
 on('play',()=>playing?stop():start());

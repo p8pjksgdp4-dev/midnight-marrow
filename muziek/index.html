@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Monstermuziek</title>
+<meta name="claude:search" content="Een muziekmaker voor games, in het Nederlands. Je kiest een sfeer zoals kerker of eindbaas, tikt noten in een raster voor melodie, akkoorden, bas en drums, zet stukjes op volgorde en downloadt het liedje als WAV-loop. Vier pixelmonsters spelen mee op een donkergroen podium. Ook bekend als step sequencer, beat maker of chiptune maker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f2a2c;--deep:#091c1e;--mid:#1a3f41;--line:#2f5b5c;--ink:#f6e8cb;--soft:#b9c9b8;--hot:#ff7d3b;--c:#ffd057}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Pixelify Sans",ui-monospace,monospace;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(26px,5vw,40px)}h2{font-size:24px;margin-bottom:4px}
+p{margin:0 0 12px;color:var(--soft);max-width:66ch}
+.w{max-width:1100px;margin:auto;padding-inline:16px}
+button,select,input{font:inherit;color:inherit}
+button,select,input[type=text]{min-height:44px;border:2px solid var(--line);background:var(--mid);border-radius:6px;padding:6px 14px}
+button{cursor:pointer;font-weight:700}button:hover{border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hot{background:var(--hot);border-color:var(--hot);color:#241005}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#bar{position:sticky;top:0;z-index:5;background:var(--deep);padding-block:8px;border-bottom:2px solid var(--line)}
+#bar .row{flex-wrap:nowrap}#play{flex:none;width:112px;padding-inline:4px}#name{flex:1;width:100%}
+#undo,#redo{flex:none;padding:6px 11px}
+header{padding:20px 0 0;background:var(--deep)}
+header p{margin:6px 0 14px}
+#moods{padding-bottom:4px}
+#band{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:end;margin-top:18px;border-bottom:10px solid #7a4a2b;box-shadow:0 10px #4b2b19}
+#band button{border:0;border-radius:10px 10px 0 0;background:none;padding:12px 2px 0;display:flex;flex-direction:column;align-items:center;color:var(--soft)}
+#band button[aria-pressed=true]{background:var(--mid);color:var(--ink)}
+#band svg{width:min(76%,132px);display:block;margin-top:8px;transform-origin:50% 100%}
+#band .off svg{opacity:.25}
+#band .hit svg{animation:hop .18s}
+@keyframes hop{0%{transform:scale(1.12,.84)}50%{transform:translateY(-9px) scale(.95,1.07)}}
+section{padding-block:26px}
+.alt{background:var(--deep)}
+#tools{margin-bottom:12px}
+label{display:flex;flex-direction:column;font-size:14px;color:var(--soft);gap:3px}
+label select{color:var(--ink);font-size:16px}
+input[type=range]{accent-color:var(--hot);height:44px;width:150px;margin:0}
+#grid{display:grid;grid-template-columns:34px repeat(16,minmax(0,1fr));gap:2px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#grid.dr{grid-template-columns:62px repeat(16,minmax(0,1fr))}
+#grid i{font-style:normal;font-size:13px;color:var(--soft);align-self:center;overflow:hidden}
+#grid button{min-height:0;height:26px;padding:0;border:0;border-radius:3px;background:var(--mid)}
+#grid.dr button{height:44px}
+#grid button.b{background:#285557}#grid button.root{box-shadow:inset 0 -3px #4d8583}
+#grid button.on{background:var(--c)}
+#grid button.now{filter:brightness(1.5)}
+#grid button:focus-visible{outline-offset:0;z-index:1}
+.chip{min-width:44px;padding-inline:8px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#12282a}
+.chip.now{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+#parts,#order{margin-bottom:12px}
+.set{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end}
+#songs{display:grid;gap:8px;margin-top:12px}
+#songs div{display:flex;gap:8px;align-items:center}#songs span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#msg{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:#12282a;padding:10px 16px;border-radius:6px;font-weight:700;z-index:9}
+#msg:empty{display:none}
+.two{display:grid;gap:28px}
+@media(min-width:800px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#play{width:88px}#grid{grid-template-columns:28px repeat(16,minmax(0,1fr))}#grid.dr{grid-template-columns:52px repeat(16,minmax(0,1fr))}#band span{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#band .hit svg{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Monstermuziek</h1>
+<p>Kies een sfeer en je krijgt meteen een nieuw liedje. Tik nog een keer voor een andere versie.</p>
+<div class="row" id="moods"></div>
+</div></header>
+<div id="bar"><div class="w row">
+<button id="play" class="hot">Speel af</button>
+<input type="text" id="name" maxlength="40" aria-label="Naam van je liedje">
+<button id="undo" aria-label="Ongedaan maken">↶</button><button id="redo" aria-label="Opnieuw doen">↷</button>
+</div></div>
+<div class="alt"><div class="w"><div id="band"></div></div></div>
+<main>
+<section><div class="w">
+<div class="row" id="parts" role="group" aria-label="Stukjes"></div>
+<div class="set" id="tools">
+<label id="lvoice">Geluid<select id="voice"></select></label>
+<label id="llen">Nootlengte<select id="len"><option value="1">Kort</option><option value="2">Normaal</option><option value="4">Lang</option><option value="8">Heel lang</option></select></label>
+<label>Volume<input type="range" id="vol" min="0" max="100"></label>
+<button id="mute" aria-pressed="false">Demp</button>
+<button id="only" aria-pressed="false">Herhaal alleen dit stukje</button>
+</div>
+<div id="grid" role="group" aria-label="Noten"></div>
+<div class="row" style="margin-top:12px">
+<button id="copy">Kopieer stukje</button><button id="paste" disabled>Plak</button>
+<button id="fresh">Nieuwe noten voor dit monster</button><button id="clear">Wis dit monster</button>
+</div>
+</div></section>
+<section class="alt"><div class="w">
+<h2>Volgorde van het liedje</h2>
+<p>Tik op een letter om die achteraan toe te voegen. Tik op een blokje in de rij om het te verplaatsen of weg te halen.</p>
+<div class="row" style="margin-bottom:16px"><span>Voeg toe:</span><span class="row" id="adds"></span></div>
+<div class="row" id="order" role="group" aria-label="Volgorde"></div>
+<div class="row"><button id="left">Naar links</button><button id="right">Naar rechts</button><button id="del">Haal weg</button><span id="time"></span></div>
+</div></section>
+<section><div class="w">
+<h2>Klank van het hele liedje</h2>
+<div class="set" style="margin-top:12px">
+<label><span>Tempo: <b id="bpmv"></b></span><input type="range" id="bpm" min="50" max="200"></label>
+<label>Grondtoon<select id="root"></select></label>
+<label>Toonladder<select id="scale"></select></label>
+<label>Galm<input type="range" id="verb" min="0" max="100"></label>
+<label>Echo<input type="range" id="echo" min="0" max="100"></label>
+<label>Swing<input type="range" id="swing" min="0" max="60"></label>
+</div>
+</div></section>
+<section class="alt"><div class="w two">
+<div><h2>In je game zetten</h2>
+<p>De loop gaat zonder hapering rond, goed voor achtergrondmuziek. De versie met einde klinkt uit, goed voor een overwinning of game over.</p>
+<div class="row"><button id="wavl" class="hot">Download loop (WAV)</button><button id="wave">Download met einde (WAV)</button></div></div>
+<div><h2>Bewaren</h2>
+<p>Je liedjes staan in deze browser. Download ook een projectbestand als je ze zeker niet kwijt wilt, of op een ander apparaat verder wilt.</p>
+<div class="row"><button id="save">Bewaar liedje</button><button id="exp">Download project</button><button id="imp">Open project</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+<div id="songs"></div></div>
+</div></section>
+</main>
+<div id="msg" role="status"></div>
+<script>
+{
+const $=i=>document.getElementById(i),rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)],clamp=(v,a,b,d)=>Number.isFinite(+v)&&v!==null?Math.min(b,Math.max(a,+v)):d;
+const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],LET='ABCDEFGH';
+const SCALES={mineur:['Mineur (somber)',[0,2,3,5,7,8,10]],harm:['Harmonisch mineur (duister)',[0,2,3,5,7,8,11]],frygisch:['Frygisch (dreigend)',[0,1,3,5,7,8,10]],dorisch:['Dorisch (stoer)',[0,2,3,5,7,9,10]],majeur:['Majeur (vrolijk)',[0,2,4,5,7,9,11]]};
+// golfvormen [type, verhouding, sterkte, ontstemming], aanzet, uitsterven, aanhouden, loslaten, filter
+const VOICES={
+ blok:['8-bit blok',{o:[['square',1,.5,0]],a:.004,d:.12,s:.55,r:.05,f:6000}],
+ zaag:['Synthesizer',{o:[['sawtooth',1,.4,-7],['sawtooth',1,.4,7]],a:.006,d:.2,s:.6,r:.1,f:3800}],
+ fluit:['Fluit',{o:[['sine',1,.8,0],['triangle',2,.13,0]],a:.04,d:.1,s:.8,r:.12,f:5000}],
+ bel:['Muziekdoos',{o:[['sine',1,.8,0],['sine',4,.2,0],['sine',2,.18,3]],a:.002,d:.7,s:0,r:.6,f:9000,ring:1}],
+ snaar:['Getokkelde snaar',{o:[['triangle',1,.8,0],['sawtooth',1,.25,4]],a:.003,d:.32,s:0,r:.2,f:3200,ring:1}],
+ orgel:['Orgel',{o:[['sine',1,.5,0],['sine',2,.3,0],['sine',3,.17,0],['sine',.5,.3,0]],a:.015,d:.05,s:.9,r:.09,f:7000}],
+ strijk:['Strijkers',{o:[['sawtooth',1,.3,-9],['sawtooth',1,.3,9],['triangle',1,.3,0]],a:.14,d:.2,s:.8,r:.35,f:1900}],
+ koor:['Spookkoor',{o:[['triangle',1,.5,-11],['triangle',1,.5,11],['sine',2,.14,5]],a:.2,d:.3,s:.8,r:.5,f:1300}],
+ gitaar:['Vette gitaar',{o:[['sawtooth',1,.5,-4],['sawtooth',1.5,.35,4],['square',.5,.25,0]],a:.004,d:.3,s:.6,r:.07,f:2600,dist:1}],
+ diep:['Diepe bas',{o:[['triangle',1,.8,0],['square',1,.16,0]],a:.005,d:.2,s:.7,r:.06,f:1500}],
+ grom:['Grommende bas',{o:[['sawtooth',1,.6,-6],['square',1,.35,6]],a:.005,d:.18,s:.5,r:.06,f:950}]};
+const T=[
+ {n:'Melodie',c:'#ffd057',base:60,g:.3},{n:'Akkoorden',c:'#7fe0cf',base:48,g:.17},{n:'Bas',c:'#ff8f6b',base:36,g:.42},{n:'Drums',c:'#f6e8cb',g:.85}];
+const DR=['Bekken','Hi-hat','Klap','Tom','Snare','Kick'];
+const SPR=[['............','..########..','.##########.','.##########.','.#oo####oo#.','.#oo####oo#.','.####oo####.','..########..','..#o#oo#o#..','..########..','...######...','............'],
+['....####....','..########..','.##########.','.##oo##oo##.','.##oo##oo##.','############','############','####oooo####','#####oo#####','############','##.###.##.##','#...#...#..#'],
+['.#........#.','.##......##.','.##########.','############','###o####o###','############','############','##oooooooo##','##o#oooo#o##','############','.##########.','..########..'],
+['............','............','............','.....##.....','...######...','..########..','.##oo##oo##.','.##oo##oo##.','############','###oooooo###','############','############']];
+const spr=i=>`<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${SPR[i].map((r,y)=>[...r].map((c,x)=>c=='.'?'':`<rect x="${x}" y="${y}" width="1.03" height="1.03" fill="${c=='o'?'#091c1e':T[i].c}"/>`+(c=='#'&&(r[x+1]||'.')=='.'?`<rect x="${x}" y="${y}" width="1.03" height="1.03" fill="#091c1e" opacity=".28"/>`:'')).join('')).join('')}</svg>`;
+
+/* sferen: tempo, ladder, stemmen, akkoordenschema's, drums, bas, dichtheid van de melodie */
+const M={
+ kerker:{n:'Kerker',bpm:[78,92],sc:'harm',v:['bel','strijk','diep'],len:[2,8,4],pr:[[0,5,3,4],[0,3,0,4],[0,5,1,4]],k:'x.......x.......',s:'........x.......',h:'....x.......x...',b:'x.....x.x.......',r:['x...x.x.x.......','x.....x...x...x.'],verb:55,echo:35},
+ baas:{n:'Eindbaas',bpm:[150,172],sc:'frygisch',v:['zaag','gitaar','grom'],len:[1,2,1],pr:[[0,0,1,0],[0,5,1,0],[0,1,3,1]],k:'x.x.x..xx.x.x.x.',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',b:'x.xxx.xxx.xxx.xx',ch:'x..x..x.x..x..x.',r:['x.x.x.xxx.x.x...','x..x..x.x..x..xx','xxx.x.x.xxx.x.x.'],verb:18,echo:15},
+ avontuur:{n:'Avontuur',bpm:[122,138],sc:'majeur',v:['blok','snaar','diep'],len:[2,1,2],pr:[[0,4,5,3],[0,3,5,4],[5,3,0,4]],k:'x.....x.x.......',s:'....x.......x..x',h:'x.x.x.x.x.x.x.x.',b:'x..x..x.x..x..x.',ch:'x...x...x...x...',r:['x..x..x.x.x.x...','x...x.x.x...x.x.','x.x...x.x..x..x.'],verb:22,echo:25},
+ dorp:{n:'Dorp en winkel',bpm:[98,112],sc:'majeur',v:['fluit','snaar','diep'],len:[2,1,2],pr:[[0,5,3,4],[0,3,4,0],[3,4,2,5]],k:'x.......x.......',s:'....x.......x...',h:'..x...x...x...x.',b:'x.......x.......',ch:'....x.......x...',r:['x...x.x.x.......','x.x.x...x.x.x...','x.....x.x...x...'],verb:25,echo:12,swing:28},
+ spook:{n:'Spookhuis',bpm:[64,78],sc:'harm',v:['bel','koor','orgel'],len:[4,8,8],pr:[[0,1,0,4],[0,5,4,0],[0,3,1,4]],k:'x...............',s:'',h:'............x.x.',b:'x...............',r:['x.....x.....x...','x...x...x.......','..x...x...x.....'],verb:80,echo:50},
+ sluip:{n:'Sluipen',bpm:[92,106],sc:'dorisch',v:['snaar','koor','diep'],len:[1,4,1],pr:[[0,3,0,3],[0,0,3,4],[0,6,3,0]],k:'x.........x.....',s:'....x.......x...',h:'x.xxx.x.x.xxx.x.',b:'x..x..x...x.x...',r:['..x..x..x.......','x..x....x.x.....'],verb:35,echo:40,swing:18},
+ winst:{n:'Overwinning',bpm:[132,146],sc:'majeur',v:['orgel','strijk','diep'],len:[2,4,2],pr:[[0,3,4,0],[3,4,5,0],[0,5,3,4]],k:'x...x...x...x...',s:'....x..x....x.xx',h:'x.x.x.x.x.x.x.x.',b:'x...x...x...x.x.',ch:'x.......x.......',r:['x..xx...x...x...','x.x.x...x.x.x...'],verb:35,echo:15}};
+
+const empty=()=>[0,1,2,3].map(()=>Array(16).fill(0));
+const triad=d=>[0,2,4].map(x=>(d+x)%7);
+function gen(P,b,k,only){ // maat b (0-7) van sfeer k; motief blijft per helft gelijk
+ const m=M[k],hi=b>3,d=P.pr[b%4],p=empty(),has=(s,i)=>s&&s[i]=='x';
+ let pos=P.pos??(hi?9:7);
+ const R=P.r[hi?1:0],last=b%4==3;
+ for(let i=0;i<16;i++){
+  if(has(R,i)&&!(last&&i>11)){
+   const tones=triad(d),strong=i%4==0;let best=pos+pick([-2,-1,-1,1,1,2]);
+   if(strong){const c=[];for(let r=hi?6:3;r<15;r++)if(tones.includes(r%7))c.push(r);c.sort((a,z)=>Math.abs(a-pos)-Math.abs(z-pos));best=c[rnd(Math.min(3,c.length))]}
+   pos=Math.max(hi?5:2,Math.min(14,best));p[0][i]=1<<pos;
+  }
+  if(m.ch?has(m.ch,i):i%8==0)for(const t of triad(d))p[1][i]|=1<<(t+(t<2?7:0));
+  if(has(m.b,i))p[2][i]=1<<(d+(i%8>3&&d<8&&Math.random()<.25?(d<5?4:7):0));
+  if(has(m.h,i))p[3][i]|=2;
+  if(has(m.s,i))p[3][i]|=16;
+  if(has(m.k,i))p[3][i]|=32;
+  if(last&&i>11&&m.s)p[3][i]|=i%2?8:16;
+ }
+ if(b==4)p[3][0]|=1;
+ P.pos=pos;return p;
+}
+function make(k){
+ const m=M[k],P={pr:pick(m.pr),r:[pick(m.r),pick(m.r)]};
+ const parts=[...Array(8)].map((_,b)=>{if(b==4){P.pr=pick(m.pr);P.pos=9}return gen(P,b,k)});
+ return{v:1,name:m.n+' '+(1+rnd(99)),mood:k,bpm:m.bpm[0]+rnd(m.bpm[1]-m.bpm[0]+1),root:rnd(12),scale:m.sc,verb:m.verb,echo:m.echo,swing:m.swing||0,
+  tr:[0,1,2,3].map(i=>({voice:m.v[i]||'',len:m.len[i]||1,vol:75,mute:false})),parts,order:[0,1,2,3,0,1,2,3,4,5,6,7,4,5,6,7]};
+}
+function norm(x){ // maakt elk ingelezen bestand veilig
+ if(!x||!Array.isArray(x.parts)||!Array.isArray(x.order))throw Error('geen liedje');
+ const own=(o,k,d)=>typeof k=='string'&&Object.hasOwn(o,k)?k:d;
+ const o=x.order.slice(0,32).map(n=>clamp(n,0,7,0)|0);
+ return{v:1,name:String(x.name||'Mijn liedje').slice(0,40),mood:own(M,x.mood,'kerker'),bpm:clamp(x.bpm,50,200,110),root:clamp(x.root,0,11,0)|0,scale:own(SCALES,x.scale,'mineur'),verb:clamp(x.verb,0,100,30),echo:clamp(x.echo,0,100,20),swing:clamp(x.swing,0,60,0),
+  tr:[0,1,2,3].map(i=>{const t=x.tr?.[i]||{};return{voice:i==3?'':own(VOICES,t.voice,['blok','strijk','diep'][i]),len:clamp(t.len,1,8,2)|0,vol:clamp(t.vol,0,100,75),mute:!!t.mute}}),
+  parts:[...Array(8)].map((_,p)=>[0,1,2,3].map(t=>[...Array(16)].map((_,i)=>(x.parts[p]?.[t]?.[i]|0)&(t==3?63:32767)))),order:o.length?o:[0]};
+}
+
+/* geluid: dezelfde code voor afspelen en voor downloaden */
+const curve=new Float32Array(1025).map((_,i)=>Math.tanh((i/512-1)*7)*.6);
+const step=S=>15/S.bpm;
+const cache=new WeakMap();
+function noise(c){let b=cache.get(c);if(!b){b=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=b.getChannelData(0);let s=12345;for(let i=0;i<d.length;i++){s=(s*1103515245+12345)&0x7fffffff;d[i]=s/0x3fffffff-1}cache.set(c,b)}return b}
+function squeeze(c){const o=c.createDynamicsCompressor();o.threshold.value=-12;o.ratio.value=4;o.connect(c.destination);return o}
+function rig(c,S,raw){
+ const out=raw?c.destination:squeeze(c);
+ const len=Math.floor(c.sampleRate*2.2),ir=c.createBuffer(2,len,c.sampleRate);
+ for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let s=99+ch*777;for(let i=0;i<len;i++){s=(s*1103515245+12345)&0x7fffffff;d[i]=(s/0x3fffffff-1)*(1-i/len)**3}}
+ const cv=c.createConvolver();cv.buffer=ir;const vg=c.createGain(),dl=c.createDelay(2),fb=c.createGain(),eg=c.createGain();
+ fb.gain.value=.35;cv.connect(vg).connect(out);dl.connect(fb).connect(dl);dl.connect(eg).connect(out);
+ const g=T.map((t,i)=>{const n=c.createGain();n.connect(out);const s=c.createGain();s.gain.value=i==2?.12:i==3?.3:1;n.connect(s);s.connect(cv);if(i<2)n.connect(dl);return n});
+ const r={c,g,set(S){const t=c.currentTime;const p=(a,v)=>t?a.setTargetAtTime(v,t,.02):a.value=v;
+  g.forEach((n,i)=>p(n.gain,S.tr[i].mute?0:T[i].g*(S.tr[i].vol/75)**1.6));p(vg.gain,S.verb/100*.8);p(eg.gain,S.echo/100*.7);p(dl.delayTime,Math.min(1.9,step(S)*3))}};
+ r.set(S);return r;
+}
+function tone(r,i,t,dur,midi,v){
+ const c=r.c,V=VOICES[v][1],f=440*2**((midi-69)/12),a=c.createGain(),lp=c.createBiquadFilter();
+ lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(16000,V.f*1.5+f),t);lp.frequency.setTargetAtTime(V.f*.7+f,t,.12);
+ const end=t+(V.ring?V.d*2.2:Math.max(dur,V.a+.02)),stop=end+V.r*1.5,pk=.8;
+ a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(pk,t+V.a);a.gain.setTargetAtTime(pk*V.s,t+V.a,V.d/2);a.gain.setTargetAtTime(0,end,V.r/4);
+ lp.connect(a).connect(r.g[i]);let into=lp;if(V.dist){into=c.createWaveShaper();into.curve=curve;into.connect(lp)}
+ for(const[w,q,g,dt]of V.o){const o=c.createOscillator(),n=c.createGain();o.type=w;o.frequency.value=f*q;o.detune.value=dt;n.gain.value=g;o.connect(n).connect(into);o.start(t);o.stop(stop)}
+}
+function drum(r,k,t){
+ const c=r.c,hit=(type,freq,d,v)=>{const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noise(c);s.loop=true;f.type=type;f.frequency.value=freq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(r.g[3]);s.start(t);s.stop(t+d)};
+ const boom=(a,b,d,v,w='sine')=>{const o=c.createOscillator(),g=c.createGain();o.type=w;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d*.45);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(r.g[3]);o.start(t);o.stop(t+d)};
+ [()=>hit('highpass',5000,1.1,.3),()=>hit('highpass',8000,.06,.26),()=>{hit('bandpass',1500,.16,.8)},()=>boom(210,85,.3,.65),()=>{hit('highpass',1700,.17,.42);boom(230,130,.12,.45,'triangle')},()=>{boom(165,46,.32,1);hit('lowpass',3000,.015,.3)}][k]();
+}
+const midi=(S,i,row)=>T[i].base+S.root+SCALES[S.scale][1][row%7]+12*Math.floor(row/7);
+function bang(r,S,part,s,t){
+ const d=step(S);if(s%2)t+=d*S.swing/100;const hit=[];
+ S.parts[part].forEach((tr,i)=>{const m=tr[s];if(!m||S.tr[i].mute)return;hit.push(i);
+  for(let row=0;row<15;row++)if(m>>row&1)i==3?drum(r,row,t):tone(r,i,t,d*S.tr[i].len*.95,midi(S,i,row),S.tr[i].voice)});
+ return hit;
+}
+async function render(song,loop){
+ const S=JSON.parse(JSON.stringify(song));
+ const sr=44100,bar=16*step(S)*sr,L=Math.round(S.order.length*bar),tail=6*sr,n=L+(loop?0:tail),C=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+ const mix=new C(2,1,sr).createBuffer(2,n,sr),out=[mix.getChannelData(0),mix.getChannelData(1)];
+ // elk stukje een keer mixen, met galmstaart, en op zijn plekken optellen; bij een loop valt de staart terug in het begin
+ await Promise.all([...new Set(S.order)].map(async p=>{
+  const c=new C(2,Math.ceil(bar)+tail,sr),r=rig(c,S,true);for(let s=0;s<16;s++)bang(r,S,p,s,s*step(S));
+  const b=await c.startRendering();
+  S.order.forEach((q,i)=>{if(q!=p)return;const at=Math.round(i*bar);for(let k=0;k<2;k++){const d=b.getChannelData(k),o=out[k];for(let j=0;j<d.length;j++){const x=at+j;if(x<n)o[x]+=d[j];else if(loop)o[x%n]+=d[j]}}});
+ }));
+ const pre=loop?L:0,c=new C(2,pre+n,sr),src=c.createBufferSource();src.buffer=mix;src.loop=loop;src.connect(squeeze(c));src.start();
+ const b=await c.startRendering(),ch=[0,1].map(k=>b.getChannelData(k).subarray(pre));
+ let pk=.0001;for(const x of ch)for(let i=0;i<x.length;i++)pk=Math.max(pk,Math.abs(x[i]));
+ const v=new DataView(new ArrayBuffer(44+n*4)),q=pk<.001?0:.9/pk*32767,str=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ str(0,'RIFF');v.setUint32(4,36+n*4,true);str(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,n*4,true);
+ for(let i=0,o=44;i<n;i++)for(let k=0;k<2;k++,o+=2){const fade=loop?1:Math.min(1,(n-i)/(sr*.5));v.setInt16(o,ch[k][i]*q*fade,true)}
+ return new Blob([v.buffer],{type:'audio/wav'});
+}
+
+/* toestand */
+const KEY='monstermuziek',LIB='monstermuziek-liedjes';
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}};
+let S;try{S=norm(get(KEY))}catch(_){S=make('kerker')}
+let past=[],future=[],tr=0,part=S.order[0],sel=-1,clip=null,only=false,lastTag='',mt=0;
+let ac=null,R=null,timer=0,playing=false,pos=0,next=0,queue=[],shown=null;
+const say=t=>{$('msg').textContent=t;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',3500)};
+const mark=(tag='')=>{if(tag&&tag==lastTag)return;lastTag=tag;past.push(JSON.stringify(S));if(past.length>80)past.shift();future=[]};
+const keep=()=>{put(KEY,S);$('undo').disabled=!past.length;$('redo').disabled=!future.length;R?.set(S)};
+function swap(a,b){if(!a.length)return;b.push(JSON.stringify(S));S=JSON.parse(a.pop());lastTag='';sel=-1;draw()}
+function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();R=rig(ac,S)}if(ac.state!='running')ac.resume().catch(()=>{});return R}
+
+/* afspelen */
+function start(){audio();playing=true;pos=only?0:Math.max(0,sel)*16;next=ac.currentTime+.08;queue=[];timer=setInterval(tick,25);tick();requestAnimationFrame(look);$('play').textContent='Stop'}
+function stop(){playing=false;clearInterval(timer);queue=[];
+ const old=R;old.g.forEach(g=>g.gain.setTargetAtTime(0,ac.currentTime,.02));R=rig(ac,S);light(null);$('play').textContent='Speel af'}
+function tick(){
+ if(ac.state!='running'){next=ac.currentTime+.08;return}
+ if(next<ac.currentTime-.2)next=ac.currentTime+.05; // tabblad sliep
+ while(next<ac.currentTime+.18){
+  const N=only?16:S.order.length*16;pos%=N;const bar=pos>>4,p=only?part:S.order[bar],hit=bang(R,S,p,pos%16,next);
+  queue.push({t:next,s:pos%16,p,bar:only?-1:bar,hit});next+=step(S);pos++}
+}
+function look(){if(!playing)return;let q;while(queue.length&&queue[0].t<=ac.currentTime)q=queue.shift();if(q)light(q);requestAnimationFrame(look)}
+function light(q){
+ document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));shown=q;if(!q)return;
+ if(q.p==part)document.querySelectorAll(`#grid [data-s="${q.s}"]`).forEach(e=>e.classList.add('now'));
+ $('order').children[q.bar]?.classList.add('now');$('parts').children[q.p]?.classList.add('now');
+ for(const i of q.hit){const b=$('band').children[i];b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}
+}
+
+/* tekenen */
+const opt=o=>Object.entries(o).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+const letters=(f)=>[...LET].map((l,i)=>`<button class="chip" data-i="${i}" ${f(i)}>${l}</button>`).join('');
+$('moods').innerHTML=Object.entries(M).map(([k,m])=>`<button data-k="${k}">${m.n}</button>`).join('');
+$('band').innerHTML=T.map((t,i)=>`<button data-i="${i}"><span>${t.n}</span>${spr(i)}</button>`).join('');
+$('voice').innerHTML=opt(VOICES);$('scale').innerHTML=opt(SCALES);$('root').innerHTML=NOTES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+$('parts').innerHTML=letters(i=>`aria-label="Stukje ${LET[i]}"`);$('adds').innerHTML=letters(i=>`aria-label="Voeg ${LET[i]} toe"`);
+let shape='';
+function grid(){
+ const g=$('grid'),rows=tr==3?DR.map((_,i)=>i):[...Array(15)].map((_,i)=>14-i),key=tr+S.scale+S.root;
+ if(key!=shape){shape=key;g.className=tr==3?'dr':'';g.style.setProperty('--c',T[tr].c);
+  g.innerHTML=rows.map((r,y)=>{const n=tr==3?DR[r]:NOTES[midi(S,tr,r)%12];return`<i>${n}</i>`+[...Array(16)].map((_,s)=>`<button data-r="${r}" data-s="${s}" data-y="${y}" tabindex="${y+s?-1:0}" aria-label="${n}, tel ${s+1}" class="${(s>>2)%2?'':'b'}${tr<3&&r%7==0?' root':''}"></button>`).join('')}).join('')}
+ g.querySelectorAll('button').forEach(b=>{const on=S.parts[part][tr][b.dataset.s]>>b.dataset.r&1;b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',!!on)});
+}
+function draw(){
+ grid();const t=S.tr[tr];
+ [...$('band').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i==tr);b.classList.toggle('off',S.tr[i].mute)});
+ [...$('parts').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==part));
+ $('order').innerHTML=S.order.map((p,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i==sel}" aria-label="Plek ${i+1}: stukje ${LET[p]}">${LET[p]}</button>`).join('');
+ $('lvoice').hidden=$('llen').hidden=tr==3;$('lvoice').style.display=$('llen').style.display=tr==3?'none':'';
+ if(tr<3){$('voice').value=t.voice;$('len').value=[1,2,4,8].reduce((a,b)=>b<=t.len?b:a)}
+ $('vol').value=t.vol;$('mute').setAttribute('aria-pressed',t.mute);$('mute').textContent=t.mute?'Zet weer aan':'Demp';
+ $('only').textContent=only?'Speel weer het hele liedje':'Herhaal alleen dit stukje';$('only').setAttribute('aria-pressed',only);
+ if(document.activeElement!=$('name'))$('name').value=S.name;
+ for(const k of['bpm','root','scale','verb','echo','swing'])$(k).value=S[k];
+ $('bpmv').textContent=S.bpm;$('left').disabled=sel<1;$('right').disabled=sel<0||sel>=S.order.length-1;$('del').disabled=sel<0||S.order.length<2;
+ const sec=Math.round(S.order.length*16*step(S));$('time').textContent=`Duur: ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+ keep();
+}
+function list(){const l=get(LIB)||{},box=$('songs');box.replaceChildren(...Object.keys(l).sort().map(k=>{const d=document.createElement('div'),s=document.createElement('span'),o=document.createElement('button'),x=document.createElement('button');s.textContent=k;o.textContent='Open';x.textContent='Wis';
+ o.onclick=()=>{try{open(l[k])}catch(_){say('Dit liedje kan niet geopend worden')}};
+ x.onclick=()=>{if(x.textContent=='Wis'){x.textContent='Zeker?';setTimeout(()=>x.textContent='Wis',3000)}else{const n=get(LIB)||{};delete n[k];put(LIB,n);list()}};d.append(s,o,x);return d}))}
+function open(x){const n=norm(x);mark();S=n;part=S.order[0];sel=-1;pos=0;draw();say('Geopend: '+S.name)}
+
+/* bediening */
+const on=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)f(b,b.dataset.i===undefined?-1:+b.dataset.i)});
+on('moods',b=>{mark();S=make(b.dataset.k);part=0;sel=-1;pos=0;only=false;draw();if(!playing)start()});
+on('play',()=>playing?stop():start());
+on('undo',()=>swap(past,future));on('redo',()=>swap(future,past));
+on('band',(b,i)=>{tr=i;draw()});on('parts',(b,i)=>{part=i;draw()});
+on('only',()=>{only=!only;pos=0;draw();if(only&&!playing)start()});
+on('mute',()=>{mark();S.tr[tr].mute=!S.tr[tr].mute;draw()});
+on('copy',()=>{clip=JSON.stringify(S.parts[part]);$('paste').disabled=false;say(`Stukje ${LET[part]} gekopieerd. Kies een ander stukje en plak.`)});
+on('paste',()=>{mark();S.parts[part]=JSON.parse(clip);draw()});
+on('clear',()=>{mark();S.parts[part][tr]=Array(16).fill(0);draw()});
+on('fresh',()=>{mark();const m=M[S.mood],ds=[];
+ // blijf bij het akkoord dat al in dit stukje zit
+ const q=S.parts[part][1].find(x=>x)||0,rows=[...Array(15).keys()].filter(r=>q>>r&1).map(r=>r%7);let d=[0,1,2,3,4,5,6].find(d=>triad(d).every(t=>rows.includes(t)));
+ if(tr==1||d===undefined)d=pick([0,3,4,5]);
+ const n=gen({pr:[d,d,d,d],r:[pick(m.r),pick(m.r)]},part,S.mood)[tr];
+ if(tr==3)for(let i=0;i<16;i++){if(Math.random()<.14)n[i]^=pick([2,8,4,32])}
+ if(tr==2)for(let i=0;i<16;i++)if(n[i]&&i&&Math.random()<.4)n[i]=1<<(d+pick([0,2,4,7]));
+ S.parts[part][tr]=n;draw()});
+on('adds',(b,i)=>{if(S.order.length>=32)return say('Meer dan 32 blokjes past niet');mark();S.order.push(i);draw()});
+on('order',(b,i)=>{sel=sel==i?-1:i;part=S.order[i];draw();$('order').children[i].focus()});
+const move=d=>{mark();const[x]=S.order.splice(sel,1);sel+=d;S.order.splice(sel,0,x);draw()};
+on('left',()=>move(-1));on('right',()=>move(1));on('del',()=>{mark();S.order.splice(sel,1);sel=-1;draw()});
+for(const k of['bpm','root','verb','echo','swing'])$(k).oninput=e=>{mark(k);S[k]=+e.target.value;draw()};
+$('scale').onchange=e=>{mark();S.scale=e.target.value;draw()};
+$('voice').onchange=e=>{mark();S.tr[tr].voice=e.target.value;draw();if(!playing)tone(audio(),tr,ac.currentTime+.03,.4,midi(S,tr,7),S.tr[tr].voice)};
+$('len').onchange=e=>{mark();S.tr[tr].len=+e.target.value;draw()};
+$('vol').oninput=e=>{mark('vol'+tr);S.tr[tr].vol=+e.target.value;draw()};
+for(const k of['bpm','root','verb','echo','swing','vol'])$(k).addEventListener('change',()=>lastTag='');
+$('name').oninput=e=>{mark('name');S.name=e.target.value;keep()};$('name').onblur=()=>{lastTag='';if(!S.name.trim())S.name='Mijn liedje';draw()};
+
+let paint=null;
+function cell(b,v){const a=S.parts[part][tr],s=+b.dataset.s,r=+b.dataset.r;if((a[s]>>r&1)==v)return;a[s]^=1<<r;b.classList.toggle('on',!!v);b.setAttribute('aria-pressed',!!v);
+ if(v){const t=audio();if(!playing)tr==3?drum(t,r,ac.currentTime+.02):tone(t,tr,ac.currentTime+.02,step(S)*S.tr[tr].len,midi(S,tr,r),S.tr[tr].voice)}}
+const flip=b=>{mark();const v=b.classList.contains('on')?0:1;cell(b,v);return v};
+const G=$('grid');
+// vinger: tik of veeg opzij om noten te zetten, veeg omhoog om te scrollen
+G.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||e.button)return;paint={b,v:null,id:e.pointerId};if(e.pointerType=='mouse')paint.v=flip(b);try{G.setPointerCapture(e.pointerId)}catch(_){}});
+G.addEventListener('pointermove',e=>{if(!paint||e.pointerId!=paint.id)return;const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('#grid button');if(!b||(b==paint.b&&paint.v===null))return;if(paint.v===null){if(b.dataset.s==paint.b.dataset.s)return;paint.v=flip(paint.b)}cell(b,paint.v)});
+G.addEventListener('pointerup',e=>{if(!paint||e.pointerId!=paint.id)return;if(paint.v===null)flip(paint.b);paint=null;keep()});
+G.addEventListener('pointercancel',()=>{paint=null;keep()});
+G.addEventListener('keydown',e=>{const b=e.target.closest('button');if(!b)return;const D={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
+ if(D){e.preventDefault();const n=G.querySelector(`[data-y="${+b.dataset.y+D[0]}"][data-s="${+b.dataset.s+D[1]}"]`);if(n){b.tabIndex=-1;n.tabIndex=0;n.focus()}}
+ else if(e.key=='Enter'||e.key==' '){e.preventDefault();e.stopPropagation();if(!e.repeat){flip(b);keep()}}});
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)&&e.target.type!='range')return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z'){e.preventDefault();e.shiftKey?swap(future,past):swap(past,future)}
+ else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();playing?stop():start()}});
+
+/* bestanden */
+const DL=window.claude?.use?Promise.resolve(window.claude.use('downloads')).catch(()=>null):null;
+async function give(blob,ext){
+ const filename=(S.name.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'liedje').toLowerCase()+ext;
+ if(DL){const d=await DL;if(!d)return say('Downloaden kan in deze weergave niet');await d.save({filename,data:blob})}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+ say('Klaar: '+filename);
+}
+const wav=(id,loop)=>on(id,async b=>{const t=b.textContent;b.disabled=true;b.textContent='Even mixen…';try{await give(await render(S,loop),loop?'-loop.wav':'.wav')}catch(_){say('Downloaden is niet gelukt. Probeer het nog eens.')}b.textContent=t;b.disabled=false});
+wav('wavl',true);wav('wave',false);
+on('save',()=>{const l=get(LIB)||{},had=Object.hasOwn(l,S.name);l[S.name]=S;if(put(LIB,l)){list();say((had?'Bijgewerkt: ':'Bewaard: ')+S.name)}else say('Bewaren lukt niet in deze browser. Download het project.')});
+on('exp',()=>give(new Blob([JSON.stringify(S)],{type:'application/json'}),'.json').catch(()=>say('Downloaden is niet gelukt.')));
+on('imp',()=>$('file').click());
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{open(JSON.parse(await f.text()))}catch(_){say('Dit is geen Monstermuziek-project')}};
+draw();list();
+}
+</script>
+</body>
+</html>

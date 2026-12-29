@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Monstermuziek</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512.png"><meta name="apple-mobile-web-app-title" content="Monstermuziek">
-<meta name="claude:search" content="Een muziekmaker voor games, in het Nederlands. Je kiest een stijl zoals techno, kerker of eindbaas, zet kick, hi-hat, klap, bas en melodie aan of uit met grote knoppen, laat de beat opbouwen naar een drop en downloadt de beat als WAV-loop. Wie meer wil, zet zelf noten in een raster. Pixelmonsters spelen mee op een donkergroen podium. Ook bekend als step sequencer, beat maker of chiptune maker.">
+<meta name="claude:search" content="Een muziekmaker voor games, in het Nederlands. Je kiest een stijl zoals techno, kerker of eindbaas, zet kick, hi-hat, klap, bas en melodie aan of uit met grote knoppen, neemt eigen mondgeluiden of een geneuriede melodie op, laat de beat opbouwen naar een drop en downloadt de beat als WAV-loop. Wie meer wil, zet zelf noten in een raster. Pixelmonsters spelen mee op een donkergroen podium. Ook bekend als step sequencer, beat maker of chiptune maker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
@@ -75,6 +75,15 @@ body:not(.adv) .x,body.adv .easy{display:none!important}
 #blocks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:760px;margin:12px 0}
 #blocks button{padding:6px 2px;background:var(--deep)}#blocks .cur{background:var(--hot);border-color:var(--hot);color:#241005}
 #arr[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#12282a}
+#mouth{display:grid;gap:10px;max-width:760px}
+#mouth>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);border-radius:10px;padding:10px 12px}
+#mouth b{flex:1 1 170px;font-size:18px;line-height:1.25}#mouth small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+#mouth .has{outline:2px solid var(--c,#ffd057)}#mouth label{flex:1 1 130px}#mouth input{width:100%}
+#ears{flex-direction:row;align-items:center;gap:10px;font-size:16px;margin-top:14px;min-height:44px}#ears input{width:24px;height:24px;accent-color:var(--hot)}
+#rec{position:fixed;inset:0;z-index:20;background:#091c1ef5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center}
+#rec.on{display:flex}#big{font:700 clamp(64px,24vw,150px)/1 "Pixelify Sans",ui-monospace,monospace;color:var(--hot)}#hint{font-size:20px;margin:0;color:var(--ink)}
+#beats{display:flex;gap:6px}#beats i{width:14px;height:26px;background:var(--mid);border-radius:3px}#beats i.f{background:var(--hot)}
+#lev{width:min(300px,80%);height:12px;background:var(--mid);border-radius:6px;overflow:hidden}#lev i{display:block;height:100%;width:0;background:#ffd057}
 .two{display:grid;gap:28px}
 @media(min-width:800px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){#play{width:88px}#grid{grid-template-columns:28px repeat(16,minmax(0,1fr))}#grid.dr{grid-template-columns:52px repeat(16,minmax(0,1fr))}#band span{font-size:14px}}
@@ -128,6 +137,13 @@ body:not(.adv) .x,body.adv .easy{display:none!important}
 <div class="row" id="order" role="group" aria-label="Volgorde"></div>
 <div class="row"><button id="left">Naar links</button><button id="right">Naar rechts</button><button id="del">Haal weg</button><span id="time"></span></div>
 </div></section>
+<section class="alt"><div class="w">
+<h2>Maak muziek met je mond</h2>
+<p>Tik op Neem op en doe het geluid. Of kies met Bestand een opname die je al hebt.</p>
+<div id="mouth"></div>
+<label id="ears"><input type="checkbox" id="phones"> Ik heb oortjes in: speel de beat mee tijdens het opnemen</label>
+<input type="file" id="sfile" accept="audio/*,.m4a,.mp3,.wav" hidden>
+</div></section>
 <section class="x"><div class="w">
 <h2>Klank van het hele liedje</h2>
 <div class="set" style="margin-top:12px">
@@ -153,6 +169,7 @@ body:not(.adv) .x,body.adv .easy{display:none!important}
 </div></section>
 <section><div class="w"><button id="adv"></button></div></section>
 </main>
+<div id="rec" role="dialog" aria-label="Opnemen"><p id="hint"></p><div id="big"></div><div id="lev"><i></i></div><div id="beats"></div><button id="halt">Stop</button></div>
 <div id="msg" role="status"></div>
 <script>
 {
@@ -221,14 +238,15 @@ function gen(P,b,k){ // maat b (0-7) van sfeer k; motief blijft per helft gelijk
 function make(k){
  const m=M[k],P={pr:pick(m.pr),r:[pick(m.r),pick(m.r)]};
  const parts=[...Array(8)].map((_,b)=>{if(b==4){P.pr=pick(m.pr);P.pos=9}return gen(P,b,k)});
- return{v:1,name:m.n+' '+(1+rnd(99)),mood:k,bpm:m.bpm[0]+rnd(m.bpm[1]-m.bpm[0]+1),root:rnd(12),scale:m.sc,verb:m.verb,echo:m.echo,swing:m.swing||0,dm:0,arr:true,
+ return{v:1,name:m.n+' '+(1+rnd(99)),mood:k,bpm:m.bpm[0]+rnd(m.bpm[1]-m.bpm[0]+1),root:rnd(12),scale:m.sc,verb:m.verb,echo:m.echo,swing:m.swing||0,dm:0,arr:true,mouth:{},voice:null,
   tr:[0,1,2,3].map(i=>({voice:m.v[i]||'',len:m.len[i]||1,vol:75,mute:false})),parts,order:[0,1,2,3,0,1,2,3,4,5,6,7,4,5,6,7]};
 }
+const sid=v=>typeof v=='string'&&/^s\w{4,30}$/.test(v);
 function norm(x){ // maakt elk ingelezen bestand veilig
  if(!x||!Array.isArray(x.parts)||!Array.isArray(x.order))throw Error('geen liedje');
  const own=(o,k,d)=>typeof k=='string'&&Object.hasOwn(o,k)?k:d;
  const o=x.order.slice(0,32).map(n=>clamp(n,0,7,0)|0);
- return{v:1,name:String(x.name||'Mijn liedje').slice(0,40),mood:own(M,x.mood,'kerker'),bpm:clamp(x.bpm,50,200,110),root:clamp(x.root,0,11,0)|0,scale:own(SCALES,x.scale,'mineur'),verb:clamp(x.verb,0,100,30),echo:clamp(x.echo,0,100,20),swing:clamp(x.swing,0,60,0),dm:clamp(x.dm,0,63,0)|0,arr:x.arr!==false,
+ return{v:1,name:String(x.name||'Mijn liedje').slice(0,40),mood:own(M,x.mood,'kerker'),bpm:clamp(x.bpm,50,200,110),root:clamp(x.root,0,11,0)|0,scale:own(SCALES,x.scale,'mineur'),verb:clamp(x.verb,0,100,30),echo:clamp(x.echo,0,100,20),swing:clamp(x.swing,0,60,0),dm:clamp(x.dm,0,63,0)|0,arr:x.arr!==false,mouth:Object.fromEntries(['k','h','c'].filter(k=>sid(x.mouth?.[k])).map(k=>[k,x.mouth[k]])),voice:sid(x.voice?.id)?{id:x.voice.id,bpm:clamp(x.voice.bpm,50,200,120),vol:clamp(x.voice.vol,0,100,75),shift:clamp(x.voice.shift,-300,300,0),on:x.voice.on!==false}:null,
   tr:[0,1,2,3].map(i=>{const t=x.tr?.[i]||{};return{voice:i==3?'':own(VOICES,t.voice,['blok','strijk','diep'][i]),len:clamp(t.len,1,8,2)|0,vol:clamp(t.vol,0,100,75),mute:!!t.mute}}),
   parts:[...Array(8)].map((_,p)=>[0,1,2,3].map(t=>[...Array(16)].map((_,i)=>(x.parts[p]?.[t]?.[i]|0)&(t==3?63:32767)))),order:o.length?o:[0]};
 }
@@ -246,7 +264,8 @@ function rig(c,S,raw){
  const cv=c.createConvolver();cv.buffer=ir;const vg=c.createGain(),dl=c.createDelay(2),fb=c.createGain(),eg=c.createGain();
  fb.gain.value=.35;cv.connect(vg).connect(out);dl.connect(fb).connect(dl);dl.connect(eg).connect(out);
  const ducks=[],g=T.map((t,i)=>{const n=c.createGain(),k=c.createGain();n.connect(k).connect(out);ducks.push(k.gain);const s=c.createGain();s.gain.value=i==2?.12:i==3?.3:1;k.connect(s);s.connect(cv);if(i<2)k.connect(dl);return n});
- const r={c,g,pump(t,d){for(const a of ducks.slice(0,3)){a.setTargetAtTime(.25,t,.004);a.setTargetAtTime(1,t+.05,d*.9)}},set(S){const t=c.currentTime;const p=(a,v)=>t?a.setTargetAtTime(v,t,.02):a.value=v;
+ const vo=c.createGain();vo.connect(out);const vs=c.createGain();vs.gain.value=.25;vo.connect(vs).connect(cv);
+ const r={c,g,vo,S,pump(t,d){for(const a of ducks.slice(0,3)){a.setTargetAtTime(.25,t,.004);a.setTargetAtTime(1,t+.05,d*.9)}},set(S){r.S=S;const t=c.currentTime;const p=(a,v)=>t?a.setTargetAtTime(v,t,.02):a.value=v;p(vo.gain,S.voice?.on?1.1*(S.voice.vol/75)**1.6:0);
   g.forEach((n,i)=>p(n.gain,S.tr[i].mute?0:T[i].g*(S.tr[i].vol/75)**1.6));p(vg.gain,S.verb/100*.8);p(eg.gain,S.echo/100*.7);p(dl.delayTime,Math.min(1.9,step(S)*3))}};
  r.set(S);return r;
 }
@@ -258,7 +277,17 @@ function tone(r,i,t,dur,midi,v,br=1){
  lp.connect(a).connect(r.g[i]);let into=lp;if(V.dist){into=c.createWaveShaper();into.curve=curve;into.connect(lp)}
  for(const[w,q,g,dt]of V.o){const o=c.createOscillator(),n=c.createGain();o.type=w;o.frequency.value=f*q;o.detune.value=dt;n.gain.value=g;o.connect(n).connect(into);o.start(t);o.stop(stop)}
 }
+/* eigen opnames: id -> {pcm, sr}. PAD = extra ruimte voor en na de vier maten van je stem */
+const SAM=new Map(),PAD=.35,MK={5:'k',1:'h',2:'c',4:'c'};
+const sbuf=id=>{const x=SAM.get(id);if(!x)return null;if(!x.b){x.b=new AudioBuffer({numberOfChannels:1,length:x.pcm.length,sampleRate:x.sr});x.b.copyToChannel(x.pcm,0)}return x.b};
+const hasVoice=S=>!!(S.voice&&S.voice.on&&SAM.has(S.voice.id));
+function voice(r,S,q,t){ // maat q (0-3) van je stem, met een korte overvloei zodat maten naadloos aansluiten
+ const V=S.voice,b=sbuf(V.id);if(!b)return;const rate=S.bpm/V.bpm,len=16*step(S),f=.012,n=r.c.createBufferSource(),g=r.c.createGain();
+ n.buffer=b;n.playbackRate.value=rate;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+f);g.gain.setValueAtTime(1,t+len);g.gain.linearRampToValueAtTime(0,t+len+f);
+ n.connect(g).connect(r.vo);n.start(t,Math.max(0,PAD+q*240/V.bpm-V.shift/1000));n.stop(t+len+f+.01)}
 function drum(r,k,t,open){
+ const own=sbuf(r.S.mouth?.[MK[k]]);
+ if(own){const n=r.c.createBufferSource(),g=r.c.createGain();n.buffer=own;g.gain.value={k:1.15,h:.55,c:.95}[MK[k]];n.connect(g).connect(r.g[3]);n.start(t);return}
  const c=r.c,hit=(type,freq,d,v)=>{const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noise(c);s.loop=true;f.type=type;f.frequency.value=freq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(r.g[3]);s.start(t);s.stop(t+d)};
  const boom=(a,b,d,v,w='sine')=>{const o=c.createOscillator(),g=c.createGain();o.type=w;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d*.45);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(r.g[3]);o.start(t);o.stop(t+d)};
  [()=>hit('highpass',5000,1.1,.3),()=>hit('highpass',8000,open?.17:.06,open?.32:.26),()=>{hit('bandpass',1500,.16,.8)},()=>boom(210,85,.3,.65),()=>{hit('highpass',1700,.17,.42);boom(230,130,.12,.45,'triangle')},()=>{boom(165,46,.32,1);hit('lowpass',3000,.015,.3)}][k]();
@@ -267,21 +296,23 @@ const midi=(S,i,row)=>T[i].base+S.root+SCALES[S.scale][1][row%7]+12*Math.floor(r
 /* opbouw: [naam, drumbits, bas, melodie, akkoorden, helderheid] */
 const TB=[['Start',35,0,0,0,.6],['Bas erbij',35,1,0,0,.7],['Klap erbij',63,1,0,1,.8],['Alles',63,1,1,1,1.2],['Rust',0,0,1,1,.5],['Spanning',31,0,1,0,.9],['Drop',63,1,1,1,1.7],['Laatste stuk',63,1,1,0,1]];
 const GB=[['Start',3,0,0,1,.8],['Bas erbij',35,1,0,1,.9],['Melodie',35,1,1,0,1],['Alles',63,1,1,1,1.1],['Rust',0,0,1,1,.7],['Spanning',31,1,0,1,.9],['Climax',63,1,1,1,1.3],['Laatste stuk',63,1,1,0,1]];
+[TB,GB].forEach(B=>B.forEach((b,k)=>b.push([0,0,1,1,1,0,1,1][k])));
 const blocks=S=>S.mood=='techno'?TB:GB,bars=S=>S.arr?S.order.length*Math.ceil(32/S.order.length):S.order.length;
 const blockAt=(S,b)=>Math.floor(b*8/bars(S));
 // welke lagen doen mee in dit deel; blijft er niets over, dan doet alles mee
-function layers(S,k){const B=blocks(S)[k],on=i=>!S.tr[i].mute;return B[1]&~S.dm&&on(3)||B[2]&&on(2)||B[3]&&on(0)||B[4]&&on(1)?B:['',63,1,1,1,1]}
+function layers(S,k){const B=blocks(S)[k],on=i=>!S.tr[i].mute;return B[1]&~S.dm&&on(3)||B[2]&&on(2)||B[3]&&on(0)||B[4]&&on(1)||B[6]&&hasVoice(S)?B:['',63,1,1,1,1,1]}
 function view(S,bar,pass=0){ // de noten van een maat, na de opbouw
- const p=S.parts[S.order[bar%S.order.length]];if(!S.arr)return{p,br:1};
+ const p=S.parts[S.order[bar%S.order.length]];const vq=hasVoice(S)?bar%4:-1;if(!S.arr)return{p,br:1,vo:vq};
  const N=bars(S),k=blockAt(S,bar),B=layers(S,k),from=Math.ceil(k*N/8),to=Math.ceil((k+1)*N/8),end=bar==to-1,q=(bar-from+1)/(to-from),z=Array(16).fill(0);
  const mel=!B[3]?z:p[0].map((_,i)=>{let m=p[0][(i+pass*6)%16];if((k==3||k==7||pass%2)&&i%3==0&&m&&m<128)m<<=7;return m});
  let dr=p[3].map(m=>m&B[1]);
  if(k==5&&B[0]){const every=q<=.5?4:q<1?2:1;dr=dr.map((m,i)=>m&~28|(i%every==0?16:0))} // roffel steeds sneller
  else if(end&&B[1]==63&&p[3].some(m=>m&28))dr=dr.map((m,i)=>i>11?m&~32|(i%2||i==14?16:0):m); // overgang naar het volgende deel
  if((k==3||k==6)&&bar==from)dr[0]|=1;
- return{p:[mel,B[4]?p[1]:z,B[2]?p[2]:z,dr],br:B[5]*(k==5?.6+q:1)};
+ return{p:[mel,B[4]?p[1]:z,B[2]?p[2]:z,dr],br:B[5]*(k==5?.6+q:1),vo:B[6]?vq:-1};
 }
-function bang(r,S,trs,s,t,br=1){
+function bang(r,S,trs,s,t,br=1,vo=-1){
+ if(s==0&&vo>=0)voice(r,S,vo,t);
  const d=step(S);if(s%2)t+=d*S.swing/100;const hit=[];
  trs.forEach((tr,i)=>{const m=i==3?tr[s]&~S.dm:tr[s];if(!m||S.tr[i].mute)return;hit.push(i);if(i==3&&m&32&&S.mood=='techno')r.pump(t,d);
   for(let row=0;row<15;row++)if(m>>row&1)i==3?drum(r,row,t,S.mood=='techno'&&s%4==2):tone(r,i,t,d*S.tr[i].len*.95,midi(S,i,row),S.tr[i].voice,br)});
@@ -294,7 +325,7 @@ async function render(song,loop){
  // elk stukje een keer mixen, met galmstaart, en op zijn plekken optellen; bij een loop valt de staart terug in het begin
  const uniq=new Map();for(let i=0;i<N;i++){const v=view(S,i),k=JSON.stringify(v);uniq.has(k)?uniq.get(k).at.push(i):uniq.set(k,{v,at:[i]})}
  const todo=[...uniq.values()],work=async()=>{for(let u;u=todo.pop();){
-  const c=new C(2,Math.ceil(bar)+tail,sr),r=rig(c,S,true);for(let s=0;s<16;s++)bang(r,S,u.v.p,s,s*step(S),u.v.br);
+  const c=new C(2,Math.ceil(bar)+tail,sr),r=rig(c,S,true);for(let s=0;s<16;s++)bang(r,S,u.v.p,s,s*step(S),u.v.br,u.v.vo);
   const b=await c.startRendering();
   for(const i of u.at){const at=Math.round(i*bar);for(let k=0;k<2;k++){const d=b.getChannelData(k),o=out[k];for(let j=0;j<d.length;j++){const x=at+j;if(x<n)o[x]+=d[j];else if(loop)o[x%n]+=d[j]}}}
  }};
@@ -312,7 +343,7 @@ async function render(song,loop){
 const KEY='monstermuziek',LIB='monstermuziek-liedjes';
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}};
 let S;try{S=norm(get(KEY))}catch(_){S=make('techno')}
-let past=[],future=[],tr=0,part=S.order[0],sel=-1,clip=null,only=false,adv=!!get(KEY+'-uitgebreid'),lastTag='',mt=0;
+let past=[],future=[],tr=0,part=S.order[0],sel=-1,clip=null,only=false,recording=false,adv=!!get(KEY+'-uitgebreid'),lastTag='',mt=0;
 let ac=null,R=null,timer=0,playing=false,pos=0,pass=0,next=0,queue=[],shown=null;
 const say=t=>{$('msg').textContent=t;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',3500)};
 const mark=(tag='')=>{if(tag&&tag==lastTag)return;lastTag=tag;past.push(JSON.stringify(S));if(past.length>80)past.shift();future=[]};
@@ -321,14 +352,14 @@ function swap(a,b){if(!a.length)return;b.push(JSON.stringify(S));S=JSON.parse(a.
 function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();R=rig(ac,S)}if(ac.state!='running')ac.resume().catch(()=>{});return R}
 
 /* afspelen */
-function start(){audio();playing=true;pass=0;pos=only?0:Math.max(0,sel)*16;next=ac.currentTime+.08;queue=[];timer=setInterval(tick,25);tick();requestAnimationFrame(look);$('play').textContent='Stop'}
+function start(at,p){audio();playing=true;pass=0;pos=p??(only?0:Math.max(0,sel)*16);next=at||ac.currentTime+.08;queue=[];timer=setInterval(tick,25);tick();requestAnimationFrame(look);$('play').textContent='Stop'}
 function stop(){playing=false;clearInterval(timer);queue=[];
  const old=R;old.g.forEach(g=>g.gain.setTargetAtTime(0,ac.currentTime,.02));R=rig(ac,S);light(null);$('play').textContent='Speel af'}
 function tick(){
  if(ac.state!='running'){next=ac.currentTime+.08;return}
  if(next<ac.currentTime-.2)next=ac.currentTime+.05; // tabblad sliep
  while(next<ac.currentTime+.18){
-  const N=only?16:bars(S)*16;if(pos>=N){pos%=N;pass++}const bar=pos>>4,p=only?part:S.order[bar%S.order.length],V=only?{p:S.parts[part],br:1}:view(S,bar,pass),hit=bang(R,S,V.p,pos%16,next,V.br);
+  const N=only?16:bars(S)*16;if(pos>=N){pos%=N;pass++}const bar=pos>>4,p=only?part:S.order[bar%S.order.length],V=only?{p:S.parts[part],br:1,vo:hasVoice(S)?part%4:-1}:view(S,bar,pass),hit=bang(R,S,V.p,pos%16,next,V.br,recording?-1:V.vo);
   queue.push({t:next,s:pos%16,p,bar:only?-1:bar%S.order.length,k:only||!S.arr?-1:blockAt(S,bar),m:V.p[3][pos%16],hit});next+=step(S);pos++}
 }
 function look(){if(!playing)return;let q;while(queue.length&&queue[0].t<=ac.currentTime)q=queue.shift();if(q)light(q);requestAnimationFrame(look)}
@@ -391,6 +422,7 @@ function draw(){
  PADS.forEach((P,i)=>{const e=$('pads').children[i].firstChild;e.setAttribute('aria-pressed',padOn(P))});
  $('blocks').innerHTML=S.arr?blocks(S).map((b,i)=>`<button data-i="${i}">${b[0]}</button>`).join(''):'';status();
  $('arr').textContent=S.arr?'Verandert vanzelf: aan':'Verandert vanzelf: uit';$('arr').setAttribute('aria-pressed',S.arr);
+ mouthUI();
  $('bpm2').value=S.bpm;$('bpmw').textContent=S.bpm;
  [...$('band').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i==tr);b.classList.toggle('off',S.tr[i].mute)});
  [...$('parts').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==part));
@@ -405,14 +437,97 @@ function draw(){
  const sec=Math.round(bars(S)*16*step(S));$('time').textContent=`Duur: ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
  keep();
 }
+/* met je mond: [sleutel, naam, uitleg] */
+const MO=[['k','Kick','Zeg: boem'],['h','Hi-hat','Zeg: ts'],['c','Klap','Zeg: ka'],['v','Mijn stem','Zing, rap of beatbox 4 maten'],['m','Melodie','Neurie 4 maten, ik maak er noten van']];
+$('mouth').innerHTML=MO.map(([k,n,u])=>`<div data-k="${k}"><b>${n}<small>${u}</small></b><button data-d="rec" class="hot" aria-label="Neem ${n} op">Neem op</button><button data-d="file" aria-label="Kies bestand voor ${n}">Bestand</button><button data-d="hear">Luister</button><button data-d="wis">Wis</button>${k=='v'?'<button data-d="on"></button><label class="vv">Volume<input type="range" id="vvol" min="0" max="100"></label><label class="vv">Eerder of later<input type="range" id="vshift" min="-300" max="300" step="10"></label>':''}</div>`).join('');
+const sampleOf=k=>{const id=k=='v'?S.voice?.id:S.mouth[k];return SAM.has(id)?id:''};
+function mouthUI(){for(const d of $('mouth').children){const k=d.dataset.k,h=!!sampleOf(k);d.classList.toggle('has',h);for(const b of d.querySelectorAll('[data-d=hear],[data-d=wis],[data-d=on],.vv'))b.style.display=h?'':'none'}
+ if(S.voice){$('mouth').querySelector('[data-d=on]').textContent=S.voice.on?'Zet uit':'Zet aan';$('vvol').value=S.voice.vol;$('vshift').value=S.voice.shift}}
+const sdb=(mode,f)=>new Promise((ok,no)=>{const o=indexedDB.open('monstermuziek-stem',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('s',mode),q=f(t.objectStore('s'));t.oncomplete=()=>{o.result.close();ok(q.result)};t.onerror=t.onabort=()=>{o.result.close();no(t.error)}}});
+const i16=f=>Int16Array.from(f,x=>Math.max(-1,Math.min(1,x))*32767),f32=i=>Float32Array.from(i,x=>x/32767);
+function putSam(pcm,sr,id='s'+Date.now().toString(36)+rnd(1e6).toString(36)){SAM.set(id,{pcm,sr});sdb('readwrite',s=>s.put({sr,d:i16(pcm).buffer},id)).catch(()=>say('Let op: deze opname blijft alleen tot je de pagina sluit'));return id}
+const peak=a=>{let m=0;for(const x of a)m=Math.max(m,Math.abs(x));return m};
+const onset=(a,sr,pk)=>{const n=Math.round(sr*.004);for(let i=0;i<a.length;i+=n){let q=0;for(let j=i;j<Math.min(i+n,a.length);j++)q=Math.max(q,Math.abs(a[j]));if(q>pk*.16)return Math.max(0,i-n)}return 0};
+/* kort geluid: stilte eraf, hard genoeg, zacht einde */
+function useShort(k,a,sr){
+ const pk=peak(a);if(pk<.012)return say('Ik hoorde niets. Probeer het wat harder.');
+ const at=onset(a,sr,pk),n=Math.min(a.length-at,Math.round(sr*{k:.5,h:.2,c:.4}[k])),o=a.slice(at,at+n),q=peak(o),f=Math.min(n,Math.round(sr*.04));
+ for(let i=0;i<n;i++)o[i]*=.95/q*Math.min(1,(n-i)/f);
+ mark();S.mouth[k]=putSam(o,sr);const b={k:32,h:3,c:28}[k];if(S.tr[3].mute){S.tr[3].mute=false;S.dm=63}S.dm&=~b;draw();
+ drum(audio(),{k:5,h:1,c:2}[k],ac.currentTime+.05);say('Gelukt! Je eigen geluid zit nu in de beat.');
+}
+/* schuif de opname hooguit een halve tel zodat je klanken op de maat vallen */
+function snap(a,sr,d,from){
+ const h=Math.round(sr*.005),e=[];for(let i=0;i+h<=a.length;i+=h){let q=0;for(let j=i;j<i+h;j++)q+=a[j]*a[j];e.push(Math.sqrt(q/h))}
+ const fl=e.map((x,i)=>Math.max(0,x-(e[i-2]||0))),N=Math.floor(d/2/.005);let best=0,bs=-1;
+ for(let o=-N;o<=N;o++){let q=0;for(let i=0;i<64;i++){const c=Math.round((from+i*d)/.005)+o;q+=((fl[c]||0)+(fl[c+1]||0))*(i%4==0?1.5:1)}q*=1-.15*Math.abs(o)/N;if(q>bs){bs=q;best=o}}return best*.005}
+function cut(a,sr,from,len){const o=new Float32Array(Math.round(len*sr)),f=Math.round(from*sr);for(let i=0;i<o.length;i++)o[i]=a[f+i]||0;return o}
+function useLong(k,a,sr,from,exact){ // from = seconde in a waar tel 1 hoort
+ const d=step(S),pk=peak(a);if(pk<.012)return say('Ik hoorde niets. Probeer het wat harder.');
+ const o=cut(a,sr,from+(exact?0:snap(a,sr,d,from))-PAD,64*d+PAD*2);
+ if(k=='v'){let x=0,y=0;const c=Math.exp(-2*Math.PI*90/sr);for(let i=0;i<o.length;i++){y=c*(y+o[i]-x);x=o[i];o[i]=y} // gerommel eruit
+  const q=peak(o)||1;for(let i=0;i<o.length;i++)o[i]=Math.tanh(o[i]/q*1.6)*.95;
+  mark();S.voice={id:putSam(o,sr),bpm:S.bpm,vol:S.voice?.vol??75,shift:0,on:true};say('Gelukt! Je stem zit in de beat.')}
+ else{const m=notes(o,sr,d);if(!m)return say('Ik hoorde geen duidelijke tonen. Neurie wat langer op één toon.');
+  mark();S.parts.forEach((p,i)=>p[0]=[...m[i%4]]);S.tr[0].mute=false;S.tr[0].len=2;say('Gelukt! Je melodie staat erin.')}
+ only=false;draw();if(playing)stop();start(0,S.arr?Math.ceil(3*bars(S)/8)*16:0);
+}
+/* toonhoogte per stap (YIN), daarna in de toonladder van het liedje gelegd */
+function notes(a,sr,d){
+ const k=Math.max(1,Math.round(sr/11025)),fs=sr/k,b=new Float32Array(Math.floor(a.length/k));for(let i=0;i<b.length;i++){let q=0;for(let j=0;j<k;j++)q+=a[i*k+j];b[i]=q/k}
+ const W=700,lo=Math.floor(fs/900),hi=Math.ceil(fs/75),P=[];let mx=0;
+ for(let i=0;i<64;i++){const c=Math.round((PAD+(i+.55)*d)*fs)-(W+hi)/2|0;let e=0;for(let j=0;j<W;j++)e+=(b[c+j]||0)**2;e=Math.sqrt(e/W);mx=Math.max(mx,e);
+  let sum=0,f=0;const D=[];for(let t=1;t<=hi;t++){let q=0;for(let j=0;j<W;j++){const x=(b[c+j]||0)-(b[c+j+t]||0);q+=x*x}sum+=q;D[t]=sum?q*t/sum:1}
+  for(let t=lo;t<hi;t++)if(D[t]<.2){while(t+1<hi&&D[t+1]<D[t])t++;const u=D[t-1],v=D[t],w=D[t+1]??v,z=u+w-2*v;f=fs/(t+(z?(u-w)/(2*z):0));break}
+  P.push({e,m:f?69+12*Math.log2(f/440):null})}
+ P.forEach(p=>{if(p.e<mx*.15)p.m=null});const on=P.filter(p=>p.m!==null);if(on.length<4)return null;
+ const sc=SCALES[S.scale][1],near=x=>{let b=0,q=99;for(let r=-14;r<29;r++){const v=sc[((r%7)+7)%7]+12*Math.floor(r/7),z=Math.abs(v-x);if(z<q){q=z;b=r}}return[b,q]};
+ const med=on.map(p=>p.m).sort((x,y)=>x-y)[on.length>>1];let bt=0,bq=1e9;
+ for(let t=0;t<120;t++){const o=t/10,q=on.reduce((n,p)=>n+near(p.m-med+o)[1],0);if(q<bq-1e-6){bq=q;bt=o}}
+ let last=null,le=0;const out=[0,1,2,3].map(()=>Array(16).fill(0));
+ P.forEach((p,i)=>{if(p.m===null){last=null;return}const r=Math.max(0,Math.min(14,near(p.m-med+bt)[0]));if(r!==last||p.e>le*1.5)out[i>>4][i%16]=1<<r;last=r;le=p.e});
+ return out}
+let halt=null;
+async function record(k){
+ if(recording)return;recording=true;if(playing)stop();audio();let st;const long=k=='v'||k=='m',u=MO.find(m=>m[0]==k);
+ try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
+ catch(_){recording=false;return say('De microfoon lukt hier niet. Gebruik je website, of tik op Bestand en kies een opname.')}
+ await ac.resume().catch(()=>{});const sr=ac.sampleRate,chunks=[],src=ac.createMediaStreamSource(st),sp=ac.createScriptProcessor(2048,1,1),z=ac.createGain();z.gain.value=0;let t0=null,off=false,lv=0;
+ sp.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);t0??=ac.currentTime-2048/sr;chunks.push(new Float32Array(d));lv=peak(d)};src.connect(sp).connect(z).connect(ac.destination);
+ $('hint').textContent=u[2];$('big').textContent='';$('beats').innerHTML=long?'<i></i>'.repeat(16):'';$('rec').classList.add('on');$('halt').focus();
+ const stopped=new Promise(r=>halt=()=>{off=true;r()}),beat=60/S.bpm,T=ac.currentTime+.5+4*beat,end=long?T+16*beat+.5:ac.currentTime+6;let heard=0;
+ if(long){for(let i=0;i<4;i++){const o=ac.createOscillator(),g=ac.createGain(),t=T-(4-i)*beat;o.frequency.value=i?880:1320;g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.1)}
+  if($('phones').checked)start(T,S.arr?Math.ceil(3*bars(S)/8)*16:0)}
+ const ui=setInterval(()=>{$('lev').firstChild.style.width=Math.min(100,lv*130)+'%';const n=(ac.currentTime-T)/beat;
+  if(long){$('big').textContent=n<-4?'':n<0?Math.ceil(-n):n<16?'Nu!':'';[...$('beats').children].forEach((b,i)=>b.classList.toggle('f',n>=i))}
+  else{if(lv>.05&&ac.currentTime>end-5.7)heard||=ac.currentTime;$('big').textContent=heard?'Ja!':'Nu!'}
+  if(ac.currentTime>end||(heard&&ac.currentTime>heard+.8))halt()},30);
+ await stopped;const early=long&&ac.currentTime<T+4*beat;clearInterval(ui);sp.onaudioprocess=null;src.disconnect();sp.disconnect();z.disconnect();st.getTracks().forEach(t=>t.stop());$('rec').classList.remove('on');if(playing)stop();recording=false;
+ const a=new Float32Array(chunks.length*2048);chunks.forEach((c,i)=>a.set(c,i*2048));
+ if(early||!chunks.length)return say('Gestopt, er is niets opgeslagen');
+ long?useLong(k,a,sr,T-t0+(ac.outputLatency||.03)+.03):useShort(k,a.slice(Math.round(sr*.15)),sr);
+}
+$('halt').onclick=()=>halt?.();
+let fileFor='k';
+$('mouth').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.closest('[data-k]').dataset.k,d=b.dataset.d;
+ if(d=='rec')record(k);else if(d=='file'){fileFor=k;$('sfile').click()}
+ else if(d=='wis'){mark();if(k=='v')S.voice=null;else delete S.mouth[k];draw()}
+ else if(d=='on'){mark();S.voice.on=!S.voice.on;draw()}
+ else if(d=='hear'){audio();const n=ac.createBufferSource();n.buffer=sbuf(sampleOf(k));n.connect(ac.destination);n.start(0,k=='v'?PAD:0,5)}});
+$('sfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;audio();try{const b=await ac.decodeAudioData(await f.arrayBuffer()),a=new Float32Array(b.length);for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<a.length;i++)a[i]+=d[i]/b.numberOfChannels}
+ const k=fileFor;k=='v'||k=='m'?useLong(k,a,b.sampleRate,onset(a,b.sampleRate,peak(a))/b.sampleRate,true):useShort(k,a,b.sampleRate)}catch(_){say('Dit bestand kan ik niet lezen')}};
+for(const[i,k]of[['vvol','vol'],['vshift','shift']]){$(i).oninput=e=>{mark(i);S.voice[k]=+e.target.value;draw()};$(i).onchange=()=>lastTag=''}
+/* opnames terughalen; wat bij geen enkel liedje meer hoort gaat weg */
+async function loadSam(){try{const[K,V]=await Promise.all([sdb('readonly',s=>s.getAllKeys()),sdb('readonly',s=>s.getAll())]),used=JSON.stringify([S,get(LIB)]);
+ K.forEach((id,i)=>{if(used.includes(id)){if(!SAM.has(id))SAM.set(id,{pcm:f32(new Int16Array(V[i].d)),sr:V[i].sr})}else if(!SAM.has(id))sdb('readwrite',s=>s.delete(id)).catch(()=>{})});draw()}catch(_){}}
 function list(){const l=get(LIB)||{},box=$('songs');box.replaceChildren(...Object.keys(l).sort().map(k=>{const d=document.createElement('div'),s=document.createElement('span'),o=document.createElement('button'),x=document.createElement('button');s.textContent=k;o.textContent='Open';x.textContent='Wis';
  o.onclick=()=>{try{open(l[k])}catch(_){say('Dit liedje kan niet geopend worden')}};
  x.onclick=()=>{if(x.textContent=='Wis'){x.textContent='Zeker?';setTimeout(()=>x.textContent='Wis',3000)}else{const n=get(LIB)||{};delete n[k];put(LIB,n);list()}};d.append(s,o,x);return d}))}
-function open(x){const n=norm(x);mark();S=n;part=S.order[0];sel=-1;pos=0;draw();say('Geopend: '+S.name)}
+function open(x){const n=norm(x);for(const[id,q]of Object.entries(x.sam||{}))if(sid(id)&&!SAM.has(id)&&q.sr>=8e3&&q.sr<=96e3){const b=Uint8Array.from(atob(q.d),c=>c.charCodeAt(0));putSam(f32(new Int16Array(b.buffer,0,b.length>>1)),q.sr,id)}mark();S=n;part=S.order[0];sel=-1;pos=0;draw();say('Geopend: '+S.name)}
 
 /* bediening */
 const on=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)f(b,b.dataset.i===undefined?-1:+b.dataset.i)});
-on('moods',b=>{mark();S=make(b.dataset.k);part=0;sel=-1;pos=0;only=false;draw();if(!playing)start()});
+on('moods',b=>{mark();const{mouth,voice}=S;S=make(b.dataset.k);S.mouth=mouth;S.voice=voice;part=0;sel=-1;pos=0;only=false;draw();if(!playing)start()});
 on('pads',(b,i)=>b.dataset.n?otherPad(PADS[i]):togglePad(PADS[i]));
 on('arr',()=>{mark();S.arr=!S.arr;pos=0;draw()});
 on('blocks',(b,i)=>{const at=Math.ceil(i*bars(S)/8)*16;only=false;if(!playing)start();else{while(queue.length&&queue.at(-1).t>ac.currentTime)queue.pop();const old=R;old.g.forEach(g=>g.gain.setTargetAtTime(0,ac.currentTime,.02));R=rig(ac,S);next=ac.currentTime+.06}pos=at;draw()});
@@ -475,14 +590,14 @@ const wav=(id,loop)=>on(id,async b=>{const t=b.textContent;b.disabled=true;b.tex
 // in de game geopend: beat mixen en doorgeven aan het muziekmenu
 if(window.name=='mmgame'&&parent!=window){document.body.classList.add('game');
  on('send',async b=>{b.disabled=true;b.textContent='Even mixen…';if(playing)stop();try{const w=await(await render(S,true)).arrayBuffer();parent.postMessage({mm:'beat',name:S.name.trim()||'Mijn beat',wav:w},'*',[w])}catch(_){say('Versturen is niet gelukt. Probeer het nog eens.')}b.textContent='Stuur naar de game';b.disabled=false})}
-on('codec',async()=>{const c='MM1.'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));try{await navigator.clipboard.writeText(c);say('Code gekopieerd')}catch(_){$('code').value=c;$('code').select();say('Kopieer de code uit het vak')}});
+on('codec',async()=>{const c='MM1.'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));try{await navigator.clipboard.writeText(c);say(Object.keys(S.mouth).length||S.voice?'Code gekopieerd, maar zonder je mondgeluiden':'Code gekopieerd')}catch(_){$('code').value=c;$('code').select();say('Kopieer de code uit het vak')}});
 $('code').oninput=e=>{const m=e.target.value.trim().match(/^MM1\.([\w+/=]+)$/);if(!m)return;try{const x=JSON.parse(decodeURIComponent(escape(atob(m[1]))));open(x);e.target.value='';scrollTo(0,0)}catch(_){say('Deze code klopt niet helemaal')}};
 wav('wavl',true);wav('wave',false);
 on('save',()=>{const l=get(LIB)||{},had=Object.hasOwn(l,S.name);l[S.name]=S;if(put(LIB,l)){list();say((had?'Bijgewerkt: ':'Bewaard: ')+S.name)}else say('Bewaren lukt niet in deze browser. Download het project.')});
-on('exp',()=>give(new Blob([JSON.stringify(S)],{type:'application/json'}),'.json').catch(()=>say('Downloaden is niet gelukt.')));
+on('exp',()=>give(new Blob([JSON.stringify({...S,sam:Object.fromEntries([...Object.values(S.mouth),S.voice?.id].filter(i=>SAM.has(i)).map(i=>{const x=SAM.get(i),u=new Uint8Array(i16(x.pcm).buffer);let t='';for(let j=0;j<u.length;j+=8192)t+=String.fromCharCode(...u.subarray(j,j+8192));return[i,{sr:x.sr,d:btoa(t)}]}))})],{type:'application/json'}),'.json').catch(()=>say('Downloaden is niet gelukt.')));
 on('imp',()=>$('file').click());
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{open(JSON.parse(await f.text()))}catch(_){say('Dit is geen Monstermuziek-project')}};
-draw();list();
+draw();list();loadSam();
 }
 </script>
 </body>

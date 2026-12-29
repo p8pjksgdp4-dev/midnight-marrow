@@ -23,7 +23,7 @@ const minus=el('button','-',head,step(-1)),vl=el('span','',head),plus=el('button
 el('button','BACK',head,()=>{panel.style.display='none'});const list=el('div','',panel);list.id='muzl';
 const box=el('div','',document.body);box.id='muzmk';el('button','BACK TO THE GAME',box,shut);
 function shut(){frame?.remove();frame=null;box.style.display='none';draw();tick()}
-function make(){wake();frame=document.createElement('iframe');frame.name='mmgame';frame.title='Music maker';frame.allow='autoplay';frame.src=MAKER;box.append(frame);box.style.display='flex';tick()}
+function make(){wake();frame=document.createElement('iframe');frame.name='mmgame';frame.title='Music maker';frame.allow='autoplay; microphone';frame.src=MAKER;box.append(frame);box.style.display='flex';tick()}
 function pick(n){sel=n;save(KEY,n);started=true;note='';wake();draw();tick()}
 function row(t,s,on,f){const b=el('button',t,list,f);el('small',s,b);if(on)b.className='on';return b}
 function draw(){list.replaceChildren();vl.textContent='VOLUME '+vol*10+'%';

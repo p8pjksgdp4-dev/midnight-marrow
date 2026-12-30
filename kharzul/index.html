@@ -7792,7 +7792,7 @@ tile('cWall',()=>blocks([172,158,136],'#4a4238',8,16));
 tile('cWall2',()=>{blocks([160,148,130],'#4a4238',8,16);cracks(4,'#4e4438')});
 tile('cFloor',()=>{blocks([88,98,122],'#262c3a',16,16,.18);cracks(2,'#3a4254')});
 tile('cCeil',()=>blocks([70,76,94],'#20242e',8,16));
-tile('cPillar',()=>{noise([214,200,172],.14);px(0,0,32,2,'#8a7c64');px(0,15,32,2,'#8a7c64');px(0,30,32,2,'#8a7c64')});
+tile('cPillar',()=>{blocks([128,116,96],'#3a3226',4,32,.3);cracks(3,'#5a4e3c')});
 /* blauwe kerker */
 tile('bWall',()=>blocks([44,92,140],'#08162c',8,14));
 tile('bWall2',()=>{blocks([38,82,128],'#08162c',8,14);cracks(4,'#08162c');px(r()*20,r()*20,7,5,'#0a1a30')});
@@ -8012,7 +8012,7 @@ fresh(id){grid=Array.from({length:N},()=>Array(N).fill(0));rooms=[];const [sx,sz
  const q=new Set([s.cx+s.cz*N]),st=[[s.cx,s.cz]];while(st.length){const [x,z]=st.pop();for(const [a,b] of D){const k=x+a+(z+b)*N;if(grid[z+b][x+a]&&!q.has(k)){q.add(k);st.push([x+a,z+b])}}}
  return rooms.every(r=>q.has(r.cx+r.cz*N))},
 /* inrichting; doors staan er al */
-furnish(){const put=(type,x,z,yaw)=>{const q=STUFF[type],c=Math.cos(yaw),s=Math.sin(yaw);decor.push({type,x,z,yaw,c:q.c.map(([a,b,r])=>[x+a*c+b*s,z-a*s+b*c,r])});if(q.light)torches.push({x,z,nx:0,nz:0,y:type==='lamp'?ceilAt(x,z)>4?3.1:2.1:1.05,bowl:type==='brazier'?1:2})};
+furnish(){const put=(type,x,z,yaw)=>{const q=STUFF[type],c=Math.cos(yaw),s=Math.sin(yaw);decor.push({type,x,z,yaw,c:q.c.map(([a,b,r])=>[x+a*c+b*s,z-a*s+b*c,r])});if(q.light)torches.push({x,z,nx:0,nz:0,y:type==='lamp'?ceilAt(x,z)>4?3.1:2.1:1.05,bowl:type==='brazier'?1:2,vlam:type==='brazier'?.87:0})};
  const vastR=floorNo<=3,echt=Math.random;if(vastR)for(const d of doors){const s=rooms[0];if(d.gx>=s.x-1&&d.gx<=s.x+s.w&&d.gz>=s.z-1&&d.gz<=s.z+s.h){d.look=[4,3,2][floorNo-1];d.style='wood'}}
  for(const r of rooms){Math.random=vastR&&r===rooms[0]?this.vast(floorNo+50):echt;const K=KIND[r.kind];if(!K)continue;const mx=(r.x+r.w/2)*S,mz=(r.z+r.h/2)*S;
   if(K.flat)decor.push({flat:K.flat,x:center(r.cx),z:center(r.cz),r,c:[]});
@@ -8469,8 +8469,10 @@ function myHands(o,asp){const n=Math.min(1,asp/1.3),u=wave>0?Math.sin(Math.min(1
   const d=rz(tr(m,-s*.058,-.01,0),s*.65);box(o,tr(d,0,.045,0),.03,.09,.036,T.skin);const w=tr(m,0,-.07,0);limb(o,[w[3],w[7],w[11]],[s*(.3+.34*n),-.86+v*.12,-.42],.115)}}
 const upW=update;update=function(dt){upW(dt);if(wave>0)wave=wave+dt>1.3?0:wave+dt;if(empty()){blockHeld=false;P.block=false}};
 const wBtn=document.createElement('button');wBtn.id='handbtn';wBtn.onclick=()=>{wBtn.blur();holster()};document.body.append(wBtn);
+/* op een telefoon: meteen reageren, ook als je andere duim op WALK staat. Een iPhone maakt dan zelf geen klik */
+for(const b of [dBtn,wBtn,...bar2.children]){let id=null;b.addEventListener('touchstart',e=>{e.stopPropagation();id=e.changedTouches[0].identifier},{passive:true});b.addEventListener('touchend',e=>{const t=[...e.changedTouches].find(t=>t.identifier===id);if(!t)return;id=null;e.preventDefault();e.stopPropagation();const r=b.getBoundingClientRect(),m=14;if(t.clientX>r.left-m&&t.clientX<r.right+m&&t.clientY>r.top-m&&t.clientY<r.bottom+m)b.click()},{passive:false});b.addEventListener('touchcancel',()=>{id=null})}
 const atk0=attack;attack=function(...a){if(empty()&&!deco){if(!wave&&!seat&&state==='play'){wave=.001}return}if(on&&deco){if(!atkWas){atkWas=true;act()}return}return atk0(...a)};let atkWas=false;
-function bars(){const v=on&&state==='play'&&!sleep,ph=!document.body.classList.contains('pc');dBtn.style.display=v&&!deco&&!guest()?'block':'none';dBtn.textContent=ph?'DECORATE':'[G] DECORATE';wBtn.style.display=v&&!deco&&!seat?'block':'none';const wt=(ph?'':'[H] ')+(bare?'TAKE WEAPON':'PUT WEAPON AWAY');if(wBtn.textContent!==wt)wBtn.textContent=wt;bar2.style.display=v&&deco?'flex':'none';if(!atkHeld)atkWas=false;
+function bars(){const v=on&&state==='play'&&!sleep,ph=!document.body.classList.contains('pc');dBtn.style.display=v&&!deco&&!guest()?'block':'none';{const t=ph?'DECORATE':'[G] DECORATE';if(dBtn.textContent!==t)dBtn.textContent=t}wBtn.style.display=v&&!deco&&!seat?'block':'none';const wt=(ph?'':'[H] ')+(bare?'TAKE WEAPON':'PUT WEAPON AWAY');if(wBtn.textContent!==wt)wBtn.textContent=wt;bar2.style.display=v&&deco?'flex':'none';if(!atkHeld)atkWas=false;
  if(v)$('btns').style.display=deco?'none':'block';if(v&&deco){const h=!!deco.hold,K=(k,s)=>ph?s:'['+k+'] '+s;$('d-go').textContent=K(window.useKey||'E',h?'PLACE':'PICK UP');$('d-rot').textContent=K('R','TURN');$('d-rot').style.display=h?'':'none';$('d-put').textContent=K('X','PUT AWAY');$('d-cat').textContent=K('C','FURNITURE');$('d-end').textContent=K('G','DONE')}}
 
 /* ---------- terug naar de krocht ---------- */
@@ -9131,7 +9133,7 @@ const gen=generate;generate=function(...a){VFX.clear();was={};return gen(...a)};
 
 /* ---------- in de wereld: fakkels, magische bollen, vuurringen ---------- */
 const wd=drawWorld;drawWorld=function(o){wd(o);
- for(const t of torches){if(t.bowl===2||Math.hypot(t.x-P.x,t.z-P.z)>15)continue;const b=t.bowl?1.9:1,y=t.y||1.95;once('flame',t.x,y+(t.bowl?.12:-.1),t.z,.17*b,TH.flame||'fire',{h:.3*b,voet:1,pull:.02,seed:(t.x*3+t.z*7)%50})}};
+ for(const t of torches){if(t.bowl===2||Math.hypot(t.x-P.x,t.z-P.z)>15)continue;const b=t.bowl?1.9:1,y=t.y||1.95;once('flame',t.x,t.vlam||y+(t.bowl?.12:-.1),t.z,.17*b,TH.flame||'fire',{h:.3*b,voet:1,pull:.02,seed:(t.x*3+t.z*7)%50})}};
 const fx=MOBS.drawFx;MOBS.drawFx=o=>{fx(o);
  for(const a of MOBS.orbs){const c=a.tile??'magic',v=Math.hypot(a.vx,a.vz)||1,x=a.vx/v,z=a.vz/v;once('tail',0,0,0,.27,c,{a:[a.x-x*1.1,1.3,a.z-z*1.1],b:[a.x+x*.27,1.3,a.z+z*.27],seed:a.life*0+5});once('orb',a.x,1.3,a.z,.4,c,{seed:7})}
  for(const g of MOBS.rings)once('ring',g.x,.07,g.z,g.r/.78,g.tile??'fire',{flat:1,w:Math.max(1,g.r),alpha:Math.min(1,(9.2-g.r)/2)})};
@@ -13545,12 +13547,12 @@ const kijkmee=f=>{const L=[],b0=box;box=(o,m,w,h,d,t)=>{L.push({t,v:w*h*d,y:m[7]
 function stof(X){const i=HERO.i,k=[i,X.feet,X.armor,X.belt,JSON.stringify(ACC.now(i))].join();if(KL.k===k)return KL;const G=GEAR.wear,ac=ACC.now(i),bl=X.armor>3,been=kijkmee(()=>HERO.skin.leg([],I(),I(),i,!X.feet)),laars=X.feet?kijkmee(()=>G.leg([],I(),X)):been.filter(q=>q.y<-.4),lijf_=kijkmee(()=>{HERO.skin.body([],I(),i,!bl,PALS.calm(i,.0001,false,X,0),ac[3]);if(bl)G.body([],I(),{...X,cape:0,belt:0})}).filter(q=>q.z>-.2);
  const voet=X.feet?(grootst(laars)||{}).t:(grootst(laars,q=>q.y<-.53)||{}).t,rok=lijf_.filter(q=>q.y<.62),br=(been[0]||{}).t;KL={k,broek:br??T.gHide,laars:voet??T.leather,rand:anders_(laars,voet,br,T.dark,T.ink)??T.hOchre,romp:(grootst(bl?lijf_.slice(-60):lijf_,q=>q.y>.7)||{}).t??T.leather,sier:anders_(lijf_,(grootst(lijf_)||{}).t)??T.gold,mantel:i===3||!!((GEAR.ARMORS||[])[X.armor]||{}).mage};if(KL.mantel){KL.stof=bl&&rok.length?(grootst(rok)||{}).t:T.skRobe;KL.zoom=T.gold}return KL}
 /* een rond stuk been van a naar b: dunne plakjes, elk een achthoek; w(u) = dikte */
-function stuk(o,m,a,b,n,w,t,e=.03){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz)||.01,q=rx(rz(tr(m,...a),Math.asin(Math.max(-1,Math.min(1,dx/l)))),-Math.atan2(dz,-dy));for(let i=0;i<n;i++){const u=(i+.5)/n,W=w(u),p=tr(q,0,-l*u,0),h=l/n+.006,g=e+(i%2?.012:0);box(o,p,W*.98,h,W*.62,t,g);box(o,p,W*.62,h,W*.98,t,g);box(o,ry(p,.785),W*.76,h,W*.76,t,g)}return q}
+function stuk(o,m,a,b,n,w,t,e=.03){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz)||.01,q=rx(rz(tr(m,...a),Math.asin(Math.max(-1,Math.min(1,dx/l)))),-Math.atan2(dz,-dy));for(let i=0;i<n;i++){const u=(i+.5)/n,W=w(u),p=tr(q,0,-l*u,0),h=l/n+.006,g=e+(i%2?.012:0);box(o,p,W*.98,h,W*.62,t,g);box(o,p,W*.62,h-.004,W*.98,t,g);box(o,ry(p,.785),W*.76,h-.008,W*.76,t,g)}return q}
 function been(o,m,s,A,K){const [hx,hy,hz]=[s*.115,.83,-.21],[ax,ay,az]=A,D=Math.min(.786,Math.hypot(ax-hx,ay-hy,az-hz)),l=.395,uit=Math.sqrt(Math.max(.0004,l*l-D*D/4)),ux=(ax-hx)/D,uy=(ay-hy)/D,uz=(az-hz)/D,kn=[hx+ux*D/2+s*.012,hy+uy*D/2+uz*uit*.98,hz+uz*D/2-uy*uit];
  stuk(o,m,[hx,hy,hz],kn,6,u=>.196-u*.05,K.broek);stuk(o,m,kn,A,6,u=>u<.3?.142:.15-(u-.3)*.055,K.broek);
  /* knie en kreukels */{const q=tr(m,kn[0],kn[1],kn[2]);box(o,rx(q,-.3),.118,.13,.142,K.broek,.05);box(o,rx(tr(q,0,-.085,.0),.12),.15,.014,.15,K.broek,-.06);box(o,rx(tr(q,0,.085,.005),-.2),.156,.014,.156,K.broek,-.06)}
  /* laars: schacht met omgeslagen rand, wreef, neus, zool en veters */
- const S0=[A[0]+(kn[0]-A[0])*.62,A[1]+(kn[1]-A[1])*.62,A[2]+(kn[2]-A[2])*.62],sc=stuk(o,m,S0,A,5,u=>.176-u*.03,K.laars,.05);for(const [y,w,t] of [[-.012,.196,K.rand],[-.04,.186,K.laars]]){box(o,tr(sc,0,y,0),w,.036,w*.64,t,.08);box(o,tr(sc,0,y,0),w*.64,.036,w,t,.08);box(o,ry(tr(sc,0,y,0),.785),w*.78,.036,w*.78,t,.08)}
+ const S0=[A[0]+(kn[0]-A[0])*.62,A[1]+(kn[1]-A[1])*.62,A[2]+(kn[2]-A[2])*.62],sc=stuk(o,m,S0,A,5,u=>.176-u*.03,K.laars,.05);for(const [y,w,t] of [[-.012,.196,K.rand],[-.04,.186,K.laars]]){box(o,tr(sc,0,y,0),w,.036,w*.64,t,.08);box(o,tr(sc,0,y,0),w*.64,.032,w,t,.08);box(o,ry(tr(sc,0,y,0),.785),w*.78,.028,w*.78,t,.08)}
  const F=rx(ry(tr(m,ax,ay-.055,az),s*.13+(A[4]||0)),A[3]||0),B=(x,y,z,w,h,d,t,e=.05)=>box(o,tr(F,x,y,z),w,h,d,t,e);
  for(const [z,w,h,d] of [[-.07,.118,.1,.05],[-.03,.138,.118,.06],[.02,.142,.112,.06],[.07,.146,.094,.06],[.12,.15,.078,.06],[.17,.142,.068,.05],[.205,.118,.058,.04],[.23,.082,.046,.03]]){B(0,h/2-.02,z,w,h,d,K.laars,.05);B(0,h/2-.012,z,w*.72,h+.008,d,K.laars,.08)}
  for(const [z,w,d] of [[-.075,.13,.06],[-.02,.156,.08],[.06,.166,.1],[.14,.17,.09],[.2,.146,.05],[.238,.104,.04]])B(0,-.034,z,w,.03,d,T.dark,.02);
@@ -13564,7 +13566,7 @@ let KE_={},kt_=0;function lijf(o){const af_=Math.hypot(P.x-lx,P.z-lz),loop=af_>.
  const voet=s=>{if(lucht)return s>0?[s*.13,.34,.02,.5]:[s*.13,.24,-.16,.75];const [z,y,t]=GANG.voet(gfa+(s>0?0:Math.PI),3.2,.9);/* de voet staat vast op de grond: reken terug waar hij nu is, gezien vanuit het gedraaide lijf */const n=s>0?1:0,w=KE_.w[n]*(1-sw),q=tr(ry(I(),w),s*.135,0,.21+(s>0?.03:-.02)*(1-sw)),h=KE_.h[n]*(1-sw);return[q[3],.09+y*sw+h*.085,q[11]-.17+z*.8*sw,t*sw-h*.22,w]};
  const rijdt=typeof STAL!=='undefined'&&STAL.aan,V=[-1,1].map(rijdt?STAL.zit:voet);for(const [i,s] of [[0,-1],[1,1]])been(o,m,s,V[i],K);
  /* romp: heupen, riem met gesp, buik en borst */
- const R=(y,w,d,h,t,z=-.33,e=.03)=>{const q=tr(m,0,y+adem,z);d+=ad_*.022;w+=ad_*.01;box(o,q,w,h,d*.66,t,e);box(o,q,w*.8,h,d,t,e+.01);box(o,q,w*.92,h,d*.86,t,e)};
+ const R=(y,w,d,h,t,z=-.33,e=.03)=>{const q=tr(m,0,y+adem,z);d+=ad_*.022;w+=ad_*.01;/* elke doos iets hoger dan de vorige: gelijke bovenkanten gaan flikkeren */box(o,q,w,h-.012,d*.66,t,e);box(o,q,w*.92,h-.006,d*.86,t,e);box(o,q,w*.8,h,d,t,e+.01)};
  R(.86,.36,.23,.1,K.broek,-.22);R(.93,.372,.245,.07,K.romp);R(1.0,.366,.24,.09,K.romp);R(1.09,.384,.246,.1,K.romp);R(1.18,.41,.25,.09,K.romp);R(.905,.392,.262,.05,T.leather,-.33,.06);
  {const q=tr(m,0,.905+adem,-.193);box(o,q,.074,.06,.014,T.gold,.35);box(o,tr(q,0,0,.006),.044,.032,.012,T.ink,0);box(o,tr(q,.02,0,.012),.04,.01,.01,T.gold,.5);for(const k of [-1,1])box(o,tr(q,k*.13,-.055,-.022),.07,.085,.05,T.leather,.09),box(o,tr(q,k*.13,-.032,.006),.076,.03,.01,T.bark,.1),box(o,tr(q,k*.13,-.04,.014),.014,.018,.008,T.gold,.4)}
  box(o,tr(m,0,1.04+adem,-.204),.03,.26,.012,K.sier,.12);LAMP.riem(o,m,sw);

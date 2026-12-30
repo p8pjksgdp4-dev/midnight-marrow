@@ -15108,6 +15108,8 @@ return{zw,leeft,tempo,pas,adem,golf,brok,breek,ton,ding,stoot,zwaai,wapen,naz,ve
    Elk blokje wordt een haartje dikker dan het vorige; kleine onderdelen alleen in hun dikte, zodat gezichten hetzelfde blijven */
 function GLAD(f,stap=.00002){if(GLAD.aan)return f();GLAD.aan=true;const b=box;let n=0;box=function(o,m,w,h,d,...r){const g=stap*Math.min(700,n++),k=Math.min(w,h,d);return b(o,m,w>.06||w===k?w+g:w,h>.06||h===k?h+g:h,d>.06||d===k?d+g:d,...r)};try{return f()}finally{box=b;GLAD.aan=false}}
 {const d0=HERO.draw;HERO.draw=function(...a){return GLAD(()=>d0.apply(HERO,a))}}
+/* elk dier heeft een snuitlengte, anders vallen stukken van het tuig weg (lama, kameel) */
+for(const v of Object.values(DIEREN.V))v.sl??=.16;
 /* spelers ademen ook, overal waar je ze ziet */
 {const d0=HERO.draw;HERO.draw=function(o,m,...r){const a=o.length;d0.call(HERO,o,m,...r);if(HERO.eigen)return;const A=HERO.act;if(A&&A.dead>.5)return;FYS.adem(o,a,m,1.06,.27,.33,FYS.golf(time*2.1+r[0]*2)*.055)}}
 if(HANDELAAR.draw){const d0=HANDELAAR.draw;HANDELAAR.draw=function(o,q,b){const a=o.length;d0(o,q,b);FYS.adem(o,a,q,1.1,.3,.34,FYS.golf(time*1.8)*.055)}}

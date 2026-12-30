@@ -9703,24 +9703,42 @@ const sliert=(o,m,t,dik)=>{const K=at(o,m);for(let n=0;n<9;n++){const p=(t*.3+n/
 const blaas=(K,f,k,y,n)=>{const vape=k===1,ring=n%3===2&&k!==2;
  if(ring){for(let r=0;r<3;r++){const u=(f-3-r*.45)/1.9;if(u<=0||u>=1)continue;const R=.035+u*.15,z=.27+(1-Math.exp(-2*u))*.75,s=(vape?.042:.034)*(1-u*u*u);for(let q=0;q<14;q++){const a=q/14*6.283;K(C_(a)*R,y+u*.05+S_(a)*R,z,s,s,s*.8,wolk[q%2],.3,a)}}return}
  const N=vape?44:k===3?26:18,duur=vape?1.5:1.1;for(let q=0;q<N;q++){const u=(f-3-q/N*duur)/(vape?2:1.5);if(u<=0||u>=1)continue;const a=q*2.4,w=u*(vape?.2:.11)*(.35+.65*((q*7)%5)/4),v=1-Math.exp(-2.4*u),s=(.022+(vape?.15:.085)*Math.sqrt(u))*(1-u*u)*(.7+.3*((q*3)%4)/3);K(C_(a)*w,y+S_(a)*w+u*u*(vape?.1:.2),.25+v*(vape?.8:.65),s,s,s,wolk[q%4],.22+.1*(q%2),a+f*.6,f*.5)}};
-const head=ACC.head;ACC.head=(o,h,a,A)=>{head(o,h,a,A);const k=a[RK];if(!k||dicht(a))return;if(k===4)roodoog(at(o,h),a);
- const t=nu(HERO.wie|0),foto=!!HERO.acc,f=foto?1.7:t%RONDE,n=foto?0:t/RONDE|0,y=1.447+MAKER.pos(a[MAKER.S0+13])/5*.026-(A&&A.mouth>.08?Math.min(1,A.mouth)*.04:0),K0=at(o,h);
- if(k===5){if(pul)schuim(K0,f,y);return}const m=rx(ry(tr(h,.062,y,.222),.34),(k===1?.62:k===3?.1:.14)+S_(t*1.7)*.02-gloei(f)*.07),z=DING[k-1](at(o,m),f,n);
- if(z){const p=pt(m,0,.01,z),w=h.slice();w[3]=p[0];w[7]=p[1];w[11]=p[2];if(!foto)sliert(o,w,t,k===3?1.5:1)}
- if(!foto)blaas(K0,f,k,y,n)};
-/* hand naar de mond, alleen als de linkerhand vrij is en je rustig staat */
-const HAND=[[-.8,-.44,1.48,0],[-1.13,-.47,1.47,.22],[-1.1,-.45,1.42,.2],[-1.13,-.47,1.47,.22],[-1.22,-0.56,1.25,0.2]],RUST=[-0.13,-0.2,1.59,0.03];
-let pul=null;const vol=X=>{const w=X&&WEAPONS[X.weapon];return !!(X&&(X.shield>=0&&!HERO.bare&&!HERO.greep||w&&(w.two||w.bow)))};
-/* de pul zit in de linkerhand en blijft rechtop, ook als je loopt; bij het drinken kantelt hij naar je mond */
-const arm0=HERO.skin.arm;HERO.skin.arm=function(o,up,ar,...r){arm0.call(this,o,up,ar,...r);if(!pul||++pul.n!==2)return;const p=pt(ar,0,-.6,.02),w=pul.m.slice();w[3]=p[0];w[7]=p[1];w[11]=p[2];DING[4](at(o,tr(rx(w,-pul.k),-.115,.02,.02)),pul.f,pul.r)};
-const teken=HERO.draw;HERO.draw=function(o,m,i,sw,swing,st,cf,sp){const a=ACC.now(i),k=a[RK],X=HERO.look,bier=k===5;
- if(!k||HERO.acc||dicht(a)||vol(X)||!bier&&(sw||swing)||cf>0||typeof PALS==='undefined')return teken.call(HERO,o,m,i,sw,swing,st,cf,sp);
- const oud=HERO.act,A=oud||PALS.calm(i,sw,swing,X,cf),f=nu(i)%RONDE;
- const g=ease((f-.1)/.75)*(1-ease((f-2.45)/.6))*(1-lim(Math.hypot(A.vx||0,A.vz||0)*1.5))*(1-lim(A.guard*4))*(1-lim(A.air*3))*(1-lim((A.dead||0)*4))*(1-lim((A.talk||0)*3))*(A.sw<1||A.cf>0?0:1);
- if(bier){const h=(1-lim(A.guard*4))*(1-lim((A.dead||0)*4)),g2=sw||swing?0:g,p=HAND[4],was=pul;pul={m,n:0,k:.95*g2*ease((f-.7)/.5),f:g2>.5?f:f>2.4?f:0,r:nu(i)/RONDE|0};
-  HERO.act={...A,hp:(A.hp||0)-.14*g2,arm:[A.arm[0],A.arm[1].map((v,q)=>{const b=v+(RUST[q]+(q?0:v*.25)-v)*h;return b+(p[q]-b)*g2})]};try{return teken.call(HERO,o,m,i,sw,swing,st,cf,sp)}finally{HERO.act=oud;pul=was}}
- if(g<.01)return teken.call(HERO,o,m,i,sw,swing,st,cf,sp);
- const p=HAND[k-1];HERO.act={...A,arm:[A.arm[0],A.arm[1].map((v,q)=>v+(p[q]-v)*g)]};try{return teken.call(HERO,o,m,i,sw,swing,st,cf,sp)}finally{HERO.act=oud}};
+const head=ACC.head;ACC.head=(o,h,a,A)=>{head(o,h,a,A);const k=a[RK];if(!k||dicht(a))return;const vast=pul&&pul.k===k;if(!vast&&(k===1||k===5))return;if(k===4)roodoog(at(o,h),a);
+ const t=nu(HERO.wie|0),f=t%RONDE,n=t/RONDE|0,y=1.447+MAKER.pos(a[MAKER.S0+13])/5*.026-(A&&A.mouth>.08?Math.min(1,A.mouth)*.04:0),K0=at(o,h);
+ if(k===5){schuim(K0,f,y);return}const m=rx(ry(tr(h,.062,y,.222),.34),(k===1?.62:k===3?.1:.14)+S_(t*1.7)*.02-gloei(f)*.07);
+ /* vast = zijn hand houdt het vast (zie hieronder); anders, met volle handen, zit het in zijn mond */
+ if(vast)pul.mond=m;else{const z=DING[k-1](at(o,m),f,n);if(z)rookt(o,m,h,z,t,k)}
+ if(!vast||pul.kalm>.5)blaas(K0,f,k,y,n)};
+const rookt=(o,m,h,z,t,k)=>{const p=pt(m,0,.01,z),w=h.slice();w[3]=p[0];w[7]=p[1];w[11]=p[2];sliert(o,w,t,k===3?1.5:1)};
+/* Zijn linkerhand houdt het altijd vast. Staat hij rustig, dan gaat de hand ermee naar zijn mond */
+const BIER=[-1.22,-.56,1.25,.2],RUST=[[-.2,-.12,1.4,.05],[-.1,-.12,1.3,.05],[-.1,-.12,1.3,.05],[-.1,-.12,1.3,.05],[-.13,-.2,1.59,.03]];
+/* waar de hand zit, gezien vanaf het ding, en hoe het ding in de hand ligt als hij niet rookt: [draai, kantel] */
+const GREEP=[[.07,-.045,.27],[.012,-.085,.075],[.012,-.1,.1],[.012,-.085,.07]],LIG=[[.25,1.2],[.45,-.3],[.45,-.25],[.45,-.3]];
+let pul=null;const vol=X=>{const w=X&&WEAPONS[X.weapon];return !!(HERO.hap_||HERO.isGit&&X&&!HERO.bare&&HERO.isGit(X,HERO.i,0)||X&&(X.shield>=0&&!HERO.bare&&!HERO.greep||w&&(w.two||w.bow)&&!HERO.bare))};
+const min=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],plus=(a,b,f)=>[a[0]+b[0]*f,a[1]+b[1]*f,a[2]+b[2]*f],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],kruis=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],lang=a=>Math.hypot(a[0],a[1],a[2]),een=a=>{const l=lang(a)||1;return[a[0]/l,a[1]/l,a[2]/l]},kol=(m,c)=>[m[c],m[4+c],m[8+c]],mix=(a,b,g)=>a.map((v,q)=>v+(b[q]-v)*g);
+const maakM=(x,y,z,p)=>[x[0],y[0],z[0],p[0],x[1],y[1],z[1],p[1],x[2],y[2],z[2],p[2]];
+/* zet bovenarm en onderarm zo dat de hand precies op plek T komt */
+const reik=(up,ar,T,m,g)=>{const S=kol(up,3),sy=lang(kol(up,1)),a=.29*sy,b=.31*sy,d=min(T,S),l=Math.min((a+b)*.995,Math.max(.12*sy,lang(d))),n=een(d),E0=min(pt(up,0,-.29,0),S),
+  pool=mix(een(E0),een(plus(plus([0,0,0],een(kol(m,1)),-1),een(kol(m,0)),.45)),g),q=een(plus(pool,n,-dot(pool,n))),c=lim((a*a+l*l-b*b)/(2*a*l)*.5+.5)*2-1,E=plus(plus(S,n,a*c),q,a*Math.sqrt(1-c*c)),H=plus(S,n,l);
+ const x0=kol(up,0);let x=een(kruis(min(E,S),min(H,E)));if(dot(x,x0)<0)x=x.map(v=>-v);
+ const zet=(M,van,naar)=>{const L_=[0,1,2].map(c=>lang(kol(M,c))),y=een(min(van,naar)),z=kruis(x,y);maakM(x.map(v=>v*L_[0]),y.map(v=>v*L_[1]),z.map(v=>v*L_[2]),[0,0,0]).forEach((v,k)=>{if(k%4<3)M[k]=v})};
+ zet(up,S,E);up[3]=S[0];up[7]=S[1];up[11]=S[2];zet(ar,E,H);const e=min(E,[0,0,0]),y=kol(ar,1);ar[3]=e[0]+y[0]*.29;ar[7]=e[1]+y[1]*.29;ar[11]=e[2]+y[2]*.29;return H};
+/* vingers om het ding heen, in de kleur van zijn handschoen */
+const vingers=(K,k,t)=>{if(k===1){for(let q=0;q<3;q++)K(.022,.047,.247+q*.032,.086,.022,.026,t);K(.062,.03,.17,.024,.03,.07,t);return}const d=k===3?.043:.03,z=GREEP[k-1][2];for(const x of [-1,1])K(x*d,-.022,z,.024,k===3?.1:.085,.034,t);K(d+.012,-.05,z-.035,.03,.03,.05,t)};
+const arm0=HERO.skin.arm;HERO.skin.arm=function(o,up,ar,i,bare,own){if(!pul||++pul.n!==2)return arm0.call(this,o,up,ar,i,bare,own);const {k,m,f,g,mond}=pul;
+ if(k===5){arm0.call(this,o,up,ar,i,bare,own);/* de pul blijft rechtop, ook als je loopt; bij het drinken kantelt hij naar je mond */const p=pt(ar,0,-.6,.02),w=m.slice();w[3]=p[0];w[7]=p[1];w[11]=p[2];DING[4](at(o,tr(rx(w,-pul.kan),-.115,.02,.02)),f,pul.r);return}
+ const c=GREEP[k-1],R0=rx(ry(m,LIG[k-1][0]),LIG[k-1][1]),G_=mond?g:0,M=G_?mix(R0,mond,G_):R0.slice();
+ if(G_){const l=[0,1,2].map(q=>lang(kol(R0,q))*(1-G_)+lang(kol(mond,q))*G_),z=een(kol(M,2)),x=een(kruis(kol(M,1),z)),y=kruis(z,x);maakM(x.map(v=>v*l[0]),y.map(v=>v*l[1]),z.map(v=>v*l[2]),[0,0,0]).forEach((v,q)=>{if(q%4<3)M[q]=v})}
+ M[3]=M[7]=M[11]=0;let H=pt(ar,0,-.6,0),rest=[0,0,0];if(G_&&ar!==up){const T_=mix(H,pt(mond,...c),G_);H=reik(up,ar,T_,m,G_);rest=min(T_,H)}arm0.call(this,o,up,ar,i,bare,own);
+ const Q=plus(min(H,pt(M,...c)),rest,1);M[3]=Q[0];M[7]=Q[1];M[11]=Q[2];
+ const K=at(o,M),z=DING[k-1](K,f,pul.r),X=HERO.look,hs=X&&X.hand&&GEAR.L&&GEAR.L.hand[X.hand];vingers(K,k,hs?hs.a:own&&i===1?'iron':'skin');if(z)rookt(o,M,m,z,pul.t,k)};
+const teken=HERO.draw;HERO.draw=function(o,m,i,sw,swing,st,cf,sp){const a=ACC.now(i),k=a[RK],X=HERO.look,was=pul;pul=null;
+ try{if(!k||HERO.eigen||dicht(a)||vol(X)||typeof PALS==='undefined')return teken.call(HERO,o,m,i,sw,swing,st,cf,sp);
+ const oud=HERO.act,A=oud||PALS.calm(i,sw,swing,X,cf),t=nu(i),f=t%RONDE,h=(1-lim(A.guard*4))*(1-lim((A.dead||0)*4));
+ const kalm=(1-lim(Math.hypot(A.vx||0,A.vz||0)*1.5))*(1-lim(A.guard*4))*(1-lim(A.air*3))*(1-lim((A.dead||0)*4))*(1-lim((A.talk||0)*3))*(A.sw<1||A.cf>0||cf>0||sw||swing?0:1),g=ease((f-.1)/.75)*(1-ease((f-2.45)/.6))*kalm;
+ pul={k,m,n:0,g,t,kalm,kan:.95*g*ease((f-.7)/.5),f:k!==5?kalm>.5||f<.9||f>2.5?f:0:g>.5?f:f>2.4?f:0,r:t/RONDE|0,mond:null};
+ const arm=A.arm[1].map((v,q)=>{const b=v+(RUST[k-1][q]+(q?0:v*.25)-v)*h;return k===5?b+(BIER[q]-b)*g:b});
+ HERO.act={...A,hp:(A.hp||0)-(k===5?.14*g:0),arm:[A.arm[0],arm]};try{return teken.call(HERO,o,m,i,sw,swing,st,cf,sp)}finally{HERO.act=oud}}finally{pul=was}};
 /* los plaatje voor op de knop */
 const LANG=[.36,.25,.32,.25];
 return{dicht,vol,RONDE,ver:[1.5,1.05,1.3,1.05,1.05],los:(o,k)=>{if(k===5){DING[4](at(o,ry(rx(tr(I(),-.03,0,0),.3),.45)),0,0);return}const m=tr(ry(rx(I(),.45),2.2),0,0,-LANG[k-1]/2);DING[k-1](at(o,k===1?rz(m,0):m),1.7,0)}}})();
@@ -9779,7 +9797,7 @@ function toon(kijk){const top=vak.dataset.k==kies?vak.scrollTop:0;vak.dataset.k=
  else if(kies==='P'){MAKER.PRE.forEach(([n,d])=>{const b=E('button','',vak);b.title=n;b.setAttribute('aria-label',n);const c=E('canvas','',b);c.width=c.height=128;E('em','',b,n);b.onclick=()=>{b.blur();klik();MAKER.zet(i,MAKER.naar(d,ACC.of(i)));opnieuw()};rijtje.push([c,'P',MAKER.naar(d),i])});kn('RANDOM',()=>{MAKER.toeval(i);opnieuw()},'Random hero');kn('RESET',()=>{MAKER.zet(i,MAKER.naar({},ACC.of(i)));opnieuw()},'Back to the normal look');wat.textContent='Start with a face, then change everything.'}
  else{const cel=(n,naam)=>{if(kies===2&&BAARDEN.test(naam)&&a[2]!==n)return;const b=E('button',a[kies]===n?'aan':'',vak,n?'':kies>3&&kies!==ACC.RK?'OWN':'NONE');const op_=ACC.slot(kies,n);b.setAttribute('aria-label',naam+(op_?', locked':''));b.title=naam;if(kies===MODE.PK&&n&&!op_)b.style.borderColor=KLEED.kleur(n-1);if(op_){b.classList.add('op');E('i','',b,'\uD83D\uDD12')}b.onclick=()=>{b.blur();if(op_){wat.textContent=MODE.zeg(naam,op_)+(kies===MODE.PK?(op_==='FIND'?'. Or buy it at the trader':'. Or find it in a chest, or buy it'):'');try{sfx('denied')}catch(_){}return}ACC.set(i,kies,n);klik();toon(false);drawDoll()};if(n){const c=E('canvas','',b);c.width=c.height=96;rijtje.push([c,kies,n,i])}};
  cel(0,'NONE');ACC.L[kies].forEach(([naam],n)=>{if(MODE.mag(kies,n+1,i))cel(n+1,naam)});
- wat.textContent=(kies===4||kies===5)&&(GEAR.look().head&&!mk||a[1])?'Your hat or helmet hides some of your hair':kies===MODE.PC&&!a[MODE.PK]?'Pick an OUTFIT first':kies===MODE.PK&&!a[kies]?'Clothes have stats! Find or buy them again for a higher tier.':kies===10&&!a[9]?'Pick a BEARD STYLE first':kies===ACC.RK&&a[kies]&&ROKEN.dicht(a)?'Your mask covers your mouth. Take it off first':kies===ACC.RK&&a[kies]===5&&ROKEN.vol(mk?null:GEAR.look())?'BEER. You need an empty left hand to hold it':a[kies]?(kies===MODE.PK?KLEED.uitleg(a[kies]-1):ACC.L[kies][a[kies]-1][0]):kies>3&&kies!==ACC.RK?'YOUR OWN LOOK. Pick another one!':'FREE. Pick one!'}
+ wat.textContent=(kies===4||kies===5)&&(GEAR.look().head&&!mk||a[1])?'Your hat or helmet hides some of your hair':kies===MODE.PC&&!a[MODE.PK]?'Pick an OUTFIT first':kies===MODE.PK&&!a[kies]?'Clothes have stats! Find or buy them again for a higher tier.':kies===10&&!a[9]?'Pick a BEARD STYLE first':kies===ACC.RK&&a[kies]&&ROKEN.dicht(a)?'Your mask covers your mouth. Take it off first':kies===ACC.RK&&(a[kies]===5||a[kies]===1)&&ROKEN.vol(mk?null:GEAR.look())?ACC.L[kies][a[kies]-1][0]+'. You need an empty left hand to hold it':a[kies]?(kies===MODE.PK?KLEED.uitleg(a[kies]-1):ACC.L[kies][a[kies]-1][0]):kies>3&&kies!==ACC.RK?'YOUR OWN LOOK. Pick another one!':'FREE. Pick one!'}
  if(kijk){snel=0;draai=kies===3?2.75:kies===ACC.RK?.5:.3;dicht=kies===ACC.RK?.5:kies===3||kies==='B'||kies>=MODE.PK?0:1;gez.textContent=dicht?'BODY':'FACE'}}
 /* een plaatje per beeld, zodat het soepel blijft */
 function plaatje(){const r=rijtje.shift();if(!r)return;const [c,k,n,i]=r,vol=k==='P',a=vol?n:ACC.goed([]);if(k>3){ACC.of(i).forEach((v,q)=>{if(q>3&&q!==ACC.RK)a[q]=v})}if(k>=MODE.PK&&k!==ACC.RK){for(let q=0;q<4;q++)a[q]=0;if(k===MODE.PC&&!a[MODE.PK])a[MODE.PK]=1+MODE.PAK.findIndex(p=>p.c===i)}if(k===9||k===10){if(k===10&&!a[9])a[9]=12}if(!vol)a[k]=n;/* haarkleur: laat zien op het haar dat je hebt */const key=(vol?'P':'')+i+':'+a.join();if(!plaatjes[key]){HERO.acc=a;try{plaatjes[key]=k===ACC.RK?GEAR.photo(o=>ROKEN.los(o,n),96,96,ROKEN.ver[n-1]):GEAR.photo(o=>HERO.draw(o,k===3?ry(tr(I(),0,-1.1,0),2.75):k>=MODE.PK?ry(tr(I(),0,-1.0*(1+MAKER.hoog(a)),0),.4):ry(tr(I(),0,k===1?-1.8:k===4||k===5?-1.7:k===9||k===10?-1.42*(1+MAKER.hoog(a)):vol?-1.6*(1+MAKER.hoog(a)):-1.6*(1+MAKER.hoog(a)),0),k>5?.15:.35),i,0,false,0,0,0),vol?128:96,vol?128:96,k===3||k>=MODE.PK?6.4:k===1?3.7:k===4||k===5?3.5:vol?3.7:k===9||k===10?3.1:2.5)}finally{HERO.acc=null}}c.getContext('2d').drawImage(plaatjes[key],0,0)}
@@ -10735,8 +10753,8 @@ const erbij=n=>{const t=tier(n);D[PAK[n].n]=t?Math.min(MAX,t+1):basis(n);bewaar(
  draag=n=>ACC.set(HERO.i,PK,n+1),kleur=n=>TCOL[Math.max(1,tier(n))-1],naam=(n,t)=>PAK[n].n+' '+['I','II','III','IV','V'][t-1],uitleg=n=>{const t=tier(n);return t?naam(n,t)+' ('+TN[t-1]+'): '+tel(n,t):PAK[n].n};
 
 /* ---------- plaatjes: een per beeld, voor de wereld getekend wordt ---------- */
-const pic={},rij=[],maak=n=>{const a=ACC.goed([]);ACC.of(HERO.i).forEach((v,q)=>{if(q>3)a[q]=v});a[PK]=n+1;a[PC]=0;HERO.acc=a;try{return GEAR.photo(o=>HERO.draw(o,ry(tr(I(),0,-1*(1+MAKER.hoog(a)),0),.4),HERO.i,0,false,0,0,0),96,96,6.4)}finally{HERO.acc=null}};
-const kop=n=>{const a=ACC.goed([]);ACC.of(HERO.i).forEach((v,q)=>{if(q>3)a[q]=v});a[1]=n+1;HERO.acc=a;try{return GEAR.photo(o=>HERO.draw(o,ry(tr(I(),0,-1.82,0),.4),HERO.i,0,false,0,0,0),96,96,3.6)}finally{HERO.acc=null}};
+const pic={},rij=[],maak=n=>{const a=ACC.goed([]);ACC.of(HERO.i).forEach((v,q)=>{if(q>3&&q!==ACC.RK)a[q]=v});a[PK]=n+1;a[PC]=0;HERO.acc=a;try{return GEAR.photo(o=>HERO.draw(o,ry(tr(I(),0,-1*(1+MAKER.hoog(a)),0),.4),HERO.i,0,false,0,0,0),96,96,6.4)}finally{HERO.acc=null}};
+const kop=n=>{const a=ACC.goed([]);ACC.of(HERO.i).forEach((v,q)=>{if(q>3&&q!==ACC.RK)a[q]=v});a[1]=n+1;HERO.acc=a;try{return GEAR.photo(o=>HERO.draw(o,ry(tr(I(),0,-1.82,0),.4),HERO.i,0,false,0,0,0),96,96,3.6)}finally{HERO.acc=null}};
 const ic=icon;icon=function(kind,n){if(kind!=='kleed'&&kind!=='hoed')return ic(kind,n);const c=document.createElement('canvas');c.width=c.height=96;c.className='hdico';const k=(kind==='hoed'?'h':'')+HERO.i+':'+n;if(pic[k])c.getContext('2d').drawImage(pic[k],0,0);else rij.push([c,n,k]);return c};
 const ren=render;render=function(...a){for(let q=0;q<2&&rij.length;q++){const [c,n,k]=rij.shift();if(!c.isConnected&&!c.vast){q--;continue}try{pic[k]=pic[k]||(k[0]==='h'?kop(n):maak(n));c.getContext('2d').drawImage(pic[k],0,0)}catch(_){}}return ren(...a)};
 

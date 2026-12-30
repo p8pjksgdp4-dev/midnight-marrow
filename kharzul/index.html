@@ -9651,6 +9651,77 @@ const kies=()=>{const l=H.filter(h=>[-1,HERO.i].includes(h[3])&&ACC.slot(1,L[1].
 return{H,D,EERST,kies,geef}})();
 
 </script>
+<script>/* roken.js */
+'use strict';
+/* ROKEN: een vape, sigaret, sigaar, joint of biertje voor je poppetje. Te kiezen bij EXTRAS, SMOKE + BEER; iedereen die meespeelt ziet het.
+   Een ronde duurt 9 tellen: hand omhoog, inademen (het puntje gloeit), hand omlaag, uitblazen */
+const ROKEN=(()=>{const S_=Math.sin,C_=Math.cos,PI=Math.PI,at=ACC.at,L=ACC.L,RONDE=9;
+/* achter alle andere keuzes, zodat bewaarde poppetjes en kleren blijven kloppen */
+const RK=ACC.RK=L.push([['VAPE'],['CIGARETTE'],['CIGAR'],['JOINT'],['BEER']])-1;ACC.KIND.push('SMOKE + BEER');ACC.laad();
+const lim=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=lim(v);return v*v*(3-2*v)},nu=i=>performance.now()/1000+i*2.3;
+const dicht=a=>!!a[2]&&/MASK|BANDANA|JAW|BUBBLE|ROSE/.test(L[2][a[2]-1][0]);
+/* rond staafje langs z: twee blokjes door elkaar */
+const staaf=(K,z,l,d,t,em=0)=>{K(0,0,z+l/2,d,d*.62,l,t,em);K(0,0,z+l/2,d*.62,d,l,t,em)};
+const gloei=f=>f>.9&&f<2.5?S_((f-.9)/1.6*PI):0;
+/* tekent het ding en geeft terug waar de rook uit komt (of niets) */
+const DING=[
+(K,f)=>{const g=gloei(f),aan=g>.05;/* mondstuk, ringen, glazen tank met sap, en het kastje met knop en schermpje */
+ staaf(K,-.02,.045,.036,'ink');staaf(K,.02,.02,.05,'gold',.15);staaf(K,.038,.024,.074,'silver',.1);
+ staaf(K,.062,.052,.066,'gOrange',.3+g*.9);staaf(K,.07,.036,.026,aan?'fire':'dark',aan?1.5:0);for(const k of [-1,1]){K(k*.034,0,.088,.006,.03,.052,'white',.35);if(aan)for(let n=0;n<3;n++){const p=(f*1.7+n*.33+k*.2)%1;K(k*.014,.036,.066+(1-p)*.044,.009,.006,.009,'white',.8)}}
+ staaf(K,.114,.018,.074,'silver',.1);K(0,0,.232,.112,.07,.216,'jGreen2',.06);K(0,0,.232,.094,.08,.2,'jGreen',.08);
+ K(0,.042,.205,.066,.006,.08,'ink');K(0,.046,.19,.05,.004,.026,aan?'gold':'cyan',1);K(0,.046,.225,.05*(aan?lim((f-.9)/1.6):.7),.004,.01,aan?'fire':'jLime',1);
+ K(0,.042,.29,.04,.008,.03,'gold',.4);K(.059,0,.17,.012,.034,.034,aan?'fire':'silver',aan?1.2:.1);for(const z of [.225,.255])K(.058,0,z,.008,.018,.018,'silver',.1);K(0,0,.338,.09,.06,.006,'gold',.2);return null},
+(K,f,n)=>{const g=gloei(f),r=lim((f-.9)/1.6),l=.165-.021*(n%6+r),as=.008+.013*((n%2)+r);
+ staaf(K,-.02,.075,.034,'gOrange',.06);staaf(K,.053,.006,.0365,'gold',.3);staaf(K,.059,l,.0335,'white',.12);const z=.059+l;
+ staaf(K,z-.004,.008,.0338,'bark');staaf(K,z+.004,.013,.0345,'fire',.9+g+S_(f*17)*.08);if(g>.25)staaf(K,z+.003,.008,.039,'gold',.8+g*.6);staaf(K,z+.017,as,.029,'silver');return z+.02+as},
+(K,f,n)=>{const g=gloei(f),r=lim((f-.9)/1.6),l=.215-.018*(n%6+r),as=.02+.02*((n%2)+r);
+ staaf(K,-.02,.018,.042,'bark');staaf(K,-.004,.022,.054,'leather');staaf(K,.016,.05+l,.064,'leather',.03);
+ /* omgewikkeld blad */for(let q=0;q<5;q++){const z=.12+q*.034;if(z<.05+l)K(0,.0005,z,.0645,.041,.005,'bark',0,0,0,.3)}
+ staaf(K,.055,.042,.068,'jGreen2',.12);for(const z of [.053,.094])staaf(K,z,.006,.0705,'gold',.35);K(0,.0355,.076,.03,.004,.022,'gold',.4);K(.0355,0,.076,.004,.024,.022,'gold',.4);
+ const z=.066+l;staaf(K,z-.006,.01,.0645,'ink');staaf(K,z+.004,.016,.063,'fire',.85+g+S_(f*13)*.08);if(g>.25)staaf(K,z+.004,.01,.069,'gold',.7+g*.6);staaf(K,z+.02,as,.056,'silver');staaf(K,z+.02+as,.006,.044,'white');return z+.03+as},
+/* joint: loopt breed uit, met een kartonnen tipje */
+(K,f,n)=>{const g=gloei(f),r=lim((f-.9)/1.6),l=.18-.021*(n%6+r),as=.008+.012*((n%2)+r);
+ staaf(K,-.02,.05,.026,'gHide',.1);for(let z=0,q=0;z<l;z+=.02,q++)staaf(K,.03+z,Math.min(.021,l-z),.03+z*.16,q%3===2?'gIvory':'white',.1);const z=.03+l,d=.03+l*.16;
+ staaf(K,z-.004,.008,d+.001,'bark');staaf(K,z+.004,.013,d+.001,'fire',.9+g+S_(f*15)*.08);if(g>.25)staaf(K,z+.003,.008,d+.006,'gold',.8+g*.6);staaf(K,z+.017,as,d*.85,'silver');return z+.02+as},
+/* bierpul: rechtop langs y, het oor zit aan de kant van je hand (+x) */
+(K,f,n)=>{const r=lim((f-1)/1.3),v=1-(n%5+r)*.17,h=.125*v;K(0,-.082,0,.13,.018,.13,'silver',.15);K(0,-.07+h/2,0,.108,h,.108,'gold',.5);
+ for(let q=0;q<4;q++){const p=(f*.6+q*.27)%1;K(-.03+q*.02,-.066+p*h,.0545,.009,.009,.003,'white',.7)}
+ K(0,-.066+h,0,.112,.022,.112,'white',.45);if(v>.9)for(let q=0;q<5;q++)K(C_(q*1.26)*.036,.076,S_(q*1.26)*.036,.045,.03,.045,'white',.5);
+ for(const a of [-1,1])for(const b of [-1,1])K(a*.058,0,b*.058,.016,.15,.016,'silver',.2);for(const y of [.07,-.066])for(const a of [-1,1]){K(a*.06,y,0,.012,.012,.128,'silver',.25);K(0,y,a*.06,.128,.012,.012,'silver',.25)}
+ K(.1,.045,0,.07,.02,.026,'silver',.15);K(.1,-.045,0,.07,.02,.026,'silver',.15);K(.128,0,0,.02,.11,.026,'silver',.15);return null}];
+/* rode ogen: rode hoekjes en zware oogleden, op de plek waar jouw ogen zitten */
+const roodoog=(K,a)=>{const v=n=>MAKER.pos(a[MAKER.S0+n])/5,s=1+v(9)*.3;for(const k of [-1,1]){const x=k*(.108+v(10)*.0345),y=1.597+v(11)*.0345;for(const j of [-1,1]){K(x+j*.044*s,y-.004,.2185,.022*s,.036*s,.007,'red',.3);K(x+j*.029*s,y-.008,.218,.012*s,.012*s,.007,'pink',.3)}K(x,y-.031*s,.2185,.104*s,.01*s,.007,'red',.25);K(x,y+.031*s,.2205,.12*s,.026*s,.008,'skin')}};
+/* schuim op je lip na een slok */
+const schuim=(K,f,y)=>{if(f<2.5||f>6.5)return;const s=1-ease((f-5.6)/.9);for(let q=0;q<7;q++)K(-.066+q*.022,y+.026-Math.abs(q-3)*.003+(q%2)*.005,.236,.024*s,.022*s,.022*s,'white',.4)};
+const wolk=['smoke','silver','smoke','white'];
+/* rook van het puntje: een sliert die omhoog kringelt */
+const sliert=(o,m,t,dik)=>{const K=at(o,m);for(let n=0;n<9;n++){const p=(t*.3+n/9)%1,s=(.012+.034*Math.sqrt(p))*(1-p*p)*dik;K(S_(t*1.3-p*7)*.055*p,p*.5,C_(t*1.1-p*6)*.03*p,s,s*1.3,s,wolk[n%2],.3,t+n)}};
+/* uitblazen: blokjes schieten naar voren, worden groter en lossen op */
+const blaas=(K,f,k,y,n)=>{const vape=k===1,ring=n%3===2&&k!==2;
+ if(ring){for(let r=0;r<3;r++){const u=(f-3-r*.45)/1.9;if(u<=0||u>=1)continue;const R=.035+u*.15,z=.27+(1-Math.exp(-2*u))*.75,s=(vape?.042:.034)*(1-u*u*u);for(let q=0;q<14;q++){const a=q/14*6.283;K(C_(a)*R,y+u*.05+S_(a)*R,z,s,s,s*.8,wolk[q%2],.3,a)}}return}
+ const N=vape?44:k===3?26:18,duur=vape?1.5:1.1;for(let q=0;q<N;q++){const u=(f-3-q/N*duur)/(vape?2:1.5);if(u<=0||u>=1)continue;const a=q*2.4,w=u*(vape?.2:.11)*(.35+.65*((q*7)%5)/4),v=1-Math.exp(-2.4*u),s=(.022+(vape?.15:.085)*Math.sqrt(u))*(1-u*u)*(.7+.3*((q*3)%4)/3);K(C_(a)*w,y+S_(a)*w+u*u*(vape?.1:.2),.25+v*(vape?.8:.65),s,s,s,wolk[q%4],.22+.1*(q%2),a+f*.6,f*.5)}};
+const head=ACC.head;ACC.head=(o,h,a,A)=>{head(o,h,a,A);const k=a[RK];if(!k||dicht(a))return;if(k===4)roodoog(at(o,h),a);
+ const t=nu(HERO.wie|0),foto=!!HERO.acc,f=foto?1.7:t%RONDE,n=foto?0:t/RONDE|0,y=1.447+MAKER.pos(a[MAKER.S0+13])/5*.026-(A&&A.mouth>.08?Math.min(1,A.mouth)*.04:0),K0=at(o,h);
+ if(k===5){if(pul)schuim(K0,f,y);return}const m=rx(ry(tr(h,.062,y,.222),.34),(k===1?.62:k===3?.1:.14)+S_(t*1.7)*.02-gloei(f)*.07),z=DING[k-1](at(o,m),f,n);
+ if(z){const p=pt(m,0,.01,z),w=h.slice();w[3]=p[0];w[7]=p[1];w[11]=p[2];if(!foto)sliert(o,w,t,k===3?1.5:1)}
+ if(!foto)blaas(K0,f,k,y,n)};
+/* hand naar de mond, alleen als de linkerhand vrij is en je rustig staat */
+const HAND=[[-.8,-.44,1.48,0],[-1.13,-.47,1.47,.22],[-1.1,-.45,1.42,.2],[-1.13,-.47,1.47,.22],[-1.22,-0.56,1.25,0.2]],RUST=[-0.13,-0.2,1.59,0.03];
+let pul=null;const vol=X=>{const w=X&&WEAPONS[X.weapon];return !!(X&&(X.shield>=0&&!HERO.bare&&!HERO.greep||w&&(w.two||w.bow)))};
+/* de pul zit in de linkerhand en blijft rechtop, ook als je loopt; bij het drinken kantelt hij naar je mond */
+const arm0=HERO.skin.arm;HERO.skin.arm=function(o,up,ar,...r){arm0.call(this,o,up,ar,...r);if(!pul||++pul.n!==2)return;const p=pt(ar,0,-.6,.02),w=pul.m.slice();w[3]=p[0];w[7]=p[1];w[11]=p[2];DING[4](at(o,tr(rx(w,-pul.k),-.115,.02,.02)),pul.f,pul.r)};
+const teken=HERO.draw;HERO.draw=function(o,m,i,sw,swing,st,cf,sp){const a=ACC.now(i),k=a[RK],X=HERO.look,bier=k===5;
+ if(!k||HERO.acc||dicht(a)||vol(X)||!bier&&(sw||swing)||cf>0||typeof PALS==='undefined')return teken.call(HERO,o,m,i,sw,swing,st,cf,sp);
+ const oud=HERO.act,A=oud||PALS.calm(i,sw,swing,X,cf),f=nu(i)%RONDE;
+ const g=ease((f-.1)/.75)*(1-ease((f-2.45)/.6))*(1-lim(Math.hypot(A.vx||0,A.vz||0)*1.5))*(1-lim(A.guard*4))*(1-lim(A.air*3))*(1-lim((A.dead||0)*4))*(1-lim((A.talk||0)*3))*(A.sw<1||A.cf>0?0:1);
+ if(bier){const h=(1-lim(A.guard*4))*(1-lim((A.dead||0)*4)),g2=sw||swing?0:g,p=HAND[4],was=pul;pul={m,n:0,k:.95*g2*ease((f-.7)/.5),f:g2>.5?f:f>2.4?f:0,r:nu(i)/RONDE|0};
+  HERO.act={...A,hp:(A.hp||0)-.14*g2,arm:[A.arm[0],A.arm[1].map((v,q)=>{const b=v+(RUST[q]+(q?0:v*.25)-v)*h;return b+(p[q]-b)*g2})]};try{return teken.call(HERO,o,m,i,sw,swing,st,cf,sp)}finally{HERO.act=oud;pul=was}}
+ if(g<.01)return teken.call(HERO,o,m,i,sw,swing,st,cf,sp);
+ const p=HAND[k-1];HERO.act={...A,arm:[A.arm[0],A.arm[1].map((v,q)=>v+(p[q]-v)*g)]};try{return teken.call(HERO,o,m,i,sw,swing,st,cf,sp)}finally{HERO.act=oud}};
+/* los plaatje voor op de knop */
+const LANG=[.36,.25,.32,.25];
+return{dicht,vol,RONDE,ver:[1.5,1.05,1.3,1.05,1.05],los:(o,k)=>{if(k===5){DING[4](at(o,ry(rx(tr(I(),-.03,0,0),.3),.45)),0,0);return}const m=tr(ry(rx(I(),.45),2.2),0,0,-LANG[k-1]/2);DING[k-1](at(o,k===1?rz(m,0):m),1.7,0)}}})();
+</script>
 <script>/* mirror.js */
 'use strict';
 /* SPIEGEL: jezelf bekijken met alles wat je draagt. Slepen = draaien, knoppen = bewegen */
@@ -9688,7 +9759,7 @@ const loopB=knop('WALK',b=>{loopt=!loopt;b.classList.toggle('aan',loopt)}),gez=k
 /* accessoires: soort kiezen, dan een van de tien */
 const groep=E('div','groep',kant),soort=E('div','soort',kant),vak=E('div','vak',kant),wat=E('p','wat',kant);let kies=0,mk=null;const wie=()=>mk?mk.i:HERO.i;const plaatjes={};let rijtje=[];
 /* tabbladen: een groep, en daaronder de soorten. 'P' = kant en klaar, 'F' = schuifjes gezicht, 'B' = schuifjes lijf */
-const GROEP=[['FACE',[['PRESETS','P'],['SHAPE','F'],['SKIN',6],['EYES',7],['BROWS',11],['MOUTH',8],['MARKS',12]]],['HAIR',[['HAIR STYLE',4],['HAIR COLOR',5]]],['BEARD',[['BEARD STYLE',9],['BEARD COLOR',10]]],['CLOTHES',[['OUTFIT',MODE.PK],['COLOR',MODE.PC]]],['BODY',[['BODY SHAPE','B']]],['EXTRAS',[['GLASSES',0],['HATS',1],['MASKS',2],['BACK',3]]]],RUG=3;
+const GROEP=[['FACE',[['PRESETS','P'],['SHAPE','F'],['SKIN',6],['EYES',7],['BROWS',11],['MOUTH',8],['MARKS',12]]],['HAIR',[['HAIR STYLE',4],['HAIR COLOR',5]]],['BEARD',[['BEARD STYLE',9],['BEARD COLOR',10]]],['CLOTHES',[['OUTFIT',MODE.PK],['COLOR',MODE.PC]]],['BODY',[['BODY SHAPE','B']]],['EXTRAS',[['GLASSES',0],['HATS',1],['MASKS',2],['BACK',3],['SMOKE + BEER',ACC.RK]]]],RUG=3;
 const inGroep=k=>GROEP.findIndex(g=>g[1].some(q=>q[1]===k));
 const naarSoort=k=>{kies=k;tabs();toon(true)};
 GROEP.forEach(([n,l])=>{E('button','',groep,n).onclick=e=>{e.currentTarget.blur();naarSoort(l[0][1])}});
@@ -9703,12 +9774,12 @@ function toon(kijk){const top=vak.dataset.k==kies?vak.scrollTop:0;vak.dataset.k=
  const kn=(naam,f,titel)=>{const b=E('button','tekst',vak,naam);b.title=titel||naam;b.onclick=()=>{b.blur();klik();f()};return b},opnieuw=()=>{for(const k in plaatjes)delete plaatjes[k];toon(false);drawDoll()};
  if(kies==='F'||kies==='B'){MAKER.SCHUIF.forEach((_,q)=>{if((q>13)===(kies==='B'))schuif(i,q)});const o=E('div','twee',vak);for(const [n,f] of [['RESET',k=>0],['RANDOM',k=>MAKER.num(Math.round((Math.random()+Math.random()-1)*4.5))]]){const b=E('button','',o,n);b.onclick=()=>{b.blur();klik();MAKER.SCHUIF.forEach((_,q)=>{if((q>13)===(kies==='B'))ACC.set(i,MAKER.S0+q,f(q))});opnieuw()}}wat.textContent=kies==='F'?'Drag the sliders to shape your face.':'Tall, small, thin or strong: you choose.'}
  else if(kies==='P'){MAKER.PRE.forEach(([n,d])=>{const b=E('button','',vak);b.title=n;b.setAttribute('aria-label',n);const c=E('canvas','',b);c.width=c.height=128;E('em','',b,n);b.onclick=()=>{b.blur();klik();MAKER.zet(i,MAKER.naar(d,ACC.of(i)));opnieuw()};rijtje.push([c,'P',MAKER.naar(d),i])});kn('RANDOM',()=>{MAKER.toeval(i);opnieuw()},'Random hero');kn('RESET',()=>{MAKER.zet(i,MAKER.naar({},ACC.of(i)));opnieuw()},'Back to the normal look');wat.textContent='Start with a face, then change everything.'}
- else{const cel=(n,naam)=>{if(kies===2&&BAARDEN.test(naam)&&a[2]!==n)return;const b=E('button',a[kies]===n?'aan':'',vak,n?'':kies>3?'OWN':'NONE');const op_=ACC.slot(kies,n);b.setAttribute('aria-label',naam+(op_?', locked':''));b.title=naam;if(kies===MODE.PK&&n&&!op_)b.style.borderColor=KLEED.kleur(n-1);if(op_){b.classList.add('op');E('i','',b,'\uD83D\uDD12')}b.onclick=()=>{b.blur();if(op_){wat.textContent=MODE.zeg(naam,op_)+(kies===MODE.PK?(op_==='FIND'?'. Or buy it at the trader':'. Or find it in a chest, or buy it'):'');try{sfx('denied')}catch(_){}return}ACC.set(i,kies,n);klik();toon(false);drawDoll()};if(n){const c=E('canvas','',b);c.width=c.height=96;rijtje.push([c,kies,n,i])}};
+ else{const cel=(n,naam)=>{if(kies===2&&BAARDEN.test(naam)&&a[2]!==n)return;const b=E('button',a[kies]===n?'aan':'',vak,n?'':kies>3&&kies!==ACC.RK?'OWN':'NONE');const op_=ACC.slot(kies,n);b.setAttribute('aria-label',naam+(op_?', locked':''));b.title=naam;if(kies===MODE.PK&&n&&!op_)b.style.borderColor=KLEED.kleur(n-1);if(op_){b.classList.add('op');E('i','',b,'\uD83D\uDD12')}b.onclick=()=>{b.blur();if(op_){wat.textContent=MODE.zeg(naam,op_)+(kies===MODE.PK?(op_==='FIND'?'. Or buy it at the trader':'. Or find it in a chest, or buy it'):'');try{sfx('denied')}catch(_){}return}ACC.set(i,kies,n);klik();toon(false);drawDoll()};if(n){const c=E('canvas','',b);c.width=c.height=96;rijtje.push([c,kies,n,i])}};
  cel(0,'NONE');ACC.L[kies].forEach(([naam],n)=>{if(MODE.mag(kies,n+1,i))cel(n+1,naam)});
- wat.textContent=(kies===4||kies===5)&&(GEAR.look().head&&!mk||a[1])?'Your hat or helmet hides some of your hair':kies===MODE.PC&&!a[MODE.PK]?'Pick an OUTFIT first':kies===MODE.PK&&!a[kies]?'Clothes have stats! Find or buy them again for a higher tier.':kies===10&&!a[9]?'Pick a BEARD STYLE first':a[kies]?(kies===MODE.PK?KLEED.uitleg(a[kies]-1):ACC.L[kies][a[kies]-1][0]):kies>3?'YOUR OWN LOOK. Pick another one!':'FREE. Pick one!'}
- if(kijk){snel=0;draai=kies===3?2.75:.3;dicht=kies===3||kies==='B'||kies>=MODE.PK?0:1;gez.textContent=dicht?'BODY':'FACE'}}
+ wat.textContent=(kies===4||kies===5)&&(GEAR.look().head&&!mk||a[1])?'Your hat or helmet hides some of your hair':kies===MODE.PC&&!a[MODE.PK]?'Pick an OUTFIT first':kies===MODE.PK&&!a[kies]?'Clothes have stats! Find or buy them again for a higher tier.':kies===10&&!a[9]?'Pick a BEARD STYLE first':kies===ACC.RK&&a[kies]&&ROKEN.dicht(a)?'Your mask covers your mouth. Take it off first':kies===ACC.RK&&a[kies]===5&&ROKEN.vol(mk?null:GEAR.look())?'BEER. You need an empty left hand to hold it':a[kies]?(kies===MODE.PK?KLEED.uitleg(a[kies]-1):ACC.L[kies][a[kies]-1][0]):kies>3&&kies!==ACC.RK?'YOUR OWN LOOK. Pick another one!':'FREE. Pick one!'}
+ if(kijk){snel=0;draai=kies===3?2.75:kies===ACC.RK?.5:.3;dicht=kies===ACC.RK?.5:kies===3||kies==='B'||kies>=MODE.PK?0:1;gez.textContent=dicht?'BODY':'FACE'}}
 /* een plaatje per beeld, zodat het soepel blijft */
-function plaatje(){const r=rijtje.shift();if(!r)return;const [c,k,n,i]=r,vol=k==='P',a=vol?n:ACC.goed([]);if(k>3){ACC.of(i).forEach((v,q)=>{if(q>3)a[q]=v})}if(k>=MODE.PK){for(let q=0;q<4;q++)a[q]=0;if(k===MODE.PC&&!a[MODE.PK])a[MODE.PK]=1+MODE.PAK.findIndex(p=>p.c===i)}if(k===9||k===10){if(k===10&&!a[9])a[9]=12}if(!vol)a[k]=n;/* haarkleur: laat zien op het haar dat je hebt */const key=(vol?'P':'')+i+':'+a.join();if(!plaatjes[key]){HERO.acc=a;try{plaatjes[key]=GEAR.photo(o=>HERO.draw(o,k===3?ry(tr(I(),0,-1.1,0),2.75):k>=MODE.PK?ry(tr(I(),0,-1.0*(1+MAKER.hoog(a)),0),.4):ry(tr(I(),0,k===1?-1.8:k===4||k===5?-1.7:k===9||k===10?-1.42*(1+MAKER.hoog(a)):vol?-1.6*(1+MAKER.hoog(a)):-1.6*(1+MAKER.hoog(a)),0),k>5?.15:.35),i,0,false,0,0,0),vol?128:96,vol?128:96,k===3||k>=MODE.PK?6.4:k===1?3.7:k===4||k===5?3.5:vol?3.7:k===9||k===10?3.1:2.5)}finally{HERO.acc=null}}c.getContext('2d').drawImage(plaatjes[key],0,0)}
+function plaatje(){const r=rijtje.shift();if(!r)return;const [c,k,n,i]=r,vol=k==='P',a=vol?n:ACC.goed([]);if(k>3){ACC.of(i).forEach((v,q)=>{if(q>3&&q!==ACC.RK)a[q]=v})}if(k>=MODE.PK&&k!==ACC.RK){for(let q=0;q<4;q++)a[q]=0;if(k===MODE.PC&&!a[MODE.PK])a[MODE.PK]=1+MODE.PAK.findIndex(p=>p.c===i)}if(k===9||k===10){if(k===10&&!a[9])a[9]=12}if(!vol)a[k]=n;/* haarkleur: laat zien op het haar dat je hebt */const key=(vol?'P':'')+i+':'+a.join();if(!plaatjes[key]){HERO.acc=a;try{plaatjes[key]=k===ACC.RK?GEAR.photo(o=>ROKEN.los(o,n),96,96,ROKEN.ver[n-1]):GEAR.photo(o=>HERO.draw(o,k===3?ry(tr(I(),0,-1.1,0),2.75):k>=MODE.PK?ry(tr(I(),0,-1.0*(1+MAKER.hoog(a)),0),.4):ry(tr(I(),0,k===1?-1.8:k===4||k===5?-1.7:k===9||k===10?-1.42*(1+MAKER.hoog(a)):vol?-1.6*(1+MAKER.hoog(a)):-1.6*(1+MAKER.hoog(a)),0),k>5?.15:.35),i,0,false,0,0,0),vol?128:96,vol?128:96,k===3||k>=MODE.PK?6.4:k===1?3.7:k===4||k===5?3.5:vol?3.7:k===9||k===10?3.1:2.5)}finally{HERO.acc=null}}c.getContext('2d').drawImage(plaatjes[key],0,0)}
 const nm=E('label','nm',null,'NAME '),inp=E('input','',nm);inp.maxLength=14;inp.autocomplete='off';inp.setAttribute('aria-label','Your name');inp.oninput=()=>{const q=$('pname');if(q){q.value=inp.value;q.dispatchEvent(new Event('input'))}};inp.onblur=()=>{inp.value=COOP.name()};info.after(nm);const onder=E('div','onder',kant),terug=E('button','dicht',onder,'BACK'),start=E('button','dicht go',onder,'START GAME');terug.onclick=()=>close();start.onclick=()=>{const f=mk&&mk.start;close();f&&f()};
 glas.onpointerdown=e=>{sleep=e.clientX;snel=0;try{glas.setPointerCapture(e.pointerId)}catch(_){}};glas.onpointermove=e=>{if(sleep===null)return;const d=e.clientX-sleep;sleep=e.clientX;draai-=d*.012;snel=-d*.012*60};glas.onpointerup=glas.onpointercancel=()=>{sleep=null};
 function open(o){if(raf||!o?.start&&!['bag','pause'].includes(state))return;mk=o&&o.start?o:null;van=state;nm.style.display=start.style.display=mk?'':'none';el.classList.toggle('mk',!!mk);kies=mk?'P':0;tabs();const i=wie(),q=p.presence;Object.assign(q,{m:i,hp:100,bk:0,j:0,cf:0});draai=.35;snel=0;doe='zwaai';t0=performance.now()/1000+.35;loopt=false;loopB.classList.remove('aan');dicht=zoom=0;gez.textContent='FACE';

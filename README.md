@@ -7,3 +7,7 @@ Playing together uses [PeerJS](https://peerjs.com) (MIT, see LICENSE-peerjs.txt)
 ## Monstermuziek
 
 `muziek/` is a music maker (in Dutch): pick a style, switch parts on and off, and send the beat to the game. In either game: MUSIC, then MAKE YOUR OWN BEAT.
+
+## Rookwaar
+
+`rook/` shows 3D models of a vape, a cigarette and a cigar with animations (in Dutch). The models are in `rook/modellen.js` and use [three.js](https://threejs.org) (MIT, see rook/LICENSE-three.txt). Kharzul Reborn has its own block versions: character creator, EXTRAS, SMOKE + BEER.

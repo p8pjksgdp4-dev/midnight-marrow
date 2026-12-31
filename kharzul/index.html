@@ -7676,16 +7676,16 @@ const shown=()=>box_.style.display==='flex';
 function open(next){go=next;pick(HERO.i);box_.style.display='flex';box_.scrollTop=0;$('clook').focus({preventScroll:true})}
 function close(){box_.style.display='none';go=null}
 /* terug: er is niets veranderd, het oude spel is er nog */const terug=()=>{close();if(nieuw_){nieuw_=false;JOURNEY.want=null;VAK.naar(JOURNEY.last())}};$('cback').onclick=terug;$('clook').onclick=()=>MIRROR.open({i:sel,start:()=>$('cplay').click()});
-$('cplay').onclick=()=>{const next=go;close();HERO.choose(sel);MAATJE.vraag(next)};
+$('cplay').onclick=()=>{const next=go;close();HERO.choose(sel);/* samen spelen: je vriend wacht, dus meteen door */samen?next&&next():MAATJE.vraag(next)};
 addEventListener('keydown',e=>{if(!shown())return;
  if(e.code==='ArrowLeft'||e.code==='KeyA')pick(sel-1);else if(e.code==='ArrowRight'||e.code==='KeyD')pick(sel+1);else if(e.code==='Escape')terug()});
 /* een nieuw poppetje begint helemaal opnieuw. Alleen wie op de eerste verdieping doodgaat en niets bewaard had, mag het gewoon nog eens proberen */
-let nieuw_=false;function vers(kan){nieuw_=!COOP.live()&&kan&&!(state==='dead'&&JOURNEY.want==null&&!JOURNEY.read());if(nieuw_){if(JOURNEY.want==null)JOURNEY.want=JOURNEY.last();VAK.nieuw()}$('cnieuw').style.display=nieuw_?'block':'none'}
+let samen=false,nieuw_=false;function vers(kan){nieuw_=!COOP.live()&&kan&&!(state==='dead'&&JOURNEY.want==null&&!JOURNEY.read());if(nieuw_){if(JOURNEY.want==null)JOURNEY.want=JOURNEY.last();VAK.nieuw()}$('cnieuw').style.display=nieuw_?'block':'none'}
 
 /* alles waarmee een nieuw spel begint gaat eerst langs dit scherm; hervatten niet */
 const st=$('start').onclick;
-$('start').onclick=function(ev){if(ev&&(state==='dead'||state==='win'||(state==='menu'&&floorNo===1))){vers(true);open(()=>st.call(this,ev))}else st.call(this,ev)};
-for(const b of [$('again'),COOP.button]){const f=b.onclick;b.onclick=function(ev){vers(b!==COOP.button);open(()=>f.call(this,ev))}}
+$('start').onclick=function(ev){if(ev&&(state==='dead'||state==='win'||(state==='menu'&&floorNo===1))){vers(true);samen=false;open(()=>st.call(this,ev))}else st.call(this,ev)};
+for(const b of [$('again'),COOP.button]){const f=b.onclick;b.onclick=function(ev){vers(b!==COOP.button);samen=b===COOP.button;open(()=>f.call(this,ev))}}
 /* in de pauze zie je alleen wie je bent */
 const who=document.createElement('p');who.id='who';who.style.color='#ffd23a';$('msg').after(who);
 const menu0=showMenu;showMenu=function(){menu0();who.textContent=state==='pause'?'You play as '+HERO.names[HERO.i]:''};

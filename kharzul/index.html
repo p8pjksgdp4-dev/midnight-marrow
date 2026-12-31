@@ -467,7 +467,9 @@ if(TH.green)for(let i=0;i<3;i++){const h=hash(p[0]+i*7,p[1]+q[0]+i);if(h<.42){co
 const side=(X,Z,p,q,n)=>{if(!cell(X,Z))wall(p,q,n);else if(tl&&!tallAt(X,Z)){if(tx)TEXTUUR.wand(2,p,q,2.9,H*.75,n);else if(br)MUUR.quads(o,p,q,2.9,H*.75,n,2,0);else quad(o,[p[0],2.9,p[1]],[q[0],2.9,q[1]],[q[0],H*.75,q[1]],[p[0],H*.75,p[1]],n,TH.wall,0);wall(p,q,n,3)}};
 side(x,z-1,[a,c],[b,c],[0,0,1]);side(x,z+1,[b,d],[a,d],[0,0,-1]);side(x-1,z,[a,d],[a,c],[1,0,0]);side(x+1,z,[b,c],[b,d],[-1,0,0]);
 if(grid[z][x]==2)for(const [dx,dz] of [[-1,-1],[1,-1],[-1,1],[1,1]])if(!cell(x+dx,z)&&!cell(x,z+dz))
-box(o,tr(I(),x*S+S/2+dx*(S/2-.14),H/2,z*S+S/2+dz*(S/2-.14)),.34,H,.34,TH.pillar)}
+{const hm=tr(I(),x*S+S/2+dx*(S/2-.14),0,z*S+S/2+dz*(S/2-.14));box(o,tr(hm,0,H/2,0),.34,H,.34,TH.pillar);
+/* houten paal: een echte voet en kop van donker hout met een ijzeren band, over het uitgerekte lichte randje */
+if(TH.pillar===T.hPillar)for(const [y,k] of [[0,1],[H,-1]]){const e=.29*H/2.9;box(o,tr(hm,0,y+k*e/2,0),.42,e,.42,T.oldwood,.02);box(o,tr(hm,0,y+k*(e+.012),0),.45,.055,.45,T.iron,.05);if(k>0)box(o,tr(hm,0,.035,0),.47,.07,.47,T.oldwood,-.02)}}}
 if(TH.sky)WERELD.bouw(o);else if(decor.length)MAPS.draw(o);
 if(tx&&window.MAPS&&MAPS.boog)for(const d of doors){const q=MAPS.boog(d);TEXTUUR.deurstuk(d,q[0],q[1],q[2])}
 if(typeof SPUL!=='undefined')for(const t of torches){if(t.bowl)continue;SPUL.fakkel(ry(tr(I(),t.x,0,t.z),Math.atan2(t.nx,t.nz)),o,floorNo%3)}
@@ -5533,7 +5535,7 @@ async function speak(text,hero=HERO.i,vol=1){if(!ac||!soundOn)return'uit';const 
 function line(name,text,friend){log.push({t:performance.now()});const p=document.createElement('div');if(friend)p.className='f';const b=document.createElement('b');b.textContent=name+': ';p.append(b,text);lg.append(p);while(lg.children.length>(document.body.classList.contains("pc")?6:4)){lg.firstChild.remove();log.shift()}}
 setInterval(()=>{const t=performance.now();lg.style.visibility=state==='play'||open?'':'hidden';for(let i=0;i<lg.children.length;i++)lg.children[i].style.opacity=open?1:Math.max(0,Math.min(1,(9000-(t-log[i].t))/1200))},150);
 const clean=t=>String(t).replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,100);
-function send(){const t=clean(inp.value);inp.value='';close();if(!t)return;/* met / ervoor is het een cheat: die hoort of ziet je vriend niet */if(t[0]==='/')return CHEAT.run(t);last=[++n,t];line(COOP.live&&COOP.live()?COOP.name():HERO.names[HERO.i]||'YOU',t);speak(t)}
+function send(){const t=clean(inp.value);inp.value='';close();if(!t)return;/* met / ervoor is het een cheat: die hoort of ziet je vriend niet */if(t[0]==='/')return CHEAT.typ(t);last=[++n,t];line(COOP.live&&COOP.live()?COOP.name():HERO.names[HERO.i]||'YOU',t);speak(t)}
 function show(key){if(state!=='play'||open||EXTRA.intro)return;open=true;for(const k in keys)keys[k]=0;atkHeld=false;label();box_.style.display='flex';if(key===true)setTimeout(()=>{inp.value='';inp.focus()},0);else inp.focus();load().catch(()=>{});STEMMEN.laad(lang==='auto'?(/^nl/i.test(navigator.language||'')?'nl':'en'):lang).catch(()=>{})}
 function close(){if(!open)return;open=false;box_.style.display='none';inp.blur()}
 go.onclick=send;btn.onclick=()=>show();
@@ -10059,7 +10061,7 @@ function overgang(){const s=M_(),D_=.95,rl=k=>R2[k]||(R2[k]=[]);
 function wand(q,p,P_,y,Y,n){const s=M_(),k_=kant_(n),cx=Math.floor(((p[0]+P_[0])/2+n[0]*.4)/S),cz=Math.floor(((p[1]+P_[1])/2+n[2]*.4)/S),st=loop_(cx,cz,k_),b0=k_===0?cx*S:k_===1?cz*S:k_===2?(cx+1)*S:(cz+1)*S,t=a=>(st*S+((n[0]?a[1]:a[0])-b0)*(k_<2?1:-1))/s,u=t(p),v=t(P_);WD.push({k:aan[q],q,p:[p,P_],u:[u,v],y,Y,n,top:q!==2||Y>3});vier(aan[q],[p[0],y,p[1]],[P_[0],y,P_[1]],[P_[0],Y,P_[1]],[p[0],Y,p[1]],[u,1-y/s],[v,1-y/s],[v,1-Y/s],[u,1-Y/s],n)}
 function vloer(q,a,c,b,d,y,op){const s=M_(),k=aan[q];if(!k)return false;if(op)VL_.push([q,Math.round(a/S),Math.round(c/S),y]);const g=(x,z)=>[x/s,z/s];if(op)vier(k,[a,y,d],[b,y,d],[b,y,c],[a,y,c],g(a,d),g(b,d),g(b,c),g(a,c),[0,1,0]);else vier(k,[a,y,c],[b,y,c],[b,y,d],[a,y,d],g(a,c),g(b,c),g(b,d),g(a,d),[0,-1,0]);return true}
 function klaar(){nu2=[];sn_=0;if(aan&&WD.length)overgang();for(const k in R2){const b=buf2[k]||(buf2[k]=gl.createBuffer());gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(R2[k]),gl.STATIC_DRAW);nu2.push([k,R2[k].length/9])}if(SCH.length){gl.bindBuffer(gl.ARRAY_BUFFER,sbuf_);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(SCH),gl.STATIC_DRAW);sn_=SCH.length/9}wv={};if(aan)[0,1,2].forEach(i=>{if(aan[i]&&!wv[aan[i]])wv[aan[i]]=aan[i===1?4:3]||aan[3]});R2={};SCH=[];WD=[];VL_=[];nu=[];for(const k in B){const b=buf[k]||(buf[k]=gl.createBuffer());gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(B[k]),gl.STATIC_DRAW);tex_(k);nu.push([k,B[k].length/9])}B={}}
-function teken(){if(!nu.length||TH.sky)return;gl.uniform1f(U.gloei,1);for(const [k,n] of nu){gl.bindTexture(gl.TEXTURE_2D,tex_(k));DIEP.zet(k);const g=gem[wv[k]];gl.uniform4f(U.bodem,...(g||[0,0,0]),g?.8:0);draw(buf[k],n)}gl.uniform4f(U.bodem,0,0,0,0);if((nu2.length||sn_)&&typeof ZEE!=="undefined"){ZEE.zacht(1);for(const [k,n] of nu2){gl.bindTexture(gl.TEXTURE_2D,tex_(k));DIEP.zet(k);draw(buf2[k],n)}DIEP.zet();if(sn_){ZEE.zacht(2);draw(sbuf_,sn_)}ZEE.zacht(0)}DIEP.zet();gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1f(U.gloei,0)}
+function teken(){if(!nu.length||TH.sky)return;gl.uniform1f(U.gloei,1);for(const [k,n] of nu){gl.bindTexture(gl.TEXTURE_2D,tex_(k));DIEP.zet(k);const g=gem[wv[k]];gl.uniform4f(U.bodem,...(g||[0,0,0]),g?.8:0);draw(buf[k],n)}gl.uniform4f(U.bodem,0,0,0,0);if((nu2.length||sn_)&&typeof ZEE!=="undefined"){ZEE.zacht(1);for(const [k,n] of nu2){gl.bindTexture(gl.TEXTURE_2D,tex_(k));DIEP.zet(k);draw(buf2[k],n)}DIEP.zet();if(sn_){/* schaduwen van twee muren mogen over elkaar heen liggen: niet elkaar wegduwen in de hoek */ZEE.zacht(2);gl.depthMask(false);draw(sbuf_,sn_);gl.depthMask(true)}ZEE.zacht(0)}DIEP.zet();gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1f(U.gloei,0)}
 return{schim:f=>{for(const [k,n] of nu)f(buf[k],0,n)},deurstuk,kies,wand,vloer,klaar,teken,L,SET,HW,HF,maak,get aan(){return aan},klein:i=>{const k=aan&&aan[[0,2,2][i]];if(!k)return null;tex_(k);return klein_[k]}}})();
 window.TEXTUUR=TEXTUUR;if(TH.brick)buildStatic();
 
@@ -15796,7 +15798,7 @@ const C=[
 const ALLE=C.flatMap(g=>g.L),NL={vlieg:'fly',vliegen:'fly',goud:'gold',geld:'gold',money:'gold',genees:'heal',leven:'heal',health:'heal',snel:'speed',snelheid:'speed',spring:'jump',geest:'ghost',noclip:'ghost',wapen:'weapon',schild:'shield',geef:'give',sleutel:'key',huisdier:'pet',dier:'pet',paard:'mount',horse:'mount',ride:'mount',dieren:'animals',dood:'kill',killall:'kill',bevries:'freeze',monster:'spawn',summon:'spawn',teleport:'tp',ga:'tp',verdieping:'floor',kaart:'map',tijd:'time',weer:'weather',langzaam:'slowmo',uit:'off',stop:'off',hulp:'help',cheats:'help',cheat:'help',lijst:'help',invincible:'god',mana:'energy',stamina:'energy',xp:'level'};
 const IK_=(k)=>k==='speed'?speed>1:!!A[k];
 /* een regel uitvoeren; geeft terug of het gelukt is */
-function run(t){const d=t.replace(/^\/+/,'').trim().split(/\s+/),w=net(d[0]||'');if(!w){open();return true}
+function run(t){if(!mag)return false;const d=t.replace(/^\/+/,'').trim().split(/\s+/),w=net(d[0]||'');if(!w){open();return true}
  let c=ALLE.find(q=>q[0]===w)||ALLE.find(q=>q[0]===NL[w]);if(!c){const z=zoek(w,ALLE.map(q=>[q[0],q[0]]));c=z&&ALLE.find(q=>q[0]===z[0])}
  if(!c&&{day:1,dag:1,night:1,nacht:1}[w])return run('/time '+({dag:'day',nacht:'night'}[w]||w));
  if(!c){zeg('No cheat "/'+d[0].slice(0,14)+'". Type /help for the list',1);return false}return doe(c,d.slice(1))}
@@ -15832,17 +15834,21 @@ const css=document.createElement('style');css.textContent=`#cheats{position:fixe
 const el=document.createElement('div');el.id='cheats';document.body.append(el);let aan=false;const N=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k);return e};
 for(const n of ['pointerdown','pointerup','mousedown','touchstart','click'])el.addEventListener(n,e=>e.stopPropagation());
 addEventListener('keydown',e=>{if(!aan)return;e.stopImmediatePropagation();if(e.code==='Escape'){e.preventDefault();sluit()}},true);
-function open(c){if(state!=='play')return;aan=true;for(const k in keys)keys[k]=0;blockHeld=false;document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock();teken(c)}
+function open(c){if(!mag||state!=='play')return;aan=true;for(const k in keys)keys[k]=0;blockHeld=false;document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock();teken(c)}
 function sluit(){aan=false;regel=null;el.style.display='none'}
 function teken(c){el.textContent='';el.style.display='flex';chips.style.display='none';regel=N('span','zin',c?'Pick one':'Tap a cheat, or type it in the chat');const x=N('button','','✕');x.setAttribute('aria-label','Close');x.onclick=sluit;const kop=N('div','kop',N('h2','',c?'/'+c[0].toUpperCase():'CHEATS'),regel);if(c){const t=N('button','','BACK');t.onclick=()=>teken();kop.append(t)}kop.append(x);const l=N('div','l');el.append(kop,l);
  if(c){const r=N('div','r k');for(const q of LIJST[c[3]]()){const b=N('button','',N('b','',q[1]));b.onclick=()=>{sluit();doe(c,[q[1]])};r.append(b)}l.append(r);return}
  for(const g of C){const r=N('div','r');for(const q of g.L){if(q[0]==='help')continue;const b=N('button',q[4]&&IK_(q[4])?'aan':'',N('b','','/'+q[0]),q[1]);b.onclick=()=>{if(q[3])return teken(q);if(q[4]||q[0]==='off'){doe(q,[]);for(const [k,e] of knop)e.classList.toggle('aan',!!k[4]&&IK_(k[4]));return}sluit();doe(q,[])};knop.set(q,b);r.append(b)}l.append(N('h3','',g.g),r)}}
 const knop=new Map();
 /* tijdens het typen: knopjes met de cheats die passen */
-const chips=N('div','');chips.id='cchips';$('chat').append(chips);const cin=$('cin');cin.placeholder='Say something, or type / for cheats';
-function hint(){const t=cin.value;if(t[0]!=='/'){chips.style.display='none';return}const d=t.slice(1).toLowerCase().split(/\s+/),c=d.length>1&&ALLE.find(q=>q[0]===d[0]&&q[3]);const L=c?LIJST[c[3]]().filter(q=>net(q[1]).includes(net(d.slice(1).join('')))).slice(0,8).map(q=>'/'+c[0]+' '+q[1]):ALLE.filter(q=>q[0].startsWith(d[0])).slice(0,30).map(q=>'/'+q[0]);chips.textContent='';for(const s of L){const b=N('button','',s);b.onclick=()=>{cin.value='';hint();CHAT.close();run(s)};chips.append(b)}chips.style.display=L.length?'flex':'none'}
+const chips=N('div','');chips.id='cchips';$('chat').append(chips);const cin=$('cin');/* alleen de maker: je typt een keer / met je geheime code en dan onthoudt dit apparaat het. In het spel staat alleen een afdruk van de code, niet de code zelf */
+let mag=false;const SLOT='4b1ea6dfec366f951d17d4acebbab417e62f9cdced9ce6faee7e5d5379aa5b7d',druk=async t=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(net(t)),'PBKDF2',false,['deriveBits']);return[...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('kharzul-maker'),iterations:200000},k,256))].map(b=>b.toString(16).padStart(2,'0')).join('')};
+const past=async t=>{try{return await druk(t)===SLOT}catch(_){return false}},aanzet=()=>{mag=true;cin.placeholder='Say something, or type / for cheats'};
+try{const t=localStorage.getItem('kharzul-maker');if(t)past(t).then(j=>j&&aanzet())}catch(_){}
+async function typ(t){if(mag)return run(t);if(net(t).length===12&&await past(t)){aanzet();try{localStorage.setItem('kharzul-maker',net(t))}catch(_){}sfx('chest');say('Cheats are open, only for you!',3);return true}say('That does nothing',1.6);return false}
+function hint(){const t=cin.value;if(!mag||t[0]!=='/'){chips.style.display='none';return}const d=t.slice(1).toLowerCase().split(/\s+/),c=d.length>1&&ALLE.find(q=>q[0]===d[0]&&q[3]);const L=c?LIJST[c[3]]().filter(q=>net(q[1]).includes(net(d.slice(1).join('')))).slice(0,8).map(q=>'/'+c[0]+' '+q[1]):ALLE.filter(q=>q[0].startsWith(d[0])).slice(0,30).map(q=>'/'+q[0]);chips.textContent='';for(const s of L){const b=N('button','',s);b.onclick=()=>{cin.value='';hint();CHAT.close();run(s)};chips.append(b)}chips.style.display=L.length?'flex':'none'}
 cin.addEventListener('input',hint);cin.addEventListener('focus',hint);
-return{run,open,sluit,A,get speed(){return speed},get open_(){return aan},lijst:()=>C.map(g=>[g.g,g.L.map(q=>['/'+q[0],q[1]])])}})();
+return{run,typ,open,sluit,get mag(){return mag},A,get speed(){return speed},get open_(){return aan},lijst:()=>C.map(g=>[g.g,g.L.map(q=>['/'+q[0],q[1]])])}})();
 </script><script>/* way.js */
 'use strict';
 /* waypoints: tik op de grote kaart om een punt te zetten. Je ziet hem op de kaarten en in de wereld, en je vriend ziet hem ook */

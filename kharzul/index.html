@@ -6022,16 +6022,23 @@ WIND:()=>{let l=0,h=0;const r=R(.6,1.6);return fill(2.2,(t,p)=>{const a=.02+.07*
 WINGS:()=>{const n=R(3,6)|0;let l=0;return fill(n*.2,(t,p)=>{const u=t%.2/.2;l+=(N()-l)*(.05+.2*Math.sin(u*3.1416));return l*3*Math.sin(u*3.1416)**2})}};
 /* andere stemmen: elke functie krijgt de opname en geeft een vervormde terug */
 const at=(q,x)=>{const j=x|0;return j<0||j>=q.length-1?0:q[j]+(q[j+1]-q[j])*(x-j)},S6=6.283185;
-const slow=(q,k)=>{/* lager of hoger zonder dat het langer duurt */const G=RATE*.05|0,o=new Float32Array(q.length);for(let i=0;i<q.length;i++){let v=0;for(const h of [0,.5]){const p=(i/G+h)%1,s=i-p*G;v+=at(q,s+p*G*k)*(.5-.5*Math.cos(p*S6))}o[i]=v}return o};
+/* langer of korter maken met dezelfde toon: steeds een stukje plakken op de plek waar de golf precies past, dan hoor je geen naden. k = getal, of een functie van 0..1 */
+const rek=(q,k)=>{const F=typeof k==='function'?k:()=>k,H=RATE*.02|0,Z=RATE*.0125|0,n=q.length;if(n<H*4)return q.slice();const D=[],w=new Float32Array(H*2);for(let i=0;i<H*2;i++)w[i]=.5-.5*Math.cos((i+.5)/(H*2)*S6);
+ const op=[0];let s=0,vast=0;D.push(0);while(s<n){s+=H/Math.max(.2,F(Math.min(1,s/n)));if(s>=n)break;const doel=vast+H,m=Math.round(s);let best=-1e9,b=m;const sc=(c,st)=>{let a=0,e=1e-6;for(let i=0;i<H;i+=st){const x=q[c+i]||0;a+=x*(q[doel+i]||0);e+=x*x}return a/Math.sqrt(e)};for(let c=Math.max(0,m-Z);c<=m+Z;c+=4){const v=sc(c,4);if(v>best){best=v;b=c}}const b0=b;for(let c=Math.max(0,b0-3);c<=b0+3;c++){const v=sc(c,1)*1;if(c===b0-3||v>best){best=v;b=c}}vast=b;D.push(b)}
+ const o=new Float32Array(D.length*H+H);D.forEach((p,t)=>{for(let i=0;i<H*2;i++){const x=t*H+i;if(x<o.length)o[x]+=(q[p+i]||0)*(t===0&&i<H?1:w[i])}});return o};
+/* vloeiend tussen vier punten lezen: helderder dan een rechte lijn */
+const at4=(q,x)=>{const j=Math.floor(x),t=x-j,a=q[j-1]||0,b=q[j]||0,c=q[j+1]||0,d=q[j+2]||0;return b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)))};
+/* lager of hoger zonder dat het langer duurt: eerst rekken, dan sneller of langzamer afspelen. Dat klinkt als een echt groter of kleiner dier */
+const slow=(q,k)=>{const F=typeof k==='function'?k:()=>k,n=q.length,o=new Float32Array(n);let s=rek(q,k),m=1;for(let p=0;p<=1;p+=.25)m=Math.max(m,F(p));if(m>1.05){/* te hoge tonen eerst weg, anders gaat het piepen */const a=1-Math.exp(-S6*Math.min(.45,.42/m));for(let z=0;z<2;z++){let l=0;s=s.map(v=>l+=(v-l)*a)}}for(let i=0,y=0;i<n;i++){o[i]=at4(s,y);y+=F(i/n)}return o};
 const band=(q,lo,hi)=>{const a=1-Math.exp(-S6*lo/RATE),b=1-Math.exp(-S6*hi/RATE);let l=0,h=0;return q.map(v=>{l+=(v-l)*a;h+=(v-l-h)*b;return h})};
 /* kleine zaal: veel korte echo's door elkaar */
 const zaal=(q,s)=>{const o=new Float32Array(q.length+RATE*1.4*s|0);o.set(q);for(const [d,g] of [[.0297,.78],[.0371,.76],[.0411,.74],[.0437,.72]]){const n=d*RATE*(1+s*.6)|0,b=new Float32Array(n);for(let i=0,j=0;i<o.length;i++,j=(j+1)%n){const v=b[j];b[j]=(i<q.length?q[i]:0)+v*g*(.7+.3*s);o[i]+=v*.3*s}}return o};
 /* sneller of langzamer met dezelfde toon */
-const tempo=(q,k)=>{const o=new Float32Array(Math.max(1,q.length/k|0));for(let i=0;i<o.length;i++)o[i]=at(q,i*k);return slow(o,1/k)};
+const tempo=(q,k)=>rek(q,1/k).slice(0,Math.max(1,q.length/k|0));
 /* ruis en gebrom weg: alleen wat boven de achtergrond uitkomt */
 const schoon=q=>{const o=band(q,90,7500),w=RATE*.02|0,e=[];for(let i=0;i<o.length;i+=w){let s=0;for(let j=i;j<Math.min(o.length,i+w);j++)s+=o[j]*o[j];e.push(Math.sqrt(s/w))}const v=[...e].sort((a,b)=>a-b)[e.length*.15|0]*2.2;let g=1;for(let i=0;i<o.length;i++){const d=e[i/w|0]>v?1:.06;g+=(d-g)*(d>g?.01:.0008);o[i]*=g}return o};
 /* e = hoe hard jij op dat moment bent (0..1): zo volgt het nieuwe geluid precies je mond */
-const magie=(q,maak,los=.0016)=>{let m=.02;for(const v of q)m=Math.max(m,Math.abs(v));const f=maak(),o=new Float32Array(q.length);let e=0;for(let i=0;i<q.length;i++){const a=Math.abs(q[i])/m;e+=(a-e)*(a>e?.03:los);o[i]=f(e,i,q[i]/m)*e}return o};
+const magie=(q,maak,los=.0016)=>{let m=.02;for(const v of q)m=Math.max(m,Math.abs(v));const f=maak(),o=new Float32Array(q.length);let e=0;for(let i=0;i<q.length;i++){const a=Math.abs(q[i])/m;e+=(a-e)*(a>e?.03:los);const h=Math.max(0,(e-.05)/.95);/* zachte ruis van de opname telt niet mee */o[i]=f(h,i,q[i]/m)*h}return o};
 const STEM_={
 NORMAL:q=>q,
 BEAST:q=>{const a=slow(q,.5);return q.map((v,i)=>Math.tanh((a[i]*1.6+v*.3)*(.55+.45*Math.sin(i/RATE*(24+6*Math.sin(i/RATE*5))*S6))*3)*.85)},
@@ -6051,13 +6058,16 @@ ZOMBIE:q=>{const a=slow(q,.66);let l=0;return a.map((v,i)=>{l+=(N()*Math.abs(v)*
 UNDERWATER:q=>{let l=0,k=0;return q.map((v,i)=>{l+=(at(q,i+Math.sin(i/RATE*3*S6)*RATE*.005)-l)*.07;k+=(l-k)*.2;return k*3})},
 RADIO:q=>band(q,450,2300).map(v=>Math.tanh(v*7)*.7+N()*.025),
 ALIEN:q=>q.map((v,i)=>at(q,i+Math.sin(i/RATE*9*S6)*RATE*.003)*(Math.sin(i/RATE*310*S6)*.8+.3)),
-FIRE:q=>magie(q,()=>{let l=0,k=0;return(e,i,v)=>{l+=(N()-l)*(.06+.2*e);k=Math.random()<.0016?1:k*.985;return l*2.6*(.75+.25*Math.sin(i/RATE*17*S6))+N()*k*.9+v*.25}}),
+FIRE:q=>magie(q,()=>{let l=0,l2=0,k=0,d=0;return(e,i,v)=>{l+=(N()-l)*(.04+.12*e);l2+=(l-l2)*(.08+.2*e);if(Math.random()<.0014)k=.6+Math.random()*.5;k*=.975;d+=(N()*k-d)*.35;return l2*3.6*(.75+.25*Math.sin(i/RATE*17*S6))+d*1.1+v*.3}}),
 ICE:q=>{const F=[2093,2637,3136,4186,5274].map(f=>[f,R(0,6)]);return zaal(magie(q,()=>(e,i,v)=>{let s=0;for(const [f,p] of F)s+=Math.sin(i/RATE*f*S6+p)*(.5+.5*Math.sin(i/RATE*(5+f/900)+p));return s*.3+(Math.random()<.003?N()*2:0)+v*.25}),.6)},
 SPLASH:q=>magie(q,()=>{let a=0,b=0,ph=0,f=500;return(e,i,v)=>{const n=N();a+=(n-a)*(.1+.35*e);b+=(a-b)*.03;if(i%1700===0)f=300+Math.random()*800;ph+=f*(1+(i%1700)/1700)/RATE;return(a-b)*2.4+Math.sin(ph*S6)*.35*Math.max(0,1-(i%1700)/1100)+v*.15}}),
 LIGHTNING:q=>magie(q,()=>{let h=0;return(e,i,v)=>{if(i%90===0)h=Math.random()<.35+e*.4?N()*1.6:h*.2;return Math.tanh(h*(i*110/RATE%1<.5?1:-.6)*2+N()*.3*e)+v*.2}}),
 BOOM:q=>{let l=0;const m=magie(q,()=>(e,i,v)=>{l+=(N()-l)*(.03+.25*e*e);return l*3.4+Math.sin(i/RATE*46*S6)*.7+v*.2},.0006),o=new Float32Array(m.length+RATE*.7|0);o.set(m);let k=0,z=0,e=0;for(const v of m.slice(-2400))e=Math.max(e,Math.abs(v));for(let i=m.length;i<o.length;i++){const p=(i-m.length)/(RATE*.7);k+=(N()-k)*.05;o[i]=k*3*Math.max(.25,e)*(1-p)**2}return zaal(o.map(v=>Math.tanh(v*1.6)),.5)},
 'STORM WIND':q=>zaal(magie(q,()=>{let a=0,b=0;return(e,i,v)=>{const k=.02+.16*e;a+=(N()-a)*k;b+=(a-b)*k;return b*6+v*.12}},.002),.4),
-'CALM FIRE':q=>magie(q,()=>{let l=0,k=0,w=1;return(e,i)=>{l+=(N()-l)*.025;if(Math.random()<.0009){k=.5+Math.random();w=.97+Math.random()*.025}k*=w;return l*1.6*(.7+.3*Math.sin(i/RATE*2.3*S6))+N()*k*.8}},.0006),
+/* kampvuur: warm zacht gebrom en losse houten knapjes, zonder geruis */
+'CALM FIRE':q=>{let m=.02;for(const v of q)m=Math.max(m,Math.abs(v));const n=q.length,o=new Float32Array(n);let e=0,a=0,b=0,c=0;const E=new Float32Array(n);for(let i=0;i<n;i++){const v=Math.abs(q[i])/m;e+=(v-e)*(v>e?.02:.0003);E[i]=Math.min(1,Math.max(0,e-.05)*2.4);a+=(N()-a)*.02;b+=(a-b)*.02;c+=(b-c)*.02;o[i]=c*9*(.75+.25*Math.sin(i/RATE*1.7*S6))*E[i]}
+ for(let i=RATE*.03|0;i<n;i+=RATE*(.035+Math.random()**2*.3)|0){if(E[i]<.06)continue;const groot=Math.random()<.22,h=(groot?.75:.12+Math.random()*.3)*(.4+.6*E[i]),f=groot?R(420,900):R(1100,2600),d=groot?190:R(380,700);for(let j=0;j<RATE*.03&&i+j<n;j++){const t=j/RATE;o[i+j]+=(Math.sin(t*f*S6)+.5*Math.sin(t*f*1.63*S6+1))*Math.exp(-t*d)*Math.min(1,j/8)*h}}
+ return zaal(o,.18)},
 CRYSTAL:q=>{const o=magie(q,()=>{let n=[];return(e,i,v)=>{if(i%2100===0&&e>.12)n.push([i,880*2**([0,2,4,7,9,12,14,16][Math.random()*8|0]/12)]);if(n.length>6)n.shift();let s=0;for(const [a,f] of n)s+=Math.sin((i-a)/RATE*f*S6)*Math.exp(-(i-a)/RATE*7);return s*.55+v*.15}},.0005);return zaal(o,.8)},
 'LASER BEAM':q=>magie(q,()=>{let p=0;return(e,i,v)=>{p+=(140+1500*e)/RATE;return(p%1<.5?.5:-.5)+Math.sin(p*2*S6)*.4+v*.15}}),
 'DARK MAGIC':q=>{const a=slow(q,.42),r=q.slice().reverse(),b=slow(r,.6);return zaal(q.map((v,i)=>Math.tanh((a[i]*1.5+b[i]*.6+v*.15)*(.6+.4*Math.sin(i/RATE*13*S6))*2.6)*.8),.9)},
@@ -6067,7 +6077,7 @@ WATER:q=>{let l=0;return q.map((v,i)=>{const a=.05+.11*(1+Math.sin(i/RATE*7*S6))
 /* effecten: hoogte, monsterstem, echo, achterstevoren */
 const MAGIE=['FIRE','ICE','SPLASH','LIGHTNING','BOOM','STORM WIND','CALM FIRE','CRYSTAL','LASER BEAM','DARK MAGIC','METAL','ROCKS'];
 function cook(a,fx){fx={...FX0,...fx};{const i=a.length*fx.van/100|0,j=a.length*fx.tot/100|0;if(i||j<a.length)a=a.slice(Math.min(i,j-240>0?j-240:0),Math.max(j,i+240))}if(fx.schoon)a=schoon(a);if(fx.snel!==1)a=tempo(a,fx.snel);const k=1;if(fx.pitch)a=slow(a,2**(fx.pitch/12));let o=new Float32Array(Math.max(1,Math.floor(a.length/k)));for(let i=0;i<o.length;i++){const x=i*k,j=x|0;o[i]=a[j]+((a[j+1]||0)-a[j])*(x-j)}
- if(fx.glij){/* de toon glijdt van begin naar eind */const G=RATE*.05|0,q=o;o=new Float32Array(q.length);for(let i=0;i<q.length;i++){const k=2**(fx.glij*1.4*(i/q.length*2-1));let v=0;for(const h of [0,.5]){const p=(i/G+h)%1;v+=at(q,i-p*G+p*G*k)*(.5-.5*Math.cos(p*S6))}o[i]=v}}
+ if(fx.glij)/* de toon glijdt van begin naar eind */o=slow(o,p=>2**(fx.glij*1.4*(p*2-1)));
  if(fx.tril){const q=o;o=q.map((v,i)=>at(q,i+Math.sin(i/RATE*7*S6)*RATE*.0045*fx.tril))}
  if(fx.stem&&STEM_[fx.stem])o=STEM_[fx.stem](o);
  if(fx.koor){const q=o,L=[[.94,.021],[1.06,.034],[.985,.05],[1.03,.013]].map(([k,d])=>[slow(q,k),d*RATE]);o=q.map((v,i)=>v*.6+L.reduce((s,[b,d])=>s+at(b,i-d),0)*.4)}

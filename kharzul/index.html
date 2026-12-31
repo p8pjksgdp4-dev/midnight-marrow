@@ -371,23 +371,24 @@ const ry=(m,a)=>{const c=Math.cos(a),s=Math.sin(a);return mul(m,[c,0,s,0,0,1,0,0
 const rz=(m,a)=>{const c=Math.cos(a),s=Math.sin(a);return mul(m,[c,-s,0,0,s,c,0,0,0,0,1,0])};
 const pt=(m,x,y,z)=>[m[0]*x+m[1]*y+m[2]*z+m[3],m[4]*x+m[5]*y+m[6]*z+m[7],m[8]*x+m[9]*y+m[10]*z+m[11]];
 const FACES=[[[0,0,1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],[[0,0,-1],[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]],[[1,0,0],[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]],[[-1,0,0],[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]],[[0,1,0],[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]],[[0,-1,0],[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]]];
-const WO={o:null,x:0,z:0,s:0,c:0,k:1};let SKINT=null;/* huidskleur van de speler die nu getekend wordt */
+const WO={o:null,x:0,y:0,z:0,s:0,c:0,k:1,uit:(x,z,r)=>{const p=x-WO.x,q=z-WO.z;if(p*p+q*q<(r+2.5)*(r+2.5))return false;const f=p*WO.s-q*WO.c,l=p*WO.c+q*WO.s;return f<-r||(l<0?-l:l)>(f>0?f:0)*WO.k+r*1.5}};let SKINT=null;/* huidskleur van de speler die nu getekend wordt */
 function box(out,m,w,h,d,tile,em=0,front){if(SKINT&&tile===SKINT[2]){tile=SKINT[0];em+=SKINT[1]}w/=2;h/=2;d/=2;
 /* de acht hoeken een keer uitrekenen en alles in een keer wegschrijven: dit gebeurt duizenden keren per beeld */
 /* telefoon: wat achter je, naast je beeld of kleiner dan een stipje is slaan we over */
-if(out===WO.o){const p=m[3]-WO.x,q=m[11]-WO.z;/* vlak bij je altijd tekenen: daar klopt deze snelle test niet als je omlaag kijkt */if(p*p+q*q>6.25){const f=p*WO.s-q*WO.c,z=w+h+d;if(f<-z||z<f*.0045)return;const l=p*WO.c+q*WO.s;if((l<0?-l:l)>(f>0?f:0)*WO.k+z*1.5)return}}
+const kijk_=out===WO.o;if(kijk_){const p=m[3]-WO.x,q=m[11]-WO.z;/* vlak bij je altijd tekenen: daar klopt deze snelle test niet als je omlaag kijkt */if(p*p+q*q>6.25){const f=p*WO.s-q*WO.c,z=w+h+d;if(f<-z||z<f*.0045)return;const l=p*WO.c+q*WO.s;if((l<0?-l:l)>(f>0?f:0)*WO.k+z*1.5)return}}
 const A=m[0]*w,B=m[1]*h,C=m[2]*d,D=m[4]*w,E=m[5]*h,F=m[6]*d,G=m[8]*w,J=m[9]*h,K=m[10]*d,X=m[3],Y=m[7],Z=m[11];
 const p0x=X-A-B-C,p0y=Y-D-E-F,p0z=Z-G-J-K,p1x=X-A-B+C,p1y=Y-D-E+F,p1z=Z-G-J+K,p2x=X-A+B-C,p2y=Y-D+E-F,p2z=Z-G+J-K,p3x=X-A+B+C,p3y=Y-D+E+F,p3z=Z-G+J+K,p4x=X+A-B-C,p4y=Y+D-E-F,p4z=Z+G-J-K,p5x=X+A-B+C,p5y=Y+D-E+F,p5z=Z+G-J+K,p6x=X+A+B-C,p6y=Y+D+E-F,p6z=Z+G+J-K,p7x=X+A+B+C,p7y=Y+D+E+F,p7z=Z+G+J+K;
 const u=(tile%8)*.125+.001,v=(tile>>3)/32+.0003,U=u+.123,V=v+.03065;let u0=u,v0=v,U0=U,V0=V;if(front!==undefined){u0=(front%8)*.125+.001;v0=(front>>3)/32+.0003;U0=u0+.123;V0=v0+.03065}
+/* van een dichte doos zie je nooit meer dan drie kanten; de andere drie rekenen we niet uit */let za=true,zb=true,xa=true,xb=true,ya=true,yb=true;if(kijk_){const e0=WO.x-X,e1=WO.y-Y,e2=WO.z-Z;let a0=E*K-J*F,a1=J*C-B*K,a2=B*F-E*C;const det=A*a0+D*a1+G*a2,s=det<0?-1:1,V_=det*s,ab=v=>v<0?-v:v;if(V_>1e-12){let t=(a0*e0+a1*e1+a2*e2)*s,g=V_-(ab(a0)+ab(a1)+ab(a2))*.02;xa=t>g;xb=-t>g;a0=G*F-D*K;a1=A*K-G*C;a2=D*C-A*F;t=(a0*e0+a1*e1+a2*e2)*s;g=V_-(ab(a0)+ab(a1)+ab(a2))*.02;ya=t>g;yb=-t>g;a0=D*J-G*E;a1=G*B-A*J;a2=A*E-D*B;t=(a0*e0+a1*e1+a2*e2)*s;g=V_-(ab(a0)+ab(a1)+ab(a2))*.02;za=t>g;zb=-t>g}}
 let n0=m[2],n1=m[6],n2=m[10];
-out.push(p1x,p1y,p1z,u0,V0,n0,n1,n2,em,p5x,p5y,p5z,U0,V0,n0,n1,n2,em,p7x,p7y,p7z,U0,v0,n0,n1,n2,em,p1x,p1y,p1z,u0,V0,n0,n1,n2,em,p7x,p7y,p7z,U0,v0,n0,n1,n2,em,p3x,p3y,p3z,u0,v0,n0,n1,n2,em);
-out.push(p4x,p4y,p4z,u,V,-n0,-n1,-n2,em,p0x,p0y,p0z,U,V,-n0,-n1,-n2,em,p2x,p2y,p2z,U,v,-n0,-n1,-n2,em,p4x,p4y,p4z,u,V,-n0,-n1,-n2,em,p2x,p2y,p2z,U,v,-n0,-n1,-n2,em,p6x,p6y,p6z,u,v,-n0,-n1,-n2,em);
+if(za)out.push(p1x,p1y,p1z,u0,V0,n0,n1,n2,em,p5x,p5y,p5z,U0,V0,n0,n1,n2,em,p7x,p7y,p7z,U0,v0,n0,n1,n2,em,p1x,p1y,p1z,u0,V0,n0,n1,n2,em,p7x,p7y,p7z,U0,v0,n0,n1,n2,em,p3x,p3y,p3z,u0,v0,n0,n1,n2,em);
+if(zb)out.push(p4x,p4y,p4z,u,V,-n0,-n1,-n2,em,p0x,p0y,p0z,U,V,-n0,-n1,-n2,em,p2x,p2y,p2z,U,v,-n0,-n1,-n2,em,p4x,p4y,p4z,u,V,-n0,-n1,-n2,em,p2x,p2y,p2z,U,v,-n0,-n1,-n2,em,p6x,p6y,p6z,u,v,-n0,-n1,-n2,em);
 n0=m[0];n1=m[4];n2=m[8];
-out.push(p5x,p5y,p5z,u,V,n0,n1,n2,em,p4x,p4y,p4z,U,V,n0,n1,n2,em,p6x,p6y,p6z,U,v,n0,n1,n2,em,p5x,p5y,p5z,u,V,n0,n1,n2,em,p6x,p6y,p6z,U,v,n0,n1,n2,em,p7x,p7y,p7z,u,v,n0,n1,n2,em);
-out.push(p0x,p0y,p0z,u,V,-n0,-n1,-n2,em,p1x,p1y,p1z,U,V,-n0,-n1,-n2,em,p3x,p3y,p3z,U,v,-n0,-n1,-n2,em,p0x,p0y,p0z,u,V,-n0,-n1,-n2,em,p3x,p3y,p3z,U,v,-n0,-n1,-n2,em,p2x,p2y,p2z,u,v,-n0,-n1,-n2,em);
+if(xa)out.push(p5x,p5y,p5z,u,V,n0,n1,n2,em,p4x,p4y,p4z,U,V,n0,n1,n2,em,p6x,p6y,p6z,U,v,n0,n1,n2,em,p5x,p5y,p5z,u,V,n0,n1,n2,em,p6x,p6y,p6z,U,v,n0,n1,n2,em,p7x,p7y,p7z,u,v,n0,n1,n2,em);
+if(xb)out.push(p0x,p0y,p0z,u,V,-n0,-n1,-n2,em,p1x,p1y,p1z,U,V,-n0,-n1,-n2,em,p3x,p3y,p3z,U,v,-n0,-n1,-n2,em,p0x,p0y,p0z,u,V,-n0,-n1,-n2,em,p3x,p3y,p3z,U,v,-n0,-n1,-n2,em,p2x,p2y,p2z,u,v,-n0,-n1,-n2,em);
 n0=m[1];n1=m[5];n2=m[9];
-out.push(p3x,p3y,p3z,u,V,n0,n1,n2,em,p7x,p7y,p7z,U,V,n0,n1,n2,em,p6x,p6y,p6z,U,v,n0,n1,n2,em,p3x,p3y,p3z,u,V,n0,n1,n2,em,p6x,p6y,p6z,U,v,n0,n1,n2,em,p2x,p2y,p2z,u,v,n0,n1,n2,em);
-out.push(p0x,p0y,p0z,u,V,-n0,-n1,-n2,em,p4x,p4y,p4z,U,V,-n0,-n1,-n2,em,p5x,p5y,p5z,U,v,-n0,-n1,-n2,em,p0x,p0y,p0z,u,V,-n0,-n1,-n2,em,p5x,p5y,p5z,U,v,-n0,-n1,-n2,em,p1x,p1y,p1z,u,v,-n0,-n1,-n2,em);}
+if(ya)out.push(p3x,p3y,p3z,u,V,n0,n1,n2,em,p7x,p7y,p7z,U,V,n0,n1,n2,em,p6x,p6y,p6z,U,v,n0,n1,n2,em,p3x,p3y,p3z,u,V,n0,n1,n2,em,p6x,p6y,p6z,U,v,n0,n1,n2,em,p2x,p2y,p2z,u,v,n0,n1,n2,em);
+if(yb)out.push(p0x,p0y,p0z,u,V,-n0,-n1,-n2,em,p4x,p4y,p4z,U,V,-n0,-n1,-n2,em,p5x,p5y,p5z,U,v,-n0,-n1,-n2,em,p0x,p0y,p0z,u,V,-n0,-n1,-n2,em,p5x,p5y,p5z,U,v,-n0,-n1,-n2,em,p1x,p1y,p1z,u,v,-n0,-n1,-n2,em);}
 
 /* ---------- level ---------- */
 const S=2.4,H=2.9;let N=27;
@@ -1217,7 +1218,11 @@ let W=0,Hh=0,dpr=1,beeld='hd',retro=false,filt=true,hdStep=VERSIE.licht?3:matchM
 function filterLabel(){retro=beeld==='retro';$('filter').textContent='Graphics: '+({hd:'HD',normal:'NORMAL (FASTER)',retro:'BIG PIXELS'}[beeld]||'HD');glc.style.imageRendering=beeld==='hd'?'auto':'pixelated';$('retrof').textContent='Retro filter: '+(filt?'ON':'OFF')}
 $('retrof').onclick=()=>{filt=!filt;try{localStorage.setItem('krocht-retro',filt?'1':'0')}catch(_){}filterLabel()};
 $('filter').onclick=()=>{beeld=beeld==='hd'?'normal':beeld==='normal'?'retro':'hd';try{localStorage.setItem('krocht-beeld',beeld)}catch(_){}filterLabel();resize()};filterLabel();
-function hdTempo(ms){if(beeld!=='hd'||ms>400||document.hidden){return}slowT+=ms;/* heel traag: niet eerst seconden wachten */if(++slowN<50&&!(slowN>=12&&slowT/slowN>48))return;const m=slowT/slowN;slowN=slowT=0;if(m>29&&hdStep<HDSIZE.length-1){hdStep=Math.min(HDSIZE.length-1,hdStep+(m>60?2:1));resize()}}
+let hdP=null,hdVast=0,hdGoed=0,hdLat=0;const HD0=()=>VERSIE.licht?3:matchMedia('(pointer:coarse)').matches?1:0;
+function hdTempo(ms){if(beeld!=='hd'||ms>400||document.hidden){return}slowT+=ms;/* heel traag: niet eerst seconden wachten */if(++slowN<50&&!(slowN>=12&&slowT/slowN>48))return;const m=slowT/slowN;slowN=slowT=0;const zet=n=>{hdStep=n;resize()};
+ if(hdP){const p=hdP;hdP=null;if(p.op){/* scherper geprobeerd: te zwaar? dan terug en een tijd niet meer */if(m>19.5&&m>p.m*1.12){hdLat=time+120;return zet(p.van)}}else if(m>p.m*.9){/* kleiner beeld maakte niets uit (telefoon houdt zelf 30 beelden aan, of het rekenwerk is de rem): weer mooi */hdVast=m*1.35;return zet(p.van)}}
+ if(m>29&&m>hdVast&&hdStep<HDSIZE.length-1){hdGoed=0;hdP={van:hdStep,m};return zet(Math.min(HDSIZE.length-1,hdStep+(m>60?2:1)))}
+ if(m<18.5&&hdStep>HD0()&&time>hdLat){if(++hdGoed>=5){hdGoed=0;hdP={op:1,van:hdStep,m};zet(hdStep-1)}}else hdGoed=0}
 function resize(){W=glc.clientWidth||innerWidth;Hh=glc.clientHeight||innerHeight;dpr=Math.min(VERSIE.licht?1.5:2,devicePixelRatio||1);
 const L=Math.max(W,Hh),k=retro?Math.min(1,330/L):beeld==='normal'?Math.max(Math.min(1,520/L),.55):Math.min(dpr,HDSIZE[hdStep]/L);
 glc.width=Math.round(W*k);glc.height=Math.round(Hh*k);hud.width=W*dpr;hud.height=Hh*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
@@ -11889,7 +11894,7 @@ const opSteiger=(x,z)=>x>STEIGER[0]&&x<STEIGER[2]&&z>STEIGER[1]-.4&&z<STEIGER[3]
 return{hak,toon,VERF,teg,pak:pak_,apart,weg:(x,z,w)=>{for(const a of AP)if(a.x===x&&a.z===z)a.weg=w},HUIZEN,huisvak,huisje,in_,bots,punt:pt,deurOpen,licht,lichten:()=>[...LI_.values()],donker:()=>LI_=new Map(),KIJK,BOOM,klont,met,kit:{q,p_,ton,mand,bank,kist,hek,riet,raam,deur,schoorsteen,muur:(...a)=>muren.push(a)},blok:(k,m,w,h,d,o)=>mb(k,m,w,h,d,o),dorp,vast,bomen,kruid,grond,teken,spiegel:v=>{sp_=v},/* alles dat schaduw geeft binnen een cirkel */schim:(x,z,R,f)=>{for(const b of [...Object.values(mats),vastB,boomB])if(b)for(const [a,c,v,vol,n] of b.r)if(Math.hypot(a-x,c-z)<R)f(b.buf,v,n[4])},leef,welke,vorm:boomvorm,los,opSteiger,PADEN,vrij,lampen,MEER,VELD,get muren(){return muren},get n(){return getekend}}})();
 /* past zich aan het toestel aan: gaat het te langzaam, dan komt de mist iets dichterbij; gaat het weer goed, dan kijk je weer verder */
 {const K=LAND.KIJK,ST=[[1,.0145],[.86,.019],[.73,.024],[.62,.031]],zet=()=>{[K.q,K.d]=ST[K.stand]};const laag=()=>VERSIE.licht?2:0,begin=()=>{K.stand=VERSIE.licht?2:matchMedia('(pointer:coarse)').matches?1:0;zet()};begin();
-let t=0,n=0,goed=0;VERSIE.bij(()=>{begin();t=n=goed=0});const h0=hdTempo;hdTempo=function(ms){if(WERELD.on&&ms<400&&!document.hidden){t+=ms;if(++n>=45){const m=t/n;t=n=0;if(m>25){goed=0;if(K.stand<3){K.stand++;zet()}}else if(m<17.6&&K.stand>laag()&&++goed>12){goed=0;K.stand--;zet()}}if(K.stand<3)return}h0(ms)}}
+let t=0,n=0,goed=0,was=0,vast=0;VERSIE.bij(()=>{begin();t=n=goed=was=vast=0});const h0=hdTempo;hdTempo=function(ms){if(WERELD.on&&ms<400&&!document.hidden){t+=ms;if(++n>=45){const m=t/n;t=n=0;if(was&&m>was*.9){/* dichtere mist hielp niet: weer ver kijken */was=0;vast=m*1.35;K.stand--;zet()}else if(was=0,m>25&&m>vast){goed=0;if(K.stand<3){was=m;K.stand++;zet()}}else if(m<17.6&&K.stand>laag()&&++goed>12){goed=0;K.stand--;zet()}}if(K.stand<3&&!vast)return}h0(ms)}}
 
 </script><script>/* mooi.js */
 
@@ -15686,8 +15691,8 @@ const s0=HERO.staff;HERO.staff=function(o,w,i,tegel,spin,k){const uit=s0.call(HE
 </script><script>/* zicht.js */
 'use strict';
 /* telefoon, buiten: losse blokjes die je niet ziet niet uitrekenen. Mensen, helden en monsters wel helemaal, want die worden na het bouwen nog verbogen */
-{const w0=drawWorld;drawWorld=function(o){if(!VERSIE.licht||!WERELD.on||state!=='play')return w0(o);WO.x=eye[0];WO.z=eye[2];WO.s=Math.sin(P.yaw);WO.c=Math.cos(P.yaw);WO.k=.68*Math.max(W/Hh,.6)*(W<Hh?1.15:1)*(window.BEELD_?Math.max(.8,BEELD.k):1);WO.o=o;try{return w0(o)}finally{WO.o=null}};
-const heel=f=>function(...a){const o=WO.o;WO.o=null;try{return f.apply(this,a)}finally{WO.o=o}};drawEnemy=heel(drawEnemy);HERO.draw=heel(HERO.draw);window.HEEL=heel}
+{const w0=drawWorld;drawWorld=function(o){if(!VERSIE.licht||state!=='play'||window.ZICHT_UIT||LICHT.stand>1)return w0(o);WO.x=eye[0];WO.y=eye[1];WO.z=eye[2];{/* echte kijkrichting van de camera, ook bij 3e persoon */const a=-view[2],b=-view[10],l=Math.hypot(a,b);if(l<.12)return w0(o);WO.s=a/l;WO.c=-b/l;WO.d=Math.max(.3,l)}WO.k=1/WO.d*.68*Math.max(W/Hh,.6)*(W<Hh?1.15:1)*(window.BEELD_?Math.max(.8,BEELD.k):1);WO.o=o;try{return w0(o)}finally{WO.o=null}};
+const heel=f=>function(...a){const o=WO.o;WO.o=null;try{return f.apply(this,a)}finally{WO.o=o}};{const d0=heel(drawEnemy);/* monsters achter je of naast je beeld */drawEnemy=function(o,e){if(o===WO.o&&WO.o&&WO.uit(e.x,e.z,1.2+2.2*(e.k&&e.k.s||1)))return;return d0(o,e)}}HERO.draw=heel(HERO.draw);window.HEEL=heel}
 </script>
 <script src="muziek.js" data-maker="../muziek/index.html"></script>
 <script>/* emote.js */

@@ -5198,18 +5198,25 @@ const room={peers,onPeers:f=>{cbs.push(f);return()=>{cbs=cbs.filter(x=>x!==f)}},
 /* scherm: kamer maken of code intypen */
 const css='min-height:48px;padding:10px 18px;font:bold 17px Georgia,serif;color:#1a1206;background:#ffd23a;border:0;border-bottom:4px solid #a8791a;cursor:pointer;touch-action:manipulation';
 const FOUT={code:'No room with this code. Ask your friend to make a room first and check the letters.',slow:'Could not reach your friend. Try the same wifi, or make a new room.',fail:'Could not reach your friend. Try again.',server:'No connection. Check your internet and try again.',bezet:'Try again.'};
-function ask(done){if(document.getElementById('webroom'))return;const d=document.createElement('div');d.id='webroom';d.style.cssText='position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(0,0,0,.78);padding:12px;overflow:auto;touch-action:manipulation';
+const link=()=>location.origin+location.pathname+'?join='+code;
+function ask(done,opt={}){if(document.getElementById('webroom'))return;const d=document.createElement('div');d.id='webroom';d.style.cssText='position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(0,0,0,.78);padding:12px;overflow:auto;touch-action:manipulation';
  const b=document.createElement('div');b.style.cssText='width:min(440px,100%);box-sizing:border-box;background:#1c1409;border:3px solid #c9993a;padding:16px 18px;color:#f3e3bd;font:16px/1.45 Georgia,serif;text-align:center;display:grid;gap:10px';d.append(b);
  const el=(t,s,c='')=>{const e=document.createElement(t);e.textContent=s;e.style.cssText=c;b.append(e);return e};let bezig=false;
  for(const ev of ['keydown','keyup'])d.addEventListener(ev,e=>e.stopPropagation());
- const first=()=>{b.textContent='';el('b','PLAY TOGETHER','color:#ffd23a;font-size:20px');const mk=el('button','MAKE A ROOM',css);mk.id='wmake';el('div','or type the code of your friend');const inp=el('input','','font:bold 26px ui-monospace,Menlo,monospace;letter-spacing:.25em;text-align:center;text-transform:uppercase;background:#0d0a05;color:#ffd23a;border:2px solid #7a5a18;padding:8px;width:100%;box-sizing:border-box;touch-action:auto;user-select:text;-webkit-user-select:text');inp.id='wcode';inp.maxLength=5;inp.autocomplete='off';inp.autocapitalize='characters';inp.setAttribute('aria-label','Room code');const jn=el('button','JOIN',css);jn.id='wjoin';const msg=el('div','','min-height:1.4em;color:#ffb27a');msg.id='wmsg';msg.setAttribute('role','status');const no=el('button','BACK',css+';background:#5a4320;color:#f3e3bd;border-bottom-color:#38280f');no.onclick=()=>{d.remove()};
+ let keer=0;const first=()=>{b.textContent='';el('b','PLAY TOGETHER','color:#ffd23a;font-size:20px');const mk=el('button','MAKE A ROOM',css);mk.id='wmake';el('div','or type the code of your friend');const inp=el('input','','font:bold 26px ui-monospace,Menlo,monospace;letter-spacing:.25em;text-align:center;text-transform:uppercase;background:#0d0a05;color:#ffd23a;border:2px solid #7a5a18;padding:8px;width:100%;box-sizing:border-box;touch-action:auto;user-select:text;-webkit-user-select:text');inp.id='wcode';inp.maxLength=5;inp.autocomplete='off';inp.autocapitalize='characters';inp.setAttribute('aria-label','Room code');const jn=el('button','JOIN',css);jn.id='wjoin';const msg=el('div','','min-height:1.4em;color:#ffb27a');msg.id='wmsg';msg.setAttribute('role','status');const no=el('button','BACK',css+';background:#5a4320;color:#f3e3bd;border-bottom-color:#38280f');no.onclick=()=>{d.remove()};
   inp.oninput=()=>inp.value=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
-  const lock=v=>{bezig=v;mk.disabled=jn.disabled=v;mk.style.opacity=jn.style.opacity=v?.5:1},err=k=>{lock(false);msg.textContent=FOUT[k]||FOUT.fail};
+  const lock=v=>{bezig=v;mk.disabled=jn.disabled=v;mk.style.opacity=jn.style.opacity=v?.5:1},err=k=>{lock(false);if(opt.code&&inp.value===opt.code&&['code','slow','fail'].includes(k)&&keer++<30){/* je vriend zit nog in zijn berichten-app: zelf blijven proberen */msg.textContent='Your friend is not in the game yet. Trying again...';setTimeout(()=>d.isConnected&&!bezig&&inp.value===opt.code&&jn.click(),3000);return}msg.textContent=FOUT[k]||FOUT.fail};
+  if(opt.uit){for(const e of [...b.children])if([inp,jn].includes(e)||e.textContent==='or type the code of your friend')e.style.display='none';b.firstChild.textContent='INVITE A FRIEND';mk.textContent='TRY AGAIN';no.textContent='BACK TO GAME';no.onclick=()=>{d.remove();done&&done(false)}}
+  if(opt.code){b.firstChild.textContent='YOUR FRIEND INVITES YOU!';mk.style.display='none';b.children[2].textContent='The room of your friend:';inp.value=opt.code}
   mk.onclick=()=>{if(bezig)return;lock(true);msg.textContent='Making a room...';let n=0;const go=()=>{code=newCode();host=true;start(PRE+code,()=>made(),k=>k==='bezet'&&n++<4?go():err(k))};go()};
   jn.onclick=()=>{if(bezig)return;const v=inp.value;if(v.length!==5){msg.textContent='The code has 5 letters or numbers.';return}lock(true);msg.textContent='Looking for your friend...';host=false;want=v;code=v;tries=0;start('',()=>dial(()=>{/* wachten tot de ander in het spel zit */let n=0;msg.textContent='Found! Waiting for your friend to start...';const t=setInterval(()=>{if(!d.isConnected)return clearInterval(t);if([...pres.values()].some(q=>q.co==='host')){clearInterval(t);boot_=true;d.remove();done()}else if(n++>600){clearInterval(t);err('slow')}},200)},err),err)};
   inp.onkeydown=e=>{if(e.key==='Enter')jn.click()}};
- const made=()=>{b.textContent='';el('b','YOUR ROOM CODE','color:#ffd23a;font-size:18px');const c=el('div',code,'font:bold 44px ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#fff;background:#0d0a05;padding:8px;user-select:text;-webkit-user-select:text');c.id='wshow';el('div','Send this code to your friend. Your friend opens the same website, presses PLAY TOGETHER and types the code.');const cp=el('button','COPY CODE',css);cp.onclick=()=>{const p=navigator.clipboard&&navigator.clipboard.writeText(code);p?p.then(()=>cp.textContent='COPIED!',()=>cp.textContent=code):cp.textContent=code};const go=el('button','START',css);go.id='wgo';go.onclick=()=>{boot_=true;d.remove();done()}};
- first();document.body.append(d)}
+ const made=()=>{b.textContent='';el('b','YOUR ROOM CODE','color:#ffd23a;font-size:18px');const c=el('div',code,'font:bold 44px ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#fff;background:#0d0a05;padding:8px;user-select:text;-webkit-user-select:text');c.id='wshow';const uitleg=el('div','Send the link to your friend. Your friend taps it and joins your game. Or: open the website, press PLAY TOGETHER and type the code.');uitleg.style.fontSize='14px';
+  /* de link sturen met het deelscherm van de telefoon; kan dat niet, dan kopieren */const sh=el('button',navigator.share?'SEND TO A FRIEND':'COPY LINK',css+';background:#8fce60;border-bottom-color:#4c7a34');sh.id='wlink';sh.onclick=async()=>{const u=link();if(navigator.share)try{await navigator.share({title:'Kharzul Reborn',text:'Play Kharzul Reborn with me! Room code: '+code,url:u});sh.textContent='SENT! SEND AGAIN';return}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(u);sh.textContent='LINK COPIED!'}catch(_){sh.textContent='Send the code: '+code}};const cp=el('button','COPY CODE',css);cp.onclick=()=>{const p=navigator.clipboard&&navigator.clipboard.writeText(code);p?p.then(()=>cp.textContent='COPIED!',()=>cp.textContent=code):cp.textContent=code};const go=el('button',opt.uit?'BACK TO GAME':'START',css);go.id='wgo';go.onclick=()=>{boot_=true;d.remove();done(true)};
+  if(opt.uit){boot_=true;opt.uit();const wie=el('div','Waiting for your friend...','color:#9fc4ff;min-height:1.4em');wie.id='wwie';c.after(wie);const rij=document.createElement('div');rij.style.cssText='display:grid;grid-template-columns:1.5fr 1fr;gap:10px';sh.before(rij);rij.append(sh,cp);sh.style.padding=cp.style.padding='8px 6px';sh.style.fontSize=cp.style.fontSize='15px';b.style.gap='8px';b.style.padding='10px 16px 14px';c.style.fontSize='36px';c.style.padding='4px';wie.setAttribute('role','status');const t=setInterval(()=>{if(!d.isConnected)return clearInterval(t);const n=pres.size;wie.textContent=n?(n>1?n+' friends are':'Your friend is')+' in your game! Press BACK TO GAME.':'Waiting for your friend...';wie.style.color=n?'#8fe04a':'#9fc4ff'},300)}};
+ if(opt.uit&&code&&peer&&!peer.destroyed&&(host||links.size))made();else{first();if(opt.uit)b.querySelector('#wmake').click();if(opt.code)b.querySelector('#wjoin').click()}document.body.append(d)}
+/* terug uit de berichten-app: de lijn meteen weer open */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&peer&&host&&!closing&&peer.disconnected&&!peer.destroyed)try{peer.reconnect()}catch(_){}});
 return{room,ask,snd,voice,get ready(){return boot_&&(host?!!peer&&!peer.destroyed:links.size>0)},get code(){return host?code:''},get links(){return links.size}}})();
 
 </script>
@@ -5243,15 +5250,7 @@ COOP.uitleg=()=>{const d=document.createElement('div');d.id='coopwhy';d.style.cs
  setInterval(()=>{if(!on)return;for(const p of others()){const L=p.presence.ac;if(!Array.isArray(L))continue;let last=gehad.get(p.peer)||0;for(const a of L.slice(0,40)){if(!Array.isArray(a)||!num(a[0])||a[0]<=last)continue;last=a[0];try{doe[a[1]]?.(a,p)}catch(e){console.warn(e)}}gehad.set(p.peer,last)}},40);
 })();
 
-/* dezelfde kerker voor allebei: tijdens het bouwen een vaste willekeur */
-const gen0=generate;
-generate=function(){
- if(!on)return gen0();
- const real=Math.random;let a=(seed+floorNo*7919)|0;
- Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
- try{gen0()}finally{Math.random=real}
-};
-
+/* dezelfde kerker voor allebei: zie JOURNEY, daar krijgt het hele bouwen een vaste willekeur */
 const gehad=new Map(),rij=[];let nr=0;
 const zend=(...a)=>{if(!on||!room)return;rij.push({t:performance.now(),a:[++nr,...a]});if(rij.length>40)rij.shift();send(true)};
 COOP.snd=k=>{if(on&&state!=='menu'&&!TUTOR.cut)zend('snd',floorNo,HOUSE.plek,k)};
@@ -5271,7 +5270,10 @@ dmg:([,,to,i,n_,q])=>{if(to!==myPeer()||state!=='play')return;const e=enemies[i]
  if(P.block&&facing>.4){n=Math.ceil(n*(1-blockCut()));sfx('clang')}else{sfx('hurt');P.flash=.45}
  n=Math.ceil(n*SKILL.hurt());P.hp-=n;P.shake=.2;if(!P.block&&P.hp>0)DEBUFF.me(q);if(P.hp<=0){P.hp=0;end(false)}}};
 doe.spr=(a,p)=>HERO.vriendSpreuk(a,p);
-COOP.live=()=>on;COOP.doe=doe;COOP.zend=zend;COOP.others=others;COOP.mode=()=>mode;COOP.host=hostPeer;
+COOP.live=()=>on;
+/* je speelt al en nodigt een vriend uit: je eigen spel gaat open, met dezelfde kaart. Bewaren blijft dan gewoon werken */
+COOP.eigen=false;COOP.zaad=()=>(seed+floorNo*7919)|0;COOP.alleen=()=>on&&!COOP.eigen;
+COOP.openzet=()=>{if(on||!room)return;mode='host';seed=(JOURNEY.zaad-floorNo*7919)|0;COOP.eigen=true;on=true;btn.style.display='none';info.textContent='';send(true)};COOP.doe=doe;COOP.zend=zend;COOP.others=others;COOP.mode=()=>mode;COOP.host=hostPeer;
 /* je spelersnaam: zelf gekozen, en alleen zichtbaar voor wie samen speelt */
 const clean=s=>String(s??'').replace(/[^\p{L}\p{N} _.!-]/gu,'').replace(/\s+/g,' ').trim().slice(0,14);
 let name='';try{name=clean(localStorage.getItem('krocht-naam'))}catch(_){}if(!name)name='Player'+(10+Math.floor(Math.random()*90));
@@ -5292,7 +5294,9 @@ btn.onclick=()=>{
  if(h&&h.presence.f>1&&h.presence.f<=FLOORS){floorNo=h.presence.f|0;generate()}
  state='menu';$('start').onclick();
  btn.style.display='none';info.textContent='';
- if(!(h&&h.presence.hs===0))HOUSE.enter();
+ /* is je vriend al buiten of in de kerker, dan begin je naast hem */
+ const hq=h&&h.presence,hs=hq?hq.hs|0:1;if(hs!==0){if(hs>1&&hs!==6&&hs-(hs<6?2:3)<8){WERELD.ga(hs-(hs<6?2:3))}else HOUSE.enter()}
+ if(hq&&hs!==1&&hs===HOUSE.plek&&num(hq.x)&&num(hq.z))zoek:for(const d of [1.2,1.8,2.6,.7])for(let a=0;a<8;a++){const x=hq.x+Math.cos(a*.785)*d,z=hq.z+Math.sin(a*.785)*d;if(solid(x,z,.35,null)||!sees(hq.x,hq.z,x,z))continue;P.x=x;P.z=z;P.yaw=Math.atan2(hq.x-x,z-hq.z);break zoek}
  /* niet op dezelfde plek als je vriend beginnen */
  if(mode==='join'&&HOUSE.on)for(const [a,b] of [[1.1,0],[-1.1,0],[0,-1.1],[0,1.1]])if(!solid(P.x+a,P.z+b,.35,null)){P.x+=a;P.z+=b;break}
  send(true);
@@ -5481,7 +5485,7 @@ async function speak(text,hero=HERO.i,vol=1){if(!ac||!soundOn)return'uit';const 
 function line(name,text,friend){log.push({t:performance.now()});const p=document.createElement('div');if(friend)p.className='f';const b=document.createElement('b');b.textContent=name+': ';p.append(b,text);lg.append(p);while(lg.children.length>(document.body.classList.contains("pc")?6:4)){lg.firstChild.remove();log.shift()}}
 setInterval(()=>{const t=performance.now();lg.style.visibility=state==='play'||open?'':'hidden';for(let i=0;i<lg.children.length;i++)lg.children[i].style.opacity=open?1:Math.max(0,Math.min(1,(9000-(t-log[i].t))/1200))},150);
 const clean=t=>String(t).replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,100);
-function send(){const t=clean(inp.value);inp.value='';close();if(!t)return;last=[++n,t];line(COOP.live&&COOP.live()?COOP.name():HERO.names[HERO.i]||'YOU',t);speak(t)}
+function send(){const t=clean(inp.value);inp.value='';close();if(!t)return;/* met / ervoor is het een cheat: die hoort of ziet je vriend niet */if(t[0]==='/')return CHEAT.run(t);last=[++n,t];line(COOP.live&&COOP.live()?COOP.name():HERO.names[HERO.i]||'YOU',t);speak(t)}
 function show(key){if(state!=='play'||open||EXTRA.intro)return;open=true;for(const k in keys)keys[k]=0;atkHeld=false;label();box_.style.display='flex';if(key===true)setTimeout(()=>{inp.value='';inp.focus()},0);else inp.focus();load().catch(()=>{});STEMMEN.laad(lang==='auto'?(/^nl/i.test(navigator.language||'')?'nl':'en'):lang).catch(()=>{})}
 function close(){if(!open)return;open=false;box_.style.display='none';inp.blur()}
 go.onclick=send;btn.onclick=()=>show();
@@ -5705,7 +5709,7 @@ return{start(c,uit){ctx=c;naar=uit;nu=null;soort='';S={};zet('groot')},zet,maak,
 /* zelf de knoppen op het scherm verslepen en groter of kleiner maken (telefoon).
    Bewaard per stand (liggend / staand) als [opzij, omlaag, grootte]; opzij en omlaag als deel van het scherm. */
 const STICK={x:0,y:0,s:1},KNOPPEN=(()=>{
-const NAAM={atk:'ATTACK',shd:'BLOCK',use:'TALK',oil:'OIL',pot:'POTION',jmp:'JUMP',dge:'DODGE',grp:'2 HANDS',tool:'TOOL',bagbtn:'BAG',chatbtn:'CHAT',micbtn:'MIC',radiobtn:'RADIO',gear:'SETTINGS',handbtn:'PUT WEAPON AWAY',bouwbtn:'BUILD',rijknop:'RIDE',wegknop:'SEND HOME',huisknop:'PET',buikknop:'BELLY UP',emobtn:'EMOTE',kijkknop:'VIEW',stok:'WALK'};
+const NAAM={atk:'ATTACK',shd:'BLOCK',use:'TALK',oil:'OIL',pot:'POTION',jmp:'JUMP',dge:'DODGE',grp:'2 HANDS',tool:'TOOL',bagbtn:'BAG',chatbtn:'CHAT',micbtn:'MIC',radiobtn:'RADIO',gear:'SETTINGS',handbtn:'PUT WEAPON AWAY',bouwbtn:'BUILD',rijknop:'RIDE',wegknop:'SEND HOME',huisknop:'PET',buikknop:'BELLY UP',emobtn:'EMOTE',kijkknop:'VIEW',nodig:'INVITE',stok:'WALK'};
 const E=()=>{const L=[...document.querySelectorAll('#btns .b')];for(const k in NAAM){const e=document.getElementById(k);if(e&&!L.includes(e)&&k!=='stok')L.push(e)}return L.filter(e=>e.id)};
 let D={};try{const d=JSON.parse(localStorage.getItem('krocht-knopplek'));if(d&&typeof d==='object')D=d}catch(_){}
 const stand=()=>innerWidth>innerHeight?'l':'s',G=()=>{const s=stand();return D[s]&&typeof D[s]==='object'?D[s]:D[s]={}},goed=q=>Array.isArray(q)&&q.length===3&&q.every(Number.isFinite),bewaar=()=>{try{localStorage.setItem('krocht-knopplek',JSON.stringify(D))}catch(_){}};
@@ -5715,7 +5719,7 @@ function zet(){const aan=!document.body.classList.contains('pc'),g=G(),k=ouder()
 addEventListener('resize',()=>setTimeout(()=>{zet();if(bord)teken()},60));
 const css=document.createElement('style');css.textContent=`#knopbord{position:fixed;inset:0;z-index:9;display:none;touch-action:none;background:rgba(8,6,4,.25)}#knopbord .r{position:absolute;border:2px dashed #ffe08a;border-radius:8px;box-sizing:border-box;pointer-events:none}#knopbord .r.nu{border:3px solid #8fe04a;background:rgba(143,224,74,.2)}#knopbord .stok{border-radius:50%;display:flex;align-items:center;justify-content:center;font:bold 13px ui-monospace,Menlo,monospace;color:#ffdfa8;background:rgba(27,26,32,.7)}
 #knopbalk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;width:max-content;max-width:min(330px,60vw);padding:9px;background:#1c1409f5;border:2px solid #c9993a;border-radius:10px;color:#f4e6c8;font:bold 12px ui-monospace,Menlo,monospace}#knopbalk p{flex:1 0 100%;margin:0;text-align:center;min-height:1.3em}#knopbalk button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;min-width:44px;min-height:44px;padding:4px 10px;background:#3a2412;border:2px solid #8a5a26;border-radius:6px;touch-action:manipulation}#knopbalk button.go{background:#4c7a34;border-color:#8fce60}#knopbalk button:focus-visible{outline:3px solid #fff}
-body.knopmaak>#btns,body.knopmaak #btns .b,body.knopmaak>:is(#chatbtn,#micbtn,#radiobtn,#gear,#handbtn,#bouwbtn,#rijknop,#wegknop,#huisknop,#buikknop,#emobtn,#kijkknop){display:block!important}body.knopmaak>#bagbtn{display:flex!important}`;document.head.append(css);
+body.knopmaak>#btns,body.knopmaak #btns .b,body.knopmaak>:is(#chatbtn,#micbtn,#radiobtn,#gear,#handbtn,#bouwbtn,#rijknop,#wegknop,#huisknop,#buikknop,#emobtn,#kijkknop,#nodig){display:block!important}body.knopmaak>#bagbtn{display:flex!important}`;document.head.append(css);
 let bord=null,nu='',terug=null;const B=document.createElement('div');B.id='knopbord';B.innerHTML='<div id="knopbalk"><p></p><button id="kmin" aria-label="Smaller">−</button><button id="kplus" aria-label="Bigger">+</button><button id="kreset">RESET ALL</button><button id="kklaar" class="go">DONE</button></div>';document.body.append(B);const $k=k=>B.querySelector('#'+k),P_=B.querySelector('p');
 const stokR=()=>{const r=56*STICK.s,x=82+STICK.x,y=innerHeight-(innerWidth>innerHeight?92:120)+STICK.y;return{left:x-r,top:y-r,width:2*r,height:2*r,right:x+r,bottom:y+r}};
 const alle=()=>[...E().map(e=>[e.id,e.getBoundingClientRect()]).filter(q=>q[1].width>2),['stok',stokR()]];
@@ -8823,18 +8827,18 @@ const good=(d,a)=>d&&Number.isInteger(d.floor)&&d.floor>=a&&d.floor<=FLOORS&&d.h
 /* thuis of buiten telt een spel op verdieping 1 ook als bewaard */
 const thuis=d=>good(d,d&&d.house?1:2),read=()=>good(get(MID),1)||thuis(get(KEY));
 /* een nieuw spel pakt zijn vak pas als het echt begint; 'terug' in het heldenscherm gooit niets weg */
-const claim=()=>{const i=JOURNEY.want;if(i==null||COOP.live())return;JOURNEY.want=null;use(i);del(KEY);del(MID)};
+const claim=()=>{const i=JOURNEY.want;if(i==null||COOP.alleen())return;JOURNEY.want=null;use(i);del(KEY);del(MID)};
 const slots=()=>[0,1,2].map(i=>{const [a,b]=names(i);return good(get(b),1)||thuis(get(a))});
 const wipe=i=>{names(i).forEach(del)};
 const base=()=>({hero:HERO.i,house:HOUSE.plek?1:0,floor:floorNo,hp:P.hp,gold:P.gold,pots:P.pots,oil:P.oil,fuel:P.fuel,weapon:P.weapon,armor:P.armor,ownW:P.ownW,ownA:P.ownA,loot:P.loot,arrows:P.arrows,shieldType:P.shield,ownS:P.ownS,gx:GEAR.my(),up:P.up,quest:P.quest,dorp:P.dorp,wand:HERO.wand.dump()});
-const put=()=>{if(COOP.live())return;claim();set(KEY,base());del(MID)};
+const put=()=>{if(COOP.alleen())return;claim();set(KEY,base());del(MID)};
 
 /* elke verdieping heeft een eigen getal: daarmee bouwen we precies dezelfde kaart opnieuw */
 let seed=0,want=null;
-const gen=generate;generate=function(...a){if(COOP.live())return gen(...a);seed=want??(Math.random()*2147483647|0);want=null;const real=Math.random;let s=seed|0;
+const gen=generate;generate=function(...a){seed=COOP.live()?COOP.zaad():want??(Math.random()*2147483647|0);want=null;const real=Math.random;let s=seed|0;
  Math.random=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return gen(...a)}finally{Math.random=real}};
 const r2=v=>Math.round(v*100)/100,sign=()=>enemies.length+':'+enemies.map(e=>e.kind).join()+':'+doors.length;
-function now(){if(state!=='play'&&state!=='pause'||COOP.live()||TUTOR.tut||TUTOR.cut||HOUSE.plek||P.hp<=0||EXTRA.intro)return false;claim();
+function now(){if(state!=='play'&&state!=='pause'||COOP.alleen()||TUTOR.tut||TUTOR.cut||HOUSE.plek||P.hp<=0||EXTRA.intro)return false;claim();
  set(MID,{...base(),mid:{seed,sign:sg,key:P.key,x:r2(P.x),z:r2(P.z),yaw:r2(P.yaw),e:list.map(e=>[r2(e.x),r2(e.z),Math.round(e.hp),e.st==='dead'?1:0,e.p2?1:0,e.awake?1:0]),d:doors.map((d,i)=>d.opening?i:-1).filter(i=>i>=0),
   s:seen.map(r=>parseInt(r.map(v=>v?1:0).join(''),2)),c:chest&&{x:chest.x,z:chest.z,yaw:chest.yaw,opened:chest.opened},m:merchant?{x:merchant.x,z:merchant.z}:null,it:items.filter(i=>Number.isFinite(i.x)).map(i=>({...i})),pr:props.map(p=>[p.x,p.z]),fed:HOUSE.fed}});return true}
 /* de lijst van het begin, zodat de volgorde altijd klopt */
@@ -8847,21 +8851,21 @@ function back(d){const m=d.mid;want=m.seed;floorNo=d.floor;const keep={...P};gen
  chest=m.c?{...m.c,lid:m.c.opened?1:0}:null;merchant=m.m?{...(merchant||{}),...m.m}:null;items=m.it||[];const pr=new Set((m.pr||[]).map(p=>p.join()));props=props.filter(p=>pr.has([p.x,p.z].join()));if(m.fed)HOUSE.feed(m.fed);
  if(solid(P.x,P.z,.2,null)&&!enemies.some(e=>Math.hypot(e.x-P.x,e.z-P.z)<1)){P.x=exit.x;P.z=exit.z+1.3;const r=rooms[0];P.x=center(r.cx);P.z=center(r.cz)}
  return true}
-let tick=0;const upd=update;update=function(dt){upd(dt);if((tick+=dt)>3){tick=0;if(HOUSE.plek>1){if(state==='play'&&P.hp>0&&!COOP.live())put()}else now()}};
+let tick=0;const upd=update;update=function(dt){upd(dt);if((tick+=dt)>3){tick=0;if(HOUSE.plek>1){if(state==='play'&&P.hp>0&&!COOP.alleen())put()}else now()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)HOUSE.plek>1?P.hp>0&&put():now()});addEventListener('pagehide',now);
-const pau=pause;pause=function(){pau();if(state==='pause'&&!COOP.live()&&!TUTOR.tut){if(HOUSE.on)HOUSE.keep();else if(HOUSE.plek)put();else now();$('msg').textContent='Your game is saved.'}};
+const pau=pause;pause=function(){pau();if(state==='pause'&&!COOP.alleen()&&!TUTOR.tut){if(HOUSE.on)HOUSE.keep();else if(HOUSE.plek)put();else now();$('msg').textContent='Your game is saved.'}};
 
 const btn=document.createElement('button');btn.id='cont';btn.style.cssText='display:none;margin:0 auto 10px;padding:12px 22px;font:bold 16px ui-monospace,Menlo,monospace;color:#1a1206;background:#ffd23a;border:0;border-bottom:5px solid #a8791a;cursor:pointer';$('start').before(btn);
 /* de knop staat er alleen als er iets te hervatten valt */
-const show=()=>{const d=(state==='menu'||state==='dead')&&!COOP.live()?read():null;btn.style.display=d?'block':'none';if(d)btn.textContent=d.house?'CONTINUE AT HOME':'CONTINUE FLOOR '+d.floor;if(state==='menu'&&floorNo===1)$('start').textContent=d?'NEW GAME':'DESCEND'};
+const show=()=>{const d=(state==='menu'||state==='dead')&&!COOP.alleen()?read():null;btn.style.display=d?'block':'none';if(d)btn.textContent=d.house?'CONTINUE AT HOME':'CONTINUE FLOOR '+d.floor;if(state==='menu'&&floorNo===1)$('start').textContent=d?'NEW GAME':'DESCEND'};
 btn.onclick=()=>{JOURNEY.want=null;const d=read();if(!d)return show();HERO.i=d.hero|0;try{localStorage.setItem('krocht-held',HERO.i)}catch(_){}
  newGame();state='menu';boot({...d,classes:null});P.gx=d.gx||null;P.oil=d.oil??2;P.fuel=d.fuel??FUEL;P.key=false;if(d.wand)HERO.wand.load(d.wand);
  if(d.mid)back(d);
  state='menu';$('title').textContent='KHARZUL REBORN';$('start').onclick();if(d.house)HOUSE.enter();else if(d.mid)say('Welcome back! Floor '+floorNo,3)};
 const menu=showMenu;showMenu=function(){menu();show()};
 /* dood: dan terug naar het begin van de verdieping. gewonnen: alles klaar */
-const fin=end;end=function(win){if(!COOP.live()){claim();del(MID);if(win)del(KEY)}fin(win)};
-window.JOURNEY={put,read,show,now,back,slots,wipe,want:null,last:()=>vak,resume:i=>{use(i);btn.onclick()}};show();
+const fin=end;end=function(win){if(!COOP.alleen()){claim();del(MID);if(win)del(KEY)}fin(win)};
+window.JOURNEY={get zaad(){return seed},put,read,show,now,back,slots,wipe,want:null,last:()=>vak,resume:i=>{use(i);btn.onclick()}};show();
 })();
 
 </script>
@@ -12566,7 +12570,7 @@ function valt(e){const uit=on(),baas=e.key||e.k.big,p=(k,n)=>{P.loot[k]=(P.loot[
 const hurt=hurtEnemy;hurtEnemy=function(e,...a){const was=e&&e.st!=='dead',r=hurt(e,...a);if(was&&e.st==='dead'&&!TUTOR.cut&&!TUTOR.tut)valt(e);return r};
 const kist=openChest;openChest=function(...a){const r=kist(...a),L0=floorNo<8?[['copper',4],['coal',3],['wood',4]]:floorNo<25?[['iron',4],['coal',4],['hide',2]]:[['mithril',2],['iron',4],['coal',4]],L=[...L0,...TOVER.kist()];for(const [k,n] of L)P.loot[k]=(P.loot[k]||0)+n;parts.push({txt:L.map(([k,n])=>n+' '+LOOT[k].n).join(', '),x:chest.x,y:1,z:chest.z,vx:0,vy:.25,vz:0,life:3.2});return r};
 const kapot=smashProp;smashProp=function(i){const q=props[i];kapot(i);if(q&&Math.random()<.45){P.loot.wood=(P.loot.wood||0)+1;parts.push({txt:'+1 Wood',x:q.x,y:1.2,z:q.z,vx:0,vy:.6,vz:0,life:1.1})}};
-return{get flits(){return flits},namen,morgen:()=>{uur=7},get uur(){return uur},set uur(v){uur=v},licht,nacht,muur:(x,z,r)=>muren.some(m=>x+r>m[0]&&x-r<m[2]&&z+r>m[1]&&z-r<m[3]),ga,bouw,kaart:(mx,my,gx,gz,c)=>{const g=ctx,p=v=>v/S*c,X=x=>mx+(x/S-gx)*c,Z=z=>my+(z/S-gz)*c;g.lineCap='round';g.strokeStyle=['#a07a4a','#a07a4a','#a07a4a','#8fb0cc','#6a5048','#6a5268','#dcc088','#a04434'][nr];for(const q of PAD[nr]){g.lineWidth=Math.max(2,p(3+(q[4]||0)*2));g.beginPath();g.moveTo(X(q[0]),Z(q[1]));g.lineTo(X(q[2])+.01,Z(q[3]));g.stroke()}const wt=['#3f93c8','#3f93c8','#3f93c8','#3f93c8','#3f73a8','#5a4c80','#18a0c0','#ff8a24'][nr];g.strokeStyle=wt;for(const r of MOOI.RV[nr]){g.lineWidth=Math.max(2,p(r.w*2));g.beginPath();r.g.forEach((q,i)=>i?g.lineTo(X(q[0]),Z(q[1])):g.moveTo(X(q[0]),Z(q[1])));g.stroke()}for(const d of D){if(d.k==='water'){g.fillStyle=wt;g.beginPath();g.arc(X(d.x),Z(d.z),p(d.r),0,7);g.fill()}else if(d.k==='boom'&&!d.weg){g.fillStyle=['#2f5a26','#2f5a26','#d08a2a','#e6f0f8','#2f6a5a','#4f5a26','#5a9a36','#c0502a'][nr];{const r=1.5*(window.KAARTS||1);g.fillRect(X(d.x)-r,Z(d.z)-r,r*2,r*2)}}}g.fillStyle='#e0b060';for(const m of muren)if(m[2]-m[0]>2.2&&m[3]-m[1]>2.2)g.fillRect(X(m[0]),Z(m[1]),p(m[2]-m[0]),p(m[3]-m[1]));for(const q of MERK.lijst(nr))if(q.n){g.fillStyle=q.mobs?'#e0503a':'#c9a0ff';g.beginPath();g.arc(X(q.x),Z(q.z),4,0,7);g.fill()}for(const d of DORP.L)if(d.g===nr){const q=DORP.plek(d);g.fillStyle=DORP.af(d)?'#8fe04a':'#ffd23a';g.fillRect(X(q[0])-2,Z(q[1])-2,4,4)}},teken:()=>LAND.teken(D.filter(d=>d.k==='water')),spot,bodem:(x,z)=>bodem(x,z,0),get bij(){return bij},pad,lucht:()=>{if(zwaai>0||volg>time)return;volg=time+.58;zwaai=.001;klus=null;sfx('swing')},open:()=>{sluier=0;titel=0},aambeeld,DOOR,PAD,get on(){return on()},get nr(){return nr},get D(){return D},FORGE,BORD,HUIS,POORT,get RAND(){return rand()},GEB}})();
+return{get flits(){return flits},namen,morgen:()=>{uur=7},GEB,naar:n=>ga(n,n?TEGEN[DOOR[n][0][0]]:'huis'),get uur(){return uur},set uur(v){uur=v},licht,nacht,muur:(x,z,r)=>muren.some(m=>x+r>m[0]&&x-r<m[2]&&z+r>m[1]&&z-r<m[3]),ga,bouw,kaart:(mx,my,gx,gz,c)=>{const g=ctx,p=v=>v/S*c,X=x=>mx+(x/S-gx)*c,Z=z=>my+(z/S-gz)*c;g.lineCap='round';g.strokeStyle=['#a07a4a','#a07a4a','#a07a4a','#8fb0cc','#6a5048','#6a5268','#dcc088','#a04434'][nr];for(const q of PAD[nr]){g.lineWidth=Math.max(2,p(3+(q[4]||0)*2));g.beginPath();g.moveTo(X(q[0]),Z(q[1]));g.lineTo(X(q[2])+.01,Z(q[3]));g.stroke()}const wt=['#3f93c8','#3f93c8','#3f93c8','#3f93c8','#3f73a8','#5a4c80','#18a0c0','#ff8a24'][nr];g.strokeStyle=wt;for(const r of MOOI.RV[nr]){g.lineWidth=Math.max(2,p(r.w*2));g.beginPath();r.g.forEach((q,i)=>i?g.lineTo(X(q[0]),Z(q[1])):g.moveTo(X(q[0]),Z(q[1])));g.stroke()}for(const d of D){if(d.k==='water'){g.fillStyle=wt;g.beginPath();g.arc(X(d.x),Z(d.z),p(d.r),0,7);g.fill()}else if(d.k==='boom'&&!d.weg){g.fillStyle=['#2f5a26','#2f5a26','#d08a2a','#e6f0f8','#2f6a5a','#4f5a26','#5a9a36','#c0502a'][nr];{const r=1.5*(window.KAARTS||1);g.fillRect(X(d.x)-r,Z(d.z)-r,r*2,r*2)}}}g.fillStyle='#e0b060';for(const m of muren)if(m[2]-m[0]>2.2&&m[3]-m[1]>2.2)g.fillRect(X(m[0]),Z(m[1]),p(m[2]-m[0]),p(m[3]-m[1]));for(const q of MERK.lijst(nr))if(q.n){g.fillStyle=q.mobs?'#e0503a':'#c9a0ff';g.beginPath();g.arc(X(q.x),Z(q.z),4,0,7);g.fill()}for(const d of DORP.L)if(d.g===nr){const q=DORP.plek(d);g.fillStyle=DORP.af(d)?'#8fe04a':'#ffd23a';g.fillRect(X(q[0])-2,Z(q[1])-2,4,4)}},teken:()=>LAND.teken(D.filter(d=>d.k==='water')),spot,bodem:(x,z)=>bodem(x,z,0),get bij(){return bij},pad,lucht:()=>{if(zwaai>0||volg>time)return;volg=time+.58;zwaai=.001;klus=null;sfx('swing')},open:()=>{sluier=0;titel=0},aambeeld,DOOR,PAD,get on(){return on()},get nr(){return nr},get D(){return D},FORGE,BORD,HUIS,POORT,get RAND(){return rand()},GEB}})();
 
 </script>
 <script>/* tover.js */
@@ -15656,6 +15660,136 @@ b.classList.toggle('aan',aan);b.addEventListener('pointerdown',e=>{e.preventDefa
 setInterval(()=>{const v=state==='play'&&!EXTRA.intro&&!TUTOR.cut&&!BOUW.aan&&!HOUSE.deco;b.style.display=v?'block':'none'},200);
 return{wissel,get aan(){return aan},get nu(){return nu_?M:null}}})();
 
+</script><script>/* nodig.js */
+'use strict';
+/* een vriend uitnodigen terwijl je al speelt, en meedoen via de link van je vriend */
+(()=>{if(!window.WEBROOM)return;
+const css=document.createElement('style');css.textContent=`#nodig{display:none;position:fixed;z-index:2;font:bold 12px ui-monospace,Menlo,monospace;color:#dff5c8;background:#2f4a22;border:2px solid #8fce60;box-shadow:inset 0 0 0 2px #1c2f14,0 0 0 2px #0d0b10;min-width:64px;height:36px;padding:0 8px;right:calc(186px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));touch-action:manipulation;cursor:pointer}@media (orientation:portrait){#nodig{right:auto;left:calc(10px + env(safe-area-inset-left));top:calc(150px + env(safe-area-inset-top))}}`;document.head.append(css);
+const b=document.createElement('button');b.id='nodig';b.textContent='+ INVITE';b.setAttribute('aria-label','Invite a friend');document.body.append(b);
+const kan=()=>!TUTOR.tut&&!TUTOR.cut&&!EXTRA.intro&&!COOP.why();
+function open(){if(!kan())return;b.blur();/* eerst pauze: dan word je niet geslagen en is je spel bewaard */const speel=state==='play';if(speel)pause();if(speel&&state!=='pause')return;
+ WEBROOM.ask(()=>{if(state==='pause')$('start').onclick()},{uit:()=>COOP.openzet()})}
+b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});b.addEventListener('click',open);
+const m=document.createElement('button');m.id='nodig2';m.textContent='INVITE A FRIEND';m.style.cssText='display:none;margin:12px auto 0;font:bold 15px ui-monospace,Menlo,monospace;color:#10200a;background:#8fce60;border:0;border-bottom:4px solid #4c7a34;padding:12px 22px;cursor:pointer';m.onclick=open;$('start').after(m);
+const zie=()=>{const p=state==='pause'&&kan();m.style.display=p?'block':'none';/* in de pauze zou PLAY TOGETHER een nieuw spel beginnen: dan staat INVITE er */if(!COOP.live())COOP.button.style.display=state==='pause'?'none':'block'};
+const sm=showMenu;showMenu=function(){zie();sm();zie()};
+setInterval(()=>{b.style.display=state==='play'&&kan()&&!BOUW.aan&&!HOUSE.deco&&!COOP.others().length?'block':'none';zie()},200);
+window.NODIG={open};
+/* geopend met de link van een vriend */
+const c=(new URLSearchParams(location.search).get('join')||'').toUpperCase();
+if(/^[A-Z0-9]{5}$/.test(c)){try{history.replaceState(null,'',location.pathname)}catch(_){}
+ const start=()=>{if(COOP.live()||state!=='menu')return;JOURNEY.want=null;WEBROOM.ask(()=>COOP.button.click(),{code:c})};if(document.readyState==='complete')setTimeout(start,300);else addEventListener('load',()=>setTimeout(start,300))}
+})();
+</script><script>/* cheat.js */
+'use strict';
+/* cheats: typ / in de chat. Tik je alleen / of /help, dan krijg je de hele lijst en kun je ze aantikken */
+const CHEAT=(()=>{
+const A={god:0,fly:0,ghost:0,energy:0,onehit:0,jump:0,freeze:0,slowmo:0};let speed=1,Y=0,hoog=false,vrijP=null;
+const live=()=>!!(COOP.live&&COOP.live()),net=s=>String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,''),getal=(s,a,b,d)=>{const v=parseInt(s,10);return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d};
+/* hoe ver liggen twee woorden uit elkaar: zo mag je je ook vertypen */
+const ver=(a,b)=>{let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(r[j]+1,n[j-1]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=n}return r[b.length]};
+const zoek=(t,L)=>{const w=net(t);if(!w)return null;const N_=L.map(q=>[q,net(q[1]),net(q[0])]);let v=N_.find(q=>q[1]===w||q[2]===w)||N_.find(q=>q[1].startsWith(w))||N_.find(q=>w.length>2&&q[1].includes(w));if(!v){let b=99;for(const q of N_)for(const n of [q[1],q[2]]){const d=ver(w,n);if(d<b&&d<=Math.max(1,Math.floor(w.length/3))){b=d;v=q}}}return v?v[0]:null};
+const mooi=s=>String(s).toLowerCase().replace(/(^|[\s-])\S/g,c=>c.toUpperCase());
+function leg(x,z,ruim=.32){for(let d=0;d<7;d+=.5)for(let i=0;i<(d?12:1);i++){const a=i*Math.PI/6,X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d;if(!solid(X,Z,ruim,null)){P.x=X;P.z=Z;return true}}return false}
+const kerker=()=>!HOUSE.plek&&!TH.sky,baas=()=>!live()||COOP.mode()==='host',ALLEEN='Only the player who made the room can do this';
+/* ---------- de keuzelijsten ---------- */
+const wiz=()=>HERO.i===3;
+const LIJST={
+ weapon:()=>wiz()?HERO.staves.map((w,i)=>[i,w.n]):WEAPONS.map((w,i)=>[i,w.n]),armor:()=>ARMORS.map((w,i)=>[i,w.n]),shield:()=>SHIELDS.map((w,i)=>[i,w.n]),
+ give:()=>[['pots','Potion'],['oil','Lamp Oil'],['arrows','Arrows'],...Object.keys(LOOT).map(k=>[k,LOOT[k].n])],
+ pet:()=>STAL.DIER.map(q=>[q.k,q.n]),mount:()=>STAL.RIJ.map(q=>[q.k,q.n]),spawn:()=>Object.keys(KINDS).filter(k=>JOURNAAL.NAAM[k]).map(k=>[k,JOURNAAL.NAAM[k]]),
+ tp:()=>[['home','Home'],...(kerker()?[['boss','Boss'],['exit','Exit']]:[['crypt','Crypt']]),...(live()?[['friend','Friend']]:[]),...WERELD.GEB.map((g,i)=>['w'+i,mooi(g.n)])],
+ time:()=>[[7,'Morning'],[12,'Day'],[19,'Evening'],[23,'Night']],
+ weather:()=>[['','Auto'],['zon','Sun'],['wolk','Clouds'],['regen','Rain'],['storm','Storm'],['mist','Fog'],['sneeuw','Snow'],['jacht','Blizzard'],['zand','Sandstorm']]};
+const aanuit=(k,n)=>()=>{A[k]=A[k]?0:1;if(k==='fly'){Y=P.y||0;if(!A.fly)land()}if(k==='ghost'&&!A.ghost)eruit();return n+(A[k]?': ON':': OFF')};
+/* boven een huis gestopt met vliegen: naast het huis neerkomen */const land=()=>{hoog=false;if(solid(P.x,P.z,.28,null))leg(P.x,P.z)||eruit()};
+const eruit=()=>{if(solid(P.x,P.z,.28,null)&&vrijP&&vrijP[2]===grid){P.x=vrijP[0];P.z=vrijP[1]}else if(solid(P.x,P.z,.28,null))leg(P.x,P.z)};
+/* ---------- de cheats ---------- naam, uitleg, wat het doet, [soort lijst] */
+const C=[
+ {g:'YOU',L:[
+  ['god','Nothing can hurt you',aanuit('god','God mode'),,'god'],
+  ['fly','Fly! Look up and walk, or hold JUMP',()=>STAL.aan?'!Get off your horse first':aanuit('fly','Flying')(),,'fly'],
+  ['speed','Run faster: /speed 1, 2 or 3',a=>{speed=a?getal(a,1,3,2):speed>1?1:2;return speed>1?'Speed x'+speed:'Normal speed'},,'speed'],
+  ['jump','Jump super high',aanuit('jump','Super jump'),,'jump'],
+  ['ghost','Walk through walls',aanuit('ghost','Ghost'),,'ghost'],
+  ['energy','Never tired, never out of mana, oil or arrows',aanuit('energy','Endless energy'),,'energy'],
+  ['onehit','Every hit kills',aanuit('onehit','One hit'),,'onehit'],
+  ['heal','Full health',()=>{P.hp=100;P.flash=0;sfx('drink');return'You are healed!'}]]},
+ {g:'STUFF',L:[
+  ['gold','Get gold: /gold 1000',a=>{const n=getal(a,1,999999,1000);P.gold=Math.min(999999,P.gold+n);sfx('coin');return'+'+n+' gold'}],
+  ['weapon','Get any weapon',(a,q)=>{const i=q[0];if(wiz()){if(!HERO.wand.owns(i))HERO.wand.buy(i);else HERO.wand.use(i)}else{gain('weapon',i);P.weapon=i;P.swing=0;if(WEAPONS[i].bow)P.arrows=Math.max(P.arrows,50)}return'You got: '+q[1]},'weapon'],
+  ['armor','Get any armor',(a,q)=>{gain('armor',q[0]);P.armor=q[0];return'You wear: '+q[1]},'armor'],
+  ['shield','Get any shield',(a,q)=>{gain('shield',q[0]);P.shield=q[0];return'You got: '+q[1]},'shield'],
+  ['give','Get things: /give wood 20',(a,q,n)=>{n=getal(n,1,999,10);const k=q[0];if(['pots','oil','arrows'].includes(k))P[k]=Math.min(999,(P[k]||0)+n);else P.loot[k]=Math.min(9999,(P.loot[k]||0)+n);sfx('coin');return'+'+n+' '+q[1]},'give'],
+  ['level','Go to a level: /level 20',a=>{const n=getal(a,1,60,SKILL.me.lv+5);SKILL.give(n-SKILL.me.lv);return'You are level '+SKILL.me.lv+' now'}],
+  ['key','Get the key of this floor',()=>{if(!kerker())return'!You need this in the crypt';P.key=true;sfx('coin');return'You have the key'}]]},
+ {g:'ANIMALS',L:[
+  ['pet','Get any pet',(a,q)=>{const s=STAL.st();s.p[q[0]]=s.p[q[0]]||1;s.rp=q[0];return'Your pet: '+q[1]},'pet'],
+  ['mount','Get any animal to ride',(a,q)=>{const s=STAL.st();s.m[q[0]]=s.m[q[0]]||1;if(!STAL.aan)s.rm=q[0];return'You can ride: '+q[1]},'mount'],
+  ['animals','Get ALL pets and mounts',()=>{const s=STAL.st();for(const q of STAL.DIER)s.p[q.k]=s.p[q.k]||1;for(const q of STAL.RIJ)s.m[q.k]=s.m[q.k]||1;return'All animals are yours!'}]]},
+ {g:'MONSTERS',L:[
+  ['kill','Kill all monsters near you',()=>{let n=0;for(const e of [...enemies])if(e.st!=='dead'&&!e.oef&&!e.dier&&Math.hypot(e.x-P.x,e.z-P.z)<40){hurtEnemy(e,99999,e.x-P.x,e.z-P.z,Math.hypot(e.x-P.x,e.z-P.z)||1);n++}return n?n+' monsters hit!':'!No monsters near you'}],
+  ['freeze','Monsters stand still',()=>COOP.guest?'!'+ALLEEN:aanuit('freeze','Freeze')(),,'freeze'],
+  ['spawn','Make a monster: /spawn slime 3',(a,q,n)=>{if(COOP.guest||live()&&!WERELD.on)return'!Playing together: only outside, by the player who was there first';if(HOUSE.on||HOUSE.plek===6)return'!Not in a house';n=getal(n,1,5,1);let m=0;for(let i=0;i<n;i++)for(let p=0;p<30;p++){const h=P.yaw+(Math.random()-.5)*(p>12?6:1.4),d=3.5+Math.random()*3,x=P.x+Math.sin(h)*d,z=P.z-Math.cos(h)*d;if(solid(x,z,.6,null)||!sees(P.x,P.z,x,z))continue;const e=mkEnemy(q[0],x,z);e.intro=true;e.awake=true;enemies.push(e);m++;break}return m?m+'x '+q[1]:'!No room here'},'spawn']]},
+ {g:'WORLD',L:[
+  ['tp','Travel at once: home, boss, a village',(a,q)=>{const k=q[0];if(STAL.aan)STAL.af();if(k==='home')HOUSE.enter();else if(k==='crypt'){HOUSE.leave();return''}else if(k==='boss'){const e=enemies.find(e=>e.key)||enemies.find(e=>['boss','king','ogre'].includes(e.kind));if(!e)return'!No boss here';leg(e.x+3.5,e.z);P.yaw=Math.atan2(e.x-P.x,P.z-e.z)}else if(k==='exit')leg(exit.x,exit.z+1.6);else if(k==='friend'){const p=COOP.others()[0],s=p&&p.presence;if(!s)return'!No friend here';if((s.hs|0)!==HOUSE.plek){const h=s.hs|0;if(h>1&&h!==6)WERELD.ga(h-(h<6?2:3));else if(h===1)HOUSE.enter();else return'!Your friend is in the crypt. Use /tp crypt'}leg(s.x+1.2,s.z)}else WERELD.naar(+k.slice(1));Y=P.y=0;sfx('stairs');return q[1]},'tp'],
+  ['floor','Go to a floor: /floor 25',a=>{if(!baas())return'!'+ALLEEN;const n=getal(a,1,FLOORS,Math.min(FLOORS,floorNo+1));if(live()&&n<floorNo)return'!Together you can only go deeper';if(STAL.aan)STAL.af();P.key=false;floorNo=n;if(HOUSE.plek){HOUSE.leave();return''}generate();JOURNEY.put();sfx('stairs');return'Floor '+n}],
+  ['map','See the whole map',()=>{if(!kerker())return'!This is for the crypt';for(const r of seen)r.fill(1);return'The map is open'}],
+  ['time','Day or night: /time night',(a,q)=>{if(!baas())return'!'+ALLEEN;WERELD.uur=q[0];return'It is '+q[1].toLowerCase()+' now'},'time'],
+  ['weather','Change the weather: /weather snow',(a,q)=>{WEER.kies(q[0]||null);return'Weather: '+q[1]},'weather'],
+  ['slowmo','Slow motion',()=>live()?'!Not when you play together':aanuit('slowmo','Slow motion')(),,'slowmo'],
+  ['off','Turn all cheats off',()=>{const g=A.ghost,v=A.fly;for(const k in A)A[k]=0;if(v)land();if(g)eruit();speed=1;WEER.kies(null);return'All cheats are off'}],
+  ['help','Show this list',()=>{open();return''}]]}];
+const ALLE=C.flatMap(g=>g.L),NL={vlieg:'fly',vliegen:'fly',goud:'gold',geld:'gold',money:'gold',genees:'heal',leven:'heal',health:'heal',snel:'speed',snelheid:'speed',spring:'jump',geest:'ghost',noclip:'ghost',wapen:'weapon',schild:'shield',geef:'give',sleutel:'key',huisdier:'pet',dier:'pet',paard:'mount',horse:'mount',ride:'mount',dieren:'animals',dood:'kill',killall:'kill',bevries:'freeze',monster:'spawn',summon:'spawn',teleport:'tp',ga:'tp',verdieping:'floor',kaart:'map',tijd:'time',weer:'weather',langzaam:'slowmo',uit:'off',stop:'off',hulp:'help',cheats:'help',cheat:'help',lijst:'help',invincible:'god',mana:'energy',stamina:'energy',xp:'level'};
+const IK_=(k)=>k==='speed'?speed>1:!!A[k];
+/* een regel uitvoeren; geeft terug of het gelukt is */
+function run(t){const d=t.replace(/^\/+/,'').trim().split(/\s+/),w=net(d[0]||'');if(!w){open();return true}
+ let c=ALLE.find(q=>q[0]===w)||ALLE.find(q=>q[0]===NL[w]);if(!c){const z=zoek(w,ALLE.map(q=>[q[0],q[0]]));c=z&&ALLE.find(q=>q[0]===z[0])}
+ if(!c&&{day:1,dag:1,night:1,nacht:1}[w])return run('/time '+({dag:'day',nacht:'night'}[w]||w));
+ if(!c){zeg('No cheat "/'+d[0].slice(0,14)+'". Type /help for the list',1);return false}return doe(c,d.slice(1))}
+function doe(c,a){if(state!=='play'||TUTOR.tut||TUTOR.cut||EXTRA.intro){zeg('Not now',1);return false}
+ let q=null,n='';if(c[3]){const L=LIJST[c[3]]();if(!a.length){open(c);return true}n=a.length>1&&/^\d+$/.test(a[a.length-1])?a.pop():'';const s=a.join(' '),vert={dag:'day',nacht:'night',ochtend:'morning',avond:'evening',zon:'sun',regen:'rain',sneeuw:'snow',mist:'fog',onweer:'storm',huis:'home',thuis:'home',baas:'boss',vriend:'friend',uitgang:'exit',hout:'wood',steen:'stone'};q=zoek(vert[net(s)]||s,L);if(!q){zeg('I do not know "'+s.slice(0,18)+'"',1);open(c);return false}}
+ let r;try{r=c[2](a[0],q,n)}catch(e){console.warn('cheat',e);r='!That did not work'}
+ if(r)zeg(r.replace(/^!/,''),r[0]==='!');return !(r&&r[0]==='!')}
+let regel=null;function zeg(t,fout){say(t,2.2);if(regel){regel.textContent=t;regel.style.color=fout?'#ff9a6a':'#8fe04a'}}
+/* ---------- wat er elke tel gebeurt ---------- */
+const hrt=SKILL.hurt,spd=SKILL.speed;SKILL.hurt=()=>A.god?0:hrt();SKILL.speed=()=>spd()*speed*(A.fly&&P.y>.3&&TH.sky?1.7:1);
+const mv=move;move=function(o,dx,dz,r,self){if(o===P&&(A.ghost||hoog)){const m=grid.length*S-1.5;o.x=Math.max(1.5,Math.min(m,o.x+dx));o.z=Math.max(1.5,Math.min(m,o.z+dz));return}return mv(o,dx,dz,r,self)};
+const slaan=hurtEnemy;hurtEnemy=function(e,d,...a){if(A.onehit&&d>0&&!COOP.remote&&!COOP.applying&&e&&!e.oef&&!e.dier)d=99999;return slaan(e,d,...a)};
+const eind=end;end=function(win){if(!win&&A.god&&state==='play'){P.hp=100;return}return eind(win)};
+let omhoog=false;$('jmp').addEventListener('pointerdown',()=>omhoog=true);for(const n of ['pointerup','pointercancel'])addEventListener(n,()=>omhoog=false);addEventListener('blur',()=>omhoog=false);
+const spr=jump;jump=function(){if(A.fly)return;const y=P.y||0;spr();if(A.jump&&!STAL.aan&&(P.y||0)>y&&EXTRA.vy>0)EXTRA.vy=TH.sky?10.5:4.6};
+const upd=update;update=function(dt){if(aan&&!live()){if(state==='play')return;sluit()}if(A.slowmo&&!live())dt*=.35;
+ if(state!=='play'||EXTRA.intro||TUTOR.cut)return upd(dt);
+ if(A.god)P.hp=100;if(A.energy){STAM.v=100;STAM.tired=false;HERO.magic.use(-100);EXTRA.cool=0;P.fuel=FUEL;P.oil=Math.max(P.oil,2);if(P.ownW.some(k=>WEAPONS[k].bow))P.arrows=Math.max(P.arrows,20)}
+ const ijs=A.freeze&&!COOP.guest?enemies.filter(e=>e.st!=='dead'&&!e.oef&&!e.dier).map(e=>{e.st='cool';e.t=9;return[e,e.x,e.z,e.yaw]}):null,vlieg=A.fly&&!STAL.aan,vl=P.vl||0,x=P.x,z=P.z,g=grid;
+ if(vlieg)EXTRA.vy=P.y>vl?11*dt:0;hoog=vlieg&&TH.sky&&Y>6.5;
+ upd(dt);
+ if(ijs)for(const [e,a,b,c] of ijs)if(e.st!=='dead'){e.x=a;e.z=b;e.yaw=c;e.st='cool';e.t=9}
+ if(A.god&&P.hp<100&&state==='play')P.hp=100;
+ if(vlieg&&state==='play'){if(g!==grid)Y=0;else{const v=(P.x-x)*Math.sin(P.yaw)-(P.z-z)*Math.cos(P.yaw);let n=Y+Math.max(-9*dt,Math.min(9*dt,v*Math.tan(Math.max(-1.2,Math.min(1.2,P.pitch)))))+(omhoog||keys.KeyJ?5*dt:0);n=Math.min(TH.sky?16:.7,Math.max(0,n));/* niet midden in een huis of boom landen */if(hoog&&n<=6.6&&solid(P.x,P.z,.28,null))n=6.6;Y=n}P.y=Math.max(P.vl||0,Y);EXTRA.vy=0}else if(hoog)hoog=false;
+ if((P.ck=(P.ck||0)+dt)>.3){P.ck=0;if(!solid(P.x,P.z,.28,null))vrijP=[P.x,P.z,grid]}};
+/* ---------- het scherm met de lijst ---------- */
+const css=document.createElement('style');css.textContent=`#cheats{position:fixed;inset:0;z-index:98;display:none;flex-direction:column;background:rgba(10,7,4,.94);color:#f4e6c8;font:14px/1.35 Georgia,serif;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));touch-action:manipulation}
+#cheats .kop{display:flex;align-items:center;gap:10px}#cheats h2{margin:0;font-size:20px;color:#ffd23a;letter-spacing:.06em}#cheats .zin{flex:1;font:bold 13px ui-monospace,Menlo,monospace;color:#c3a86a;text-align:right}
+#cheats button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;background:#3a2412;border:2px solid #8a5a26;border-radius:6px;min-height:44px;padding:5px 10px}#cheats .kop button{min-width:44px;text-align:center;font-weight:bold}#cheats button:focus-visible{outline:3px solid #fff}
+#cheats .l{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;margin-top:8px}#cheats .l button{touch-action:pan-y}#cheats h3{margin:8px 0 5px;font-size:14px;color:#8fce60;letter-spacing:.1em}#cheats .r{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}#cheats .r.k{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#cheats b{display:block;font:bold 15px ui-monospace,Menlo,monospace;color:#ffe08a}#cheats .aan{background:#3f6a2a;border-color:#8fce60}#cheats .aan b::after{content:' ON';color:#c8ff9a}
+#cchips{display:none;flex:1 1 100%;gap:6px;overflow-x:auto}#chat #cchips button{min-height:38px;white-space:nowrap;background:#3a2412;color:#ffe08a}`;document.head.append(css);
+const el=document.createElement('div');el.id='cheats';document.body.append(el);let aan=false;const N=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k);return e};
+for(const n of ['pointerdown','pointerup','mousedown','touchstart','click'])el.addEventListener(n,e=>e.stopPropagation());
+addEventListener('keydown',e=>{if(!aan)return;e.stopImmediatePropagation();if(e.code==='Escape'){e.preventDefault();sluit()}},true);
+function open(c){if(state!=='play')return;aan=true;for(const k in keys)keys[k]=0;blockHeld=false;document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock();teken(c)}
+function sluit(){aan=false;regel=null;el.style.display='none'}
+function teken(c){el.textContent='';el.style.display='flex';chips.style.display='none';regel=N('span','zin',c?'Pick one':'Tap a cheat, or type it in the chat');const x=N('button','','✕');x.setAttribute('aria-label','Close');x.onclick=sluit;const kop=N('div','kop',N('h2','',c?'/'+c[0].toUpperCase():'CHEATS'),regel);if(c){const t=N('button','','BACK');t.onclick=()=>teken();kop.append(t)}kop.append(x);const l=N('div','l');el.append(kop,l);
+ if(c){const r=N('div','r k');for(const q of LIJST[c[3]]()){const b=N('button','',N('b','',q[1]));b.onclick=()=>{sluit();doe(c,[q[1]])};r.append(b)}l.append(r);return}
+ for(const g of C){const r=N('div','r');for(const q of g.L){if(q[0]==='help')continue;const b=N('button',q[4]&&IK_(q[4])?'aan':'',N('b','','/'+q[0]),q[1]);b.onclick=()=>{if(q[3])return teken(q);if(q[4]||q[0]==='off'){doe(q,[]);for(const [k,e] of knop)e.classList.toggle('aan',!!k[4]&&IK_(k[4]));return}sluit();doe(q,[])};knop.set(q,b);r.append(b)}l.append(N('h3','',g.g),r)}}
+const knop=new Map();
+/* tijdens het typen: knopjes met de cheats die passen */
+const chips=N('div','');chips.id='cchips';$('chat').append(chips);const cin=$('cin');cin.placeholder='Say something, or type / for cheats';
+function hint(){const t=cin.value;if(t[0]!=='/'){chips.style.display='none';return}const d=t.slice(1).toLowerCase().split(/\s+/),c=d.length>1&&ALLE.find(q=>q[0]===d[0]&&q[3]);const L=c?LIJST[c[3]]().filter(q=>net(q[1]).includes(net(d.slice(1).join('')))).slice(0,8).map(q=>'/'+c[0]+' '+q[1]):ALLE.filter(q=>q[0].startsWith(d[0])).slice(0,30).map(q=>'/'+q[0]);chips.textContent='';for(const s of L){const b=N('button','',s);b.onclick=()=>{cin.value='';hint();CHAT.close();run(s)};chips.append(b)}chips.style.display=L.length?'flex':'none'}
+cin.addEventListener('input',hint);cin.addEventListener('focus',hint);
+return{run,open,sluit,A,get speed(){return speed},get open_(){return aan},lijst:()=>C.map(g=>[g.g,g.L.map(q=>['/'+q[0],q[1]])])}})();
 </script><script>/* way.js */
 'use strict';
 /* waypoints: tik op de grote kaart om een punt te zetten. Je ziet hem op de kaarten en in de wereld, en je vriend ziet hem ook */

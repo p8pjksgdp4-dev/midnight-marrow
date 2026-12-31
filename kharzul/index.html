@@ -521,7 +521,7 @@ function mouth(){if(!talk)return 0;const i=(ac.currentTime-talk.t)*talk.b.sample
 /* de opnames zitten in dit bestand zelf, zodat een gedownloade game ook compleet is */
 let MP3;function mp3(n){return new Promise((ok,no)=>{if(!MP3){const e=document.getElementById('mp3');if(e)MP3=JSON.parse(e.textContent)}
 const t=MP3&&MP3[n];if(!t)return fetch(n).then(r=>r.arrayBuffer()).then(ok,no);const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);ok(u.buffer)})}
-function initAudio(ctxA){ac=ctxA;mp3('vuur-dood1.mp3').then(b=>ac.decodeAudioData(b,d=>burnDie[0]=d)).catch(()=>{});mp3('recep-dood1.mp3').then(b=>ac.decodeAudioData(b,d=>recepDie[0]=d)).catch(()=>{});mp3('wizard-ijs1.mp3').then(b=>ac.decodeAudioData(b,d=>wizIce[0]=d)).catch(()=>{});mp3('wizard-vuur1.mp3').then(b=>ac.decodeAudioData(b,d=>wizFire[0]=d)).catch(()=>{});kingDie.forEach((_,i)=>mp3('morgath-dood'+(i+1)+'.mp3').then(b=>ac.decodeAudioData(b,d=>kingDie[i]=d)).catch(()=>{}));kingHit.forEach((_,i)=>mp3('morgath-slag'+(i+1)+'.mp3').then(b=>ac.decodeAudioData(b,d=>kingHit[i]=d)).catch(()=>{}));mp3('morgath-loop1.mp3').then(b=>ac.decodeAudioData(b,d=>kingWalk[0]=d)).catch(()=>{});mp3('magier-dood1.mp3').then(b=>ac.decodeAudioData(b,d=>mageDie[0]=d)).catch(()=>{});mp3('magier-au1.mp3').then(b=>ac.decodeAudioData(b,d=>mageAu[0]=d)).catch(()=>{});mageCast.forEach((_,i)=>mp3('magier-cast'+(i+1)+'.mp3').then(b=>ac.decodeAudioData(b,d=>mageCast[i]=d)).catch(()=>{}));mp3('skelet-slag1.mp3').then(b=>ac.decodeAudioData(b,d=>skelHit[0]=d)).catch(()=>{});skelDie.forEach((_,i)=>mp3('skelet-dood2.mp3').then(b=>ac.decodeAudioData(b,d=>skelDie[i]=d)).catch(()=>{}));skelWalk.forEach((_,i)=>mp3('skelet-loop'+(i+1)+'.mp3').then(b=>ac.decodeAudioData(b,d=>skelWalk[i]=d)).catch(()=>{}));gobDie.forEach((_,i)=>mp3('goblin-dood'+(i+1)+'.mp3').then(b=>ac.decodeAudioData(b,d=>gobDie[i]=d)).catch(()=>{}));gobHit.forEach((_,i)=>mp3('goblin-slag'+(i+1)+'.mp3').then(b=>ac.decodeAudioData(b,d=>gobHit[i]=d)).catch(()=>{}));gobSnd.forEach((_,i)=>mp3('goblin'+(i+1)+'.mp3').then(b=>ac.decodeAudioData(b,d=>gobSnd[i]=d)).catch(()=>{}));for(const k in dieSnd)mp3('dood-'+k+'.mp3').then(b=>ac.decodeAudioData(b,d=>dieSnd[k]=d)).catch(()=>{});for(const k in doorSnd)doorSnd[k].forEach((_,i)=>mp3('deur-'+k+(i+1)+'.mp3').then(b=>ac.decodeAudioData(b,d=>doorSnd[k][i]=d)).catch(()=>{}));mp3('ogre.mp3').then(b=>ac.decodeAudioData(b,d=>ogreBuf=d)).catch(()=>{});mp3('ogre-dood.mp3').then(b=>ac.decodeAudioData(b,d=>ogreDie=d)).catch(()=>{});bus=ac.createGain();bus.gain.value=soundOn?1.8:0;
+function initAudio(ctxA){ac=ctxA;mp3('vuur-dood1.mp3').then(b=>ac.decodeAudioData(b,d=>burnDie[0]=d)).catch(()=>{});mp3('recep-dood1.mp3').then(b=>ac.decodeAudioData(b,d=>recepDie[0]=d)).catch(()=>{});mp3('wizard-ijs1.mp3').then(b=>ac.decodeAudioData(b,d=>wizIce[0]=d)).catch(()=>{});mp3('wizard-vuur1.mp3').then(b=>ac.decodeAudioData(b,d=>wizFire[0]=d)).catch(()=>{});kingDie.forEach((_,i)=>mp3('morgath-dood'+(i+1)+'.mp3').then(b=>ac.decodeAudioData(b,d=>kingDie[i]=d)).catch(()=>{}));kingHit.forEach((_,i)=>mp3('morgath-slag'+(i+1)+'.mp3').then(b=>ac.decodeAudioData(b,d=>kingHit[i]=d)).catch(()=>{}));mp3('morgath-loop1.mp3').then(b=>ac.decodeAudioData(b,d=>kingWalk[0]=d)).catch(()=>{});mp3('magier-dood1.mp3').then(b=>ac.decodeAudioData(b,d=>mageDie[0]=d)).catch(()=>{});mp3('magier-au1.mp3').then(b=>ac.decodeAudioData(b,d=>mageAu[0]=d)).catch(()=>{});mageCast.forEach((_,i)=>mp3('magier-cast'+(i+1)+'.mp3').then(b=>ac.decodeAudioData(b,d=>mageCast[i]=d)).catch(()=>{}));mp3('skelet-slag1.mp3').then(b=>ac.decodeAudioData(b,d=>skelHit[0]=d)).catch(()=>{});skelDie.forEach((_,i)=>mp3('skelet-dood2.mp3').then(b=>ac.decodeAudioData(b,d=>skelDie[i]=d)).catch(()=>{}));skelWalk.forEach((_,i)=>mp3('skelet-loop'+(i+1)+'.mp3').then(b=>ac.decodeAudioData(b,d=>skelWalk[i]=d)).catch(()=>{}));gobDie.forEach((_,i)=>mp3('goblin-dood'+(i+1)+'.mp3').then(b=>ac.decodeAudioData(b,d=>gobDie[i]=d)).catch(()=>{}));gobHit.forEach((_,i)=>mp3('goblin-slag'+(i+1)+'.mp3').then(b=>ac.decodeAudioData(b,d=>gobHit[i]=d)).catch(()=>{}));gobSnd.forEach((_,i)=>mp3('goblin'+(i+1)+'.mp3').then(b=>ac.decodeAudioData(b,d=>gobSnd[i]=d)).catch(()=>{}));for(const k in dieSnd)mp3('dood-'+k+'.mp3').then(b=>ac.decodeAudioData(b,d=>dieSnd[k]=d)).catch(()=>{});for(const k in doorSnd)doorSnd[k].forEach((_,i)=>mp3('deur-'+k+(i+1)+'.mp3').then(b=>ac.decodeAudioData(b,d=>doorSnd[k][i]=d)).catch(()=>{}));mp3('ogre.mp3').then(b=>ac.decodeAudioData(b,d=>ogreBuf=d)).catch(()=>{});mp3('ogre-dood.mp3').then(b=>ac.decodeAudioData(b,d=>ogreDie=d)).catch(()=>{});bus=ac.createGain();bus.gain.value=soundOn?1.25:0;
 const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;const lim_=ac.createDynamicsCompressor(),uit=ac.createGain();lim_.threshold.value=-9;lim_.knee.value=0;lim_.ratio.value=20;lim_.attack.value=.001;lim_.release.value=.15;uit.gain.value=.75;bus.connect(comp);const voor=ac.createGain();voor.gain.value=.7;comp.connect(voor).connect(lim_).connect(uit).connect(ac.destination);/* rem op het eind: harde klappen worden zachter in plaats van krakend */
 noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
 /* galm: zie echo.js */
@@ -624,7 +624,12 @@ const FAR=[
 ()=>[1,2.4,3].forEach((k,i)=>tone(147*k,147*k*.997,3.5,.04/(i+1),'sine',0,2,.01)),/* verre klok */
 ()=>noise(250,900,3.2,.11,'bandpass',3,0,.8,1.5)];/* windvlaag */
 function farEvent(){let i;do{i=Math.random()*FAR.length|0}while(i===lastEvent);lastEvent=i;FAR[i]()}
-function sfx(name,arg){if(ac&&soundOn)SFX[name](arg)}
+/* ZACHT: elk geluid is gemeten; wat te hard was staat hier met hoeveel er overblijft (1 = gewoon) */
+const ZACHT={"wizijs":0.28,"skelslag":0.7,"door":0.22,"chest":0.51,"cCharge":0.15,"giaDie":0.16,"pirHit":0.27,"dknStep":0.93,"witWind":0.71,"oniStep":0.55,"cinDie":0.8,"plaHit":0.52,"glaHit":0.26,"twoHit":0.18,"golDie":0.92,"holHit":0.28,"palDie":0.62,"cenDie":0.65,"cryStep":0.65,"cdwHit":0.43,"damHit":0.38,"rfiStep":0.48,"magDie":0.55,"temHit":0.43,"stuHit":0.28,"warn":0.44,"boembal":0.23,"wizstorm":0.36,"orb":0.28,"zhamer":0.48,"ogre":0.4,"wizvuur":0.3,"gobslag":0.32,"stairs":0.86,"gShot":0.18,"kniDie":0.23,"boulder":0.17,"mumStep":0.58,"spaHit":0.18,"dslHit":0.32,"hgbHit":0.57,"hobStep":0.74,"witHit":0.42,"shaDie":0.5,"beaHit":0.18,"cycHit":0.19,"twoDie":0.92,"cenHit":0.32,"cryWind":0.27,"froHit":0.44,"tidHit":0.32,"rfiWind":0.91,"magStep":0.6,"temDie":0.73,"iceHit":0.65,"bogStep":0.89,"stuDie":0.89,"draDie":0.21,"vanish":0.26,"wizwervel":0.79,"boemmeteor":0.21,"hendel":0.31,"magiemaak":0.5,"gobpraat":0.29,"wizbal":0.26,"wizflits":0.35,"vlam":0.4,"boomfire":0.31,"hhamer":0.73,"fluit":0.93,"brand":0.23,"kingslag":0.15,"die":0.37,"dead":0.43,"cBurst":0.3,"block":0.29,"ring":0.17,"sunDie":0.27,"pirStep":0.62,"bslStep":0.48,"bslWind":0.75,"fgbHit":0.91,"qspHit":0.39,"oniHit":0.24,"beaDie":0.88,"wolHit":0.74,"vooWind":0.64,"ancDie":0.89,"reaDie":0.33,"frmHit":0.53,"rfiHit":0.13,"iceDie":0.69,"stuStep":0.9,"shatter":0.4,"boemvuur":0.51,"boemdraak":0.23,"superklap":0.46,"onweer":0.46,"vergerommel":0.67,"wizmeteor":0.21,"hiss":0.69,"ogreDead":0.13,"magau":0.22,"clang":0.61,"smash":0.21,"roar":0.32,"win":0.49,"devDie":0.18,"dash":0.27,"sunray":0.84,"mumHit":0.18,"spaStep":0.68,"dknAlert":0.25,"bslHit":0.29,"hobHit":0.19,"qspDie":0.79,"oniDie":0.73,"cinHit":0.23,"cryAlert":0.27,"banHit":0.27,"dwaHit":0.28,"damWind":0.57,"rfiDie":0.92,"magHit":0.16,"gosAlert":0.92,"gosDie":0.8,"bogHit":0.33,"voidbreath":0.56,"erupt":0.27,"ash":0.37,"boemstorm":0.39,"boomval":0.32,"kerker":0.35,"hartslag":0.77,"wizdraak":0.2,"straal":0.31,"bell":0.36,"gitaar":0.45,"bonkStone":0.82,"fslStep":0.85,"bonkWood":0.73,"cycDie":0.92,"rockHit":0.88},ZN={};
+function zacht(name,f){const v=ZACHT[name];if(!v||!bus||!wet)return f();let z=ZN[name];if(!z||z.van!==bus){const mk=n=>{const g=ac.createGain();g.gain.value=v;g.connect(n);return g};z=ZN[name]={van:bus,b:mk(bus),w:mk(wet)}}const b=bus,w=wet;bus=z.b;wet=z.w;try{return f()}finally{bus=b;wet=w}}
+/* eigen opnames: even hard als de rest. Kijkt naar het hardste stukje van een tiende seconde, niet alleen naar de hoogste piek */
+const RUSTIG=(b,v)=>{const d=b.getChannelData(0),W=Math.max(1,b.sampleRate/10|0);let s=0,m=0;for(let i=0;i<d.length;i++){s+=d[i]*d[i]-(i>=W?d[i-W]*d[i-W]:0);if(s>m)m=s}return Math.min(v,.17/Math.max(.02,Math.sqrt(m/W)))};
+function sfx(name,arg){if(ac&&soundOn)zacht(name,()=>SFX[name](arg))}
 /* kun je hem horen? Niet dwars door een muur of een dichte deur. 0 = nee, 1 = vlakbij */
 const HOOR=(e,m)=>{const dx=e.x-P.x,dz=e.z-P.z,l=Math.hypot(dx,dz);if(l>m)return 0;const n=Math.ceil(l/.4);for(let i=1;i<n;i++){const a=Math.floor((P.x+dx*i/n)/S),b=Math.floor((P.z+dz*i/n)/S);if(!cell(a,b)||doors.some(d=>d.gx===a&&d.gz===b&&d.open<.5))return 0}return 1-l/m};let gobLast=-1;
 function ambience(dt){if(!ac||!amb)return;const on=state==='play';amb.gain.setTargetAtTime(on&&soundOn?1:0,ac.currentTime,.4);if(!on)return;
@@ -648,7 +653,7 @@ if(near>=16){if(recepSrc){recepSrc.stop();recepSrc=null;recepNext=0}}
 else if(soundOn&&kingWalk[0]&&ac.currentTime>=recepNext){const s=ac.createBufferSource(),v=ac.createGain();s.buffer=kingWalk[0];s.playbackRate.value=loopRate(['ogre']);v.gain.value=.65*(1-near/24);s.connect(v);v.connect(bus);v.connect(wet);s.start();recepSrc=s;recepNext=ac.currentTime+s.buffer.duration/s.playbackRate.value}}
 if((growlT-=dt)<0){growlT=9+Math.random()*10;if(enemies.some(e=>e.st!=='dead'&&!e.k.slime&&HOOR(e,11)))sfx('growl')}}
 function soundLabel(){$('sound').textContent='Sound: '+(soundOn?'ON':'OFF')}
-$('sound').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('krocht-geluid',soundOn?'1':'0')}catch(_){}if(bus)bus.gain.value=soundOn?1.8:0;soundLabel();sfx('coin')};soundLabel();
+$('sound').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('krocht-geluid',soundOn?'1':'0')}catch(_){}if(bus)bus.gain.value=soundOn?1.25:0;soundLabel();sfx('coin')};soundLabel();
 function attack(){if(state!=='play'||P.swing>0)return;P.combo=((P.combo??2)+1)%3;P.swing=.001;P.struck=false;const wp=WEAPONS[P.weapon];if(wp.two)sfx('heave',wp.dur);else sfx('swing')}
 /* het moment (0..1) waarop de klap raakt */
 /* vier extra zwaarden */
@@ -1288,18 +1293,50 @@ hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data);
 </script>
 <script>/* hero.js */
 'use strict';
+/* STOFJE: alles wat onder je heup hangt (gewaad, rok, jas, cape) beweegt met je benen mee.
+   Per hoogte weten we hoe ver elk been naar voor, achter en opzij komt; de stof gaat daar altijd omheen en valt vanaf je knie recht naar beneden */
+const STOFJE=(()=>{const N=10,TOP=.68,ST=.075,F=[0,1].map(()=>new Float32Array(N)),B=[0,1].map(()=>new Float32Array(N)),X=[0,1].map(()=>new Float32Array(N)),S_=Math.sin;let HM=null,UI=null,sl=0,zw=0,tijd=0;
+const inv=m=>{const [a,b,c,x,d,e,f,y,g,h,i,z]=m,A=e*i-f*h,D=f*g-d*i,G=d*h-e*g,q=1/(a*A+b*D+c*G),r=[A*q,(c*h-b*i)*q,(b*f-c*e)*q,0,D*q,(a*i-c*g)*q,(c*d-a*f)*q,0,G*q,(b*g-a*h)*q,(a*e-b*d)*q,0];r[3]=-(r[0]*x+r[1]*y+r[2]*z);r[7]=-(r[4]*x+r[5]*y+r[6]*z);r[11]=-(r[8]*x+r[9]*y+r[10]*z);return r};
+/* [diepte in het been, z, straal]: dij, knie, scheen, hiel en teen */
+const DIJ=[[0,0,.13],[-.1,0,.14],[-.2,0,.15],[-.31,0,.155]],SCH=[[-.1,0,.16],[-.2,0,.16],[-.3,0,.155],[-.32,-.02,.13],[-.32,.1,.13]];
+const basis=y=>.17+(.62-y)*.12,zij=y=>.3+(.62-y)*.1;
+function zet(hm,u,been,A){HM=hm;UI=inv(u);const hi=inv(hm);tijd=time;zw=(A.swish||0)*.5;sl=Math.min(.55,Math.max(0,(A.cape||0)-.06));
+ for(let n=0;n<2;n++){F[n].fill(-9);B[n].fill(-9);X[n].fill(-9);const k=n?1:-1;
+  for(let d=0;d<2;d++){const m=mul(hi,d?tr(been[n][1],0,-.31,0):been[n][0]);for(const [y,z,r] of d?SCH:DIJ){const px=m[1]*y+m[2]*z+m[3],py=m[5]*y+m[6]*z+m[7],pz=m[9]*y+m[10]*z+m[11];
+   for(let i=0;i<N;i++){const v=TOP-i*ST;if(Math.abs(v-py)<r*.55+ST*.6){if(pz+r>F[n][i])F[n][i]=pz+r;if(r-pz>B[n][i])B[n][i]=r-pz;if(px*k+r>X[n][i])X[n][i]=px*k+r}}}}
+  let f=0,b=0,x=0;for(let i=0;i<N;i++){const y=TOP-i*ST,q=Math.max(Math.min(1,(i+.6)/2.4),Math.min(1,Math.max(0,F[n][i]-basis(y)-.12)*5));f=F[n][i]=Math.max(f*.95,(F[n][i]+.02-basis(y))*q,0);b=B[n][i]=Math.max(b*.95,(B[n][i]+.02-basis(y))*q,0);x=X[n][i]=Math.max(x*.95,(X[n][i]+.02-zij(y))*q,0)}
+  /* geen richel: de stof loopt schuin van je heup naar het verste punt */for(let i=N-2;i>=0;i--)for(const T of [F[n],B[n],X[n]])T[i]=Math.max(T[i],T[i+1]*(i+1.2)/(i+2.2))}}
+const lees=(T,y)=>{const i=Math.max(0,Math.min(N-1.001,(TOP-y)/ST)),a=i|0;return T[a]+(T[a+1]-T[a])*(i-a)};
+/* hoeveel de stof opschuift op plek x en hoogte y; links hoort bij je linkerbeen, daartussen loopt het vloeiend over */
+const meng=(T,x,y)=>{let k=Math.max(0,Math.min(1,.5+x/.34));k=k*k*(3-2*k);const a=lees(T[0],y),b=lees(T[1],y);return a+(b-a)*k*1+Math.max(0,1-Math.abs(x)/.16)*(Math.max(a,b)-(a+(b-a)*k))*.8};
+const diep=y=>Math.max(0,TOP-y),golf=(x,y)=>S_(tijd*2.1+x*7+y*4)*(.012+sl*.05)*diep(y);
+const voor=(x,y)=>meng(F,x,y)+golf(x,y),achter=(x,y)=>meng(B,x,y)+sl*.42*diep(y)+golf(x+2,y);
+const plek=(x,y,z)=>z>=.1?z+voor(x,y):z<=-.1?z-achter(x,y):z+(z+.1)*5*voor(x,y)*(z>-.1?1:0)-(.1-z)*5*achter(x,y);
+const opzij=(x,y)=>x+zw*diep(y)+(x>.12?lees(X[1],y)*Math.min(1,(x-.12)/.16):x<-.12?-lees(X[0],y)*Math.min(1,(-x-.12)/.16):0);
+/* tijdens f gaat elk blokje stof onder je heup langs hier */
+function om(f){if(!HM)return f();const b=box;box=function(o,m,w,h,d,...r){const q=mul(UI,m),y=q[7],hh=(Math.abs(q[4])*w+Math.abs(q[5])*h+Math.abs(q[6])*d)/2;if(y-hh>.56||y>.66&&hh<.1)return b(o,m,w,h,d,...r);
+  if(Math.abs(q[1])+Math.abs(q[2])+Math.abs(q[4])+Math.abs(q[6])>.02){/* scheef blokje: schuift mee */const x=q[3],z=q[11];q[3]=opzij(x,y);q[11]=plek(x,y,z);return b(o,mul(HM,q),w,h,d,...r)}
+  let t=y+hh,on=y-hh;if(t>.7){/* het deel boven je heup blijft bij je lijf */b(o,mul(m,[1,0,0,0,0,1,0,(t+.66)/2-y,0,0,1,0]),w,t-.66,d,...r);t=.665}
+  const smal=w<.05,ny=Math.max(1,Math.ceil((t-on)/(smal&&d>.1?.08:.16)-.01)),sh=(t-on)/ny,xa=q[3]-w/2,xb=q[3]+w/2,i0=Math.round(xa/.1),i1=w>.3?Math.round(xb/.1-.001):i0,uit=smal&&d>.1?.012:0,z0=q[11]-d/2,z1=q[11]+d/2;
+  for(let j=0;j<ny;j++)for(let i=i0;i<=i1;i++){const cy=on+(j+.5)*sh,x0=i===i0?xa:(i-.5)*.1,x1=i===i1?xb:(i+.5)*.1,cx=w>.3||smal?i*.1:q[3];if(x1-x0<.001)continue;let a=plek(cx,cy,z0)-uit,c=plek(cx,cy,z1)+uit;
+   if(d<.1){/* dun doek: iets dikker waar het schuin loopt, zodat er geen gaatje komt */const p=cy-sh/2,s=cy+sh/2,g=Math.min(.36,.012+Math.max(Math.abs(plek(x0,cy,q[11])-plek(x1,cy,q[11])),Math.abs(plek(cx,p,q[11])-plek(cx,s,q[11]))));if(q[11]>0)a-=g;else c+=g}
+   const l=opzij(x0,cy),R_=opzij(x1,cy);b(o,mul(HM,[1,0,0,(l+R_)/2,0,1,0,cy,0,0,1,(a+c)/2]),Math.max(.01,R_-l),sh,Math.max(.01,c-a),...r)}};
+ try{return f()}finally{box=b}}
+/* in een lang gewaad neem je kleinere passen; je voeten blijven op de grond */
+const pas=A=>{const L=A.leg,g=Math.max(Math.abs(L[0][0]),Math.abs(L[1][0])),k=Math.max(0,Math.min(1,(1.35-g)/.35))*.3;if(k<.01)return A;const diep=l=>Math.max(...l.map(v=>.31*Math.cos(v[0])+.31*Math.cos(v[0]+v[2]))),n=L.map(v=>[v[0]*(1-k),v[1],v[2]*(1-k*1.3),v[3]]);return{...A,leg:n,drop:A.drop-(diep(n)-diep(L))}};
+return{zet,om,pas,uit(){HM=null}}})();
 /* speler-poppetjes: kiezen in het menu, zichtbaar in de rugzak en bij samen spelen */
 const HERO={i:0,names:['CURLY','KNIGHT','ARCHER','WIZARD','LANCER'],
 draw(o,m,i,sw,swing,st,cf,sp){
  const X=HERO.look,G=typeof GEAR!=='undefined'&&X?GEAR.wear:null,ac=ACC.now(i),hat=!(G&&X.head)&&!ac[1]&&!KAPPER.stijl(i,ac),bare_=!(G&&X.armor>3),V=HERO.skin,_=MAKER.nu=ac,b=(mm,w,h,d,t)=>box(o,mm,w,h,d,T[t]);
  /* A = beweging van een medespeler (pals.js): losse heup, romp, hoofd, knieen en ellebogen; zonder A staat hij gewoon recht */
- let A=HERO.act||(typeof PALS!=='undefined'?PALS.calm(i,sw,swing,X,cf):null),hm=A?tr(m,A.sx||0,-A.drop,0):m,u=A?tr(rz(rx(ry(tr(hm,0,.62,0),A.tw),A.ln),A.rl),0,-.62,0):m,h=MAKER.hd(A?tr(rx(ry(tr(u,0,1.33,0),A.hy),A.hp),0,-1.33,0):m);
+ let A=HERO.act||(typeof PALS!=='undefined'?PALS.calm(i,sw,swing,X,cf):null),mp_=typeof MODE!=='undefined'?MODE.nu(i):null,lang_=A&&!HERO.eigen&&(HERO.rokje||(G&&ARMORS[X.armor]&&ARMORS[X.armor].mage)||(mp_?mp_.d.includes('rok'):i===3)),hm=(lang_&&(A=STOFJE.pas(A)),A?tr(m,A.sx||0,-A.drop,0):m),u=A?tr(rz(rx(ry(tr(hm,0,.62,0),A.tw),A.ln),A.rl),0,-.62,0):m,h=MAKER.hd(A?tr(rx(ry(tr(u,0,1.33,0),A.hy),A.hp),0,-1.33,0):m);
  const bend=(q,y,a)=>a?tr(rx(tr(q,0,y,0),a),0,-y,0):q;
- for(const k of [-1,1]){const L=A&&A.leg[k<0?0:1],leg=A?rx(rz(tr(ry(hm,L[3]||0),k*.15,.62,0),L[1]),L[0]):rx(tr(m,k*.15,.62,0),sw*k),shin=A?bend(leg,-.31,L[2]):bend(leg,-.31,Math.max(0,sw*k)*.8);
-  V.leg(o,leg,shin,i,!(G&&X.feet));if(G)G.leg(o,shin,X)}
+ const BN_=[];STOFJE.uit();for(const k of [-1,1]){const L=A&&A.leg[k<0?0:1],leg=A?rx(rz(tr(ry(hm,L[3]||0),k*.15,.62,0),L[1]),L[0]):rx(tr(m,k*.15,.62,0),sw*k),shin=A?bend(leg,-.31,L[2]):bend(leg,-.31,Math.max(0,sw*k)*.8);
+  BN_.push([leg,shin]);V.leg(o,leg,shin,i,!(G&&X.feet));if(G)G.leg(o,shin,X)}if(A&&!HERO.eigen)STOFJE.zet(hm,u,BN_,A);if(HERO.rokje){const hq=tr(hm,0,.64,0);if(HERO.eigen||!A)HERO.rokje(hq);else STOFJE.om(()=>HERO.rokje(mul(u,tr(I(),0,.64,0))))}
  if(HERO.eigen)u=mul(tr(u,0,0,-.12),[.92,0,0,0,0,1,0,0,0,0,.5,0]);
- HERO.kort=!HERO.eigen&&KAPPER.kort(i,ac);V.body(o,u,i,bare_,A,ac[3]);HERO.wie=i;if(HERO.lamp!=null&&!HERO.eigen)LAMP.op(o,u,HERO.lamp,A);if(!HERO.eigen){HERO.geenoor=KAPPER.geenoor(i,ac,hat,G?X.head:0);V.head(o,h,i,A,hat,ac);KAPPER.kapsel(o,h,i,ac,G&&!ac[1]?X.head:0);ACC.head(o,h,ac,A);ACC.back(o,HERO.kort?tr(u,0,0,-.075):u,ac,A)}const gi=!HERO.eigen&&HERO.isGit&&!HERO.bare&&HERO.isGit(X,i,st);if(gi)HERO.gitaar(o,u,X,i,st);if(i===3)V.skirt(o,rz(rx(tr(hm,0,.62,0),A?A.skirt+(A.cape||0)*.25:0),A?(A.swish||0)*.5:0));
- if(G){G.body(o,u,ac[3]||HERO.eigen?{...X,cape:0}:X);if(!ac[1]&&!HERO.eigen)G.head(o,X.head===12?tr(mul(tr(h,0,1.6,0),[1.1,0,0,0,0,1,0,0,0,0,1.08,0]),0,-1.6,0):h,X)}
+ HERO.kort=!HERO.eigen&&KAPPER.kort(i,ac);STOFJE.om(()=>V.body(o,u,i,bare_,A,ac[3]));HERO.wie=i;if(HERO.lamp!=null&&!HERO.eigen)LAMP.op(o,u,HERO.lamp,A);if(!HERO.eigen){HERO.geenoor=KAPPER.geenoor(i,ac,hat,G?X.head:0);V.head(o,h,i,A,hat,ac);KAPPER.kapsel(o,h,i,ac,G&&!ac[1]?X.head:0);ACC.head(o,h,ac,A);ACC.back(o,HERO.kort?tr(u,0,0,-.075):u,ac,A)}const gi=!HERO.eigen&&HERO.isGit&&!HERO.bare&&HERO.isGit(X,i,st);if(gi)HERO.gitaar(o,u,X,i,st);if(i===3){if(A&&!HERO.eigen)STOFJE.om(()=>V.skirt(o,tr(u,0,.62,0)));else V.skirt(o,tr(hm,0,.62,0))}
+ if(G){STOFJE.om(()=>G.body(o,u,ac[3]||HERO.eigen?{...X,cape:0}:X));if(!ac[1]&&!HERO.eigen)G.head(o,X.head===12?tr(mul(tr(h,0,1.6,0),[1.1,0,0,0,0,1,0,0,0,0,1.08,0]),0,-1.6,0):h,X)}
  const AH=A&&A.houd&&!gi&&!HERO.bare&&!HERO.hap_&&G&&i!==3&&WEAPONS[X.weapon]&&(HERO.recht?{...A,houd:A.houd.map((v,n)=>v+(HOUDING.G.basis[n]-v)*HERO.recht)}:A),IK=AH?HOUDING.armen(u,AH,X.weapon):null;
  if(!HERO.eigen)for(const k of [-1,1]){const mage=i===3&&k<0,[aa,wa]=mage?HERO.armPose(cf||0,sp===2):[0,0],R=A&&A.arm[k<0?0:1],gA=gi?HERO.gitArm(k,!HERO.recht&&X===HERO.zelf):0,up=IK?(k<0?IK.R:IK.L)[0]:gA?rx(rz(ry(tr(u,k*.39,1.22,0),gA[1]),gA[3]),gA[0]):A?rx(rz(ry(tr(u,k*.39,1.22,0),R[1]),R[3]),mage&&cf>0?aa:R[0]):rx(tr(m,k*.39,1.22,0),mage&&cf>0?aa:k<0&&swing?-1.8:-sw*k*.6),el=gA?gA[2]:A?mage&&cf>0?.12:R[2]:0,arm=IK?(k<0?IK.R:IK.L)[1]:bend(up,-.29,-el);
   V.arm(o,up,arm,i,bare_,!(G&&X.hand));if(G)G.arm(o,up,X,arm);if(k>0&&HERO.hap_)HERO.hapje(o,tr(arm,0,-.63,.09),HERO.hap_);
@@ -5522,7 +5559,7 @@ return{last:()=>last,speak,show,close,send,which,load,get open(){return open},ge
 /* iPhone: zodra de microfoon aan- of uitgaat (of je even weg was) zet Safari het geluid van het spel stil. Hier zetten we het weer aan */
 const GELUID=(()=>{let lt=-1,vast=0,stuk=0;const soort=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(_){}};
 /* helpt wakker maken niet (hij staat al 4 seconden stil), dan zetten we bij je volgende tik een heel nieuw geluidssysteem neer */
-const nieuw=()=>{if(!ac||stuk<8||PRAAT.bezet?.())return false;const o=ac;stuk=0;vast=0;lt=-1;try{const c=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'balanced'});KLANKEN.leeg();skelSrc=kingSrc=recepSrc=null;skelNext=kingNext=recepNext=0;initAudio(c);bus.gain.value=soundOn?1.8:0;c.resume().catch(()=>{});setTimeout(()=>{try{o.close().catch(()=>{})}catch(_){}},50);return true}catch(_){return false}};
+const nieuw=()=>{if(!ac||stuk<8||PRAAT.bezet?.())return false;const o=ac;stuk=0;vast=0;lt=-1;try{const c=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'balanced'});KLANKEN.leeg();skelSrc=kingSrc=recepSrc=null;skelNext=kingNext=recepNext=0;initAudio(c);bus.gain.value=soundOn?1.25:0;c.resume().catch(()=>{});setTimeout(()=>{try{o.close().catch(()=>{})}catch(_){}},50);return true}catch(_){return false}};
 for(const e of ['pointerup','touchend','keydown'])addEventListener(e,()=>nieuw(),true);
 const wek=()=>{if(ac&&!document.hidden&&ac.state!=='running'&&ac.state!=='closed')ac.resume().catch(()=>{})};
 /* meteen bij de tik aanroepen, nog voor er op toestemming gewacht wordt */
@@ -5970,7 +6007,7 @@ function stap(){if(!ac)return;const on=soundOn&&state==='play'&&!TUTOR.cut&&!EXT
    if(b.b.duration<KORT){stop(k,.05);if(!(ac.currentTime<vlg[k]&&vlg[k]<ac.currentTime+40)){vlg[k]=ac.currentTime+7+R()*8;if(b.b.duration>.15)los(b,v)}continue}
    const q=spelt[k];if(q&&q.b!==b){stop(k,.1)}
    if(!spelt[k]){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b.b;s.loop=true;g.gain.value=.0001;s.connect(g).connect(bus);s.start();spelt[k]={s,g,b}}
-   spelt[k].g.gain.setTargetAtTime(.75*v*b.v,ac.currentTime,.25)}
+   spelt[k].g.gain.setTargetAtTime(.5*v*b.v,ac.currentTime,.25)}
   else{if(spelt[k])stop(k);if(!v||!L.d)continue;if(!(ac.currentTime<vlg[k])){vlg[k]=ac.currentTime+L.t;L.d(v)}}}}
 return{G,D,LUS,rest,stap,GR,spelt,leeg}})();
 
@@ -6030,7 +6067,7 @@ const deel=k=>{if(!window.WEBROOM||!MINE.has(k))return;const l=loc[k];WEBROOM.sn
 if(window.WEBROOM)WEBROOM.snd.on((peer,k,t)=>{if(!k)return void pals.delete(peer);if(!MINE.has(k))return;let o=pals.get(peer);if(!o)pals.set(peer,o={});if(!t)return void delete o[k];try{o[k]=unpack(t.slice(1));o[k].w=t[0]==='1'}catch(_){delete o[k]}});
 const decode=async ab=>{const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=ac||new C(1,1,44100),b=await new Promise((ok,no)=>{const p=c.decodeAudioData(ab.slice(0),ok,no);if(p&&p.catch)p.catch(no)});
  /* zachte opnames harder zetten, harde niet laten kraken */
- let m=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=3)m=Math.max(m,Math.abs(d[i]))}return{b,v:Math.min(4,.9/Math.max(.05,m))}};
+ let m=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=3)m=Math.max(m,Math.abs(d[i]))}return{b,v:RUSTIG(b,Math.min(4,.9/Math.max(.05,m)))}};
 const mono=(b,rate,max)=>{const k=b.sampleRate/rate,d=b.getChannelData(0),a=new Float32Array(Math.min(max*rate,d.length/k)|0);for(let i=0;i<a.length;i++){let v=0,n=0;for(let j=i*k|0;j<(i+1)*k&&j<d.length;j++){v+=d[j];n++}a[i]=n?v/n:0}return a};
 /* x: bron (zonder effecten), fx en w (elke keer anders), zodat je de stem later nog kunt veranderen */
 OWN.set=async(k,ab,name,x={})=>{const b=await decode(ab);b.w=!!x.w;b.v*=x.fx?.vol??1;OWN.stop(k);loc[k]={b,name,sent:false,bron:x.bron,fx:x.fx};settle(k);deel(k);try{await tx('readwrite',s=>s.put({ab,name,...x},k))}catch(_){keeps=false}};
@@ -6040,7 +6077,7 @@ OWN.ready=(async()=>{try{const ks=await tx('readonly',s=>s.getAllKeys()),vs=awai
 /* ---------- voor iedereen: klein ingepakt (16 kHz, 8 bit mu-law), een document per geluid ---------- */
 const GR=16000;
 const pack=(b,max=11)=>{const a=mono(b.b,GR,max);let s='';for(const x of a){const v=Math.max(-1,Math.min(1,x*b.v));s+=String.fromCharCode(Math.round((Math.sign(v)*Math.log(1+255*Math.abs(v))/Math.log(256)+1)*127.5))}return btoa(s)};
-const unpack=t=>{const s=atob(t),b=new AudioBuffer({length:Math.max(1,s.length),numberOfChannels:1,sampleRate:GR}),d=b.getChannelData(0);let m=0;for(let i=0;i<s.length;i++){const v=s.charCodeAt(i)/127.5-1;d[i]=Math.abs(v)<.005?0:Math.sign(v)*(256**Math.abs(v)-1)/255;m=Math.max(m,Math.abs(d[i]))}return{b,v:Math.min(4,.9/Math.max(.05,m))}};
+const unpack=t=>{const s=atob(t),b=new AudioBuffer({length:Math.max(1,s.length),numberOfChannels:1,sampleRate:GR}),d=b.getChannelData(0);let m=0;for(let i=0;i<s.length;i++){const v=s.charCodeAt(i)/127.5-1;d[i]=Math.abs(v)<.005?0:Math.sign(v)*(256**Math.abs(v)-1)/255;m=Math.max(m,Math.abs(d[i]))}return{b,v:RUSTIG(b,Math.min(4,.9/Math.max(.05,m)))}};
 const KEY=/^(s|[a-z]+):[a-z0-9_]+(:[a-z]+){0,2}$/i;
 const hard=(b,v)=>{b.v*=Math.max(.05,Math.min(2.5,Number.isFinite(v)?v:1));return b};
 let redraw=()=>{};
@@ -6262,7 +6299,7 @@ const toon=()=>{for(const v of [stems,stemm])v.querySelectorAll('button').forEac
 /* schuiven */
 const pct=v=>Math.round(v*100)+'%',schuif=[],sl=el('div','','sl');for(const [k,n,a,b,s,f] of [['snel','SPEED',.5,2,.05,v=>'x'+(+v).toFixed(2)],['vol','VOLUME',.1,2.5,.05,pct],['glij','SLIDE',-1,1,.1,v=>+v?(+v<0?'down':'up'):'off'],['zaal','ROOM',0,1,.1,pct],['bas','BASS',0,1,.1,pct],['fel','SHARP',0,1,.1,pct],['ruw','ROUGH',0,1,.1,pct],['tril','WOBBLE',0,1,.1,pct],['schud','TREMBLE',0,1,.1,pct]]){const l=el('label'),i=el('input'),w=el('span',f(FX0[k]));i.type='range';i.min=a;i.max=b;i.step=s;i.dataset.s2=k;i.setAttribute('aria-label',n);const z=()=>w.textContent=f(i.value);i.oninput=()=>{fx[k]=+i.value;z()};i.onchange=()=>{if(!live)redo(true)};l.append(el('span',n),i,w);sl.append(l);schuif.push([k,i,z])}
 pit.oninput=()=>{fx.pitch=+pit.value};pit.onchange=()=>{if(!live)redo(true)};
-function endRec(){const l=live;if(!l)return;live=null;clearTimeout(l.to);l.an=null;try{if(l.mr.state!=='inactive')l.mr.stop()}catch(_){}l.st.getTracks().forEach(t=>t.stop());if(bus)bus.gain.value=soundOn?1.8:0;rec.className='';rec.textContent='\u25CF RECORD'}
+function endRec(){const l=live;if(!l)return;live=null;clearTimeout(l.to);l.an=null;try{if(l.mr.state!=='inactive')l.mr.stop()}catch(_){}l.st.getTracks().forEach(t=>t.stop());if(bus)bus.gain.value=soundOn?1.25:0;rec.className='';rec.textContent='\u25CF RECORD'}
 /* tweede weg: de eigen recorder of camera van de telefoon, of een bestand */
 const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),PHONE=IOS||/Android/.test(UA);
 const alt=el('button',IOS?'\u25CF FILM (I use only the sound)':PHONE?'\u25CF RECORD WITH PHONE':'OPEN A RECORDING'),cam=el('input');alt.id='mkalt';cam.id='mkcam';cam.type='file';cam.style.display='none';cam.accept=IOS?'video/*,audio/*':PHONE?'audio/*':'audio/*,video/*';if(PHONE)cam.setAttribute('capture',IOS?'user':'microphone');
@@ -11243,7 +11280,7 @@ V.arm=function(o,up,arm,i,bare,own){const a=ACC.now(i);if(!boven(a))return a0.ca
 /* het gewaad van de tovenaar gaat weg zodra je een broek of een jas aan hebt; rokjes hangen aan je heup */
 V.skirt=function(o,m){const a=ACC.now(HERO.wie|0);if(a[K+3]||boven(a))return;return s0.call(V,o,m)};
 const teken=HERO.draw;HERO.draw=function(o,m,i,...r){const a=ACC.now(i),l=HERO.look;been=0;if(!heeft(a))return teken.call(HERO,o,m,i,...r);const kl=a[K+3]||boven(a);if(l)HERO.look={...l,...(kl?{armor:0,belt:0}:{}),...(a[K+4]?{feet:0}:{})};
- try{const b=pak(a,3);if(b&&b.rok){const A=HERO.act;b.rok(at(o,tr(m,A?A.sx||0:0,.64-(A?A.drop||0:0),0)),b)}return teken.call(HERO,o,m,i,...r)}finally{HERO.look=l}};
+ try{const b=pak(a,3);if(b&&b.rok)HERO.rokje=q=>b.rok(at(o,q),b);return teken.call(HERO,o,m,i,...r)}finally{HERO.look=l;HERO.rokje=null}};
 /* je mouwen in je eigen handen */
 const s_=sleeveT;sleeveT=function(){const a=ACC.of(HERO.i),j=pak(a,2);if(j)return T_(j.sm||j.r);if(boven(a)){const s=onder(a,HERO.i);return T_((s.mouw??1)>1?s.s||s.r:'skin')}const p=MODE.nu(HERO.i);return p?T_(p.s):s_()};const T_=n=>window_T[n]??window_T.leather,window_T=TEGEL;
 /* ---------- in de spiegel ---------- */

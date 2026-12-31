@@ -4021,19 +4021,67 @@ const WAP={
 const H_=(a,b=0)=>{const v=S_(a*91.7+b*213.3)*43758.5453;return v-Math.floor(v)},wr=a=>Math.atan2(S_(a),C_(a)),kl=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* standen van een arm: [omhoog, elleboog, opzij, draai] */
 const GEB={zwaai:(j,t)=>[-2.5,.4+S_(t*9)*.28,-.3+S_(t*9)*.22,0],denk:(j,t)=>[-.85,2.15+S_(t*3)*.05,-.12,j*-.5],heup:()=>[.38,1.25,.62,0],krab:(j,t)=>[-2.1,2.15+S_(t*13)*.13,.32,0],wijs:(j,t)=>[-1.4,.12,.18,0],rek:(j,t)=>[-2.9,.25,.18,0],gaap:()=>[-1.05,2.2,-.1,0],open:(j,t)=>[-.55+S_(t*2.4+j)*.22,1+S_(t*3.1+j*2)*.3,.32+S_(t*1.7)*.12,0],over:(j,t)=>[-.62,1.62,-.05,j*-.62],klus:(j,t)=>{const q=t*.75%1;return[q<.55?-.4-1.35*q/.55:-1.75+1.5*Math.min(1,(q-.55)/.13),q<.55?.5+.6*q/.55:1.1-.75*Math.min(1,(q-.55)/.13),.08,0]}};
+Object.assign(GEB,{borst:(j)=>[-.72,2,-.22,j*-.5],buiging:(j)=>[-.7,1.9,-.2,j*-.5],juich:(j,t)=>[-2.65+S_(t*9)*.22,.35,.28,0],vuist:(j,t)=>[-1.45+S_(t*8)*.28,1.6,.1,0],wrijf:(j,t)=>[-.8,1.5+S_(t*7+j*1.5)*.14,-.18,j*-.45],tel:(j,t)=>[-1.05+S_(t*5)*.1,1.65,0,0],baard:(j,t)=>[-.95+S_(t*2.4)*.1,2.2,-.1,j*-.45],bril:(j)=>[-1.3,2.35,-.08,j*-.35],salueer:()=>[-2.05,2.2,.45,0],bid:(j)=>[-.95,1.95,-.15,j*-.55],gitaar:(j,t)=>j<0?[-1,1.15,.3,0]:[-.42+S_(t*15)*.17,1.5,-.05,-.5],schouder:()=>[-.25,1.75,.5,0],sluip:(j,t)=>[-.85+S_(t*2+j)*.08,1.85,.02,0],klauw:(j,t)=>[-1.6+S_(t*3.4+j)*.16,1,.36,0],vlieg:(j,t)=>[-.3,.2,1.15+S_(t*7)*.32,0],roer:(j,t)=>[-.95+S_(t*4.5)*.14,1.1,.05+C_(t*4.5)*.22,0],kus:(j,t)=>[-1.35+S_(t*2.4)*.25,1.55+S_(t*2.4)*.7,0,0],rug:(j)=>[.5,.8,.04,j*-.45],hand:()=>[-1.05,.75,.1,0],pols:(j,t)=>[-.8,1.3+S_(t*3)*.12,.35,0],toover:(j,t)=>[-1.3+S_(t*2.2+j)*.2,.8,.25+C_(t*2.2)*.25,0]});
+/* gebaren met twee handen; de andere doe je met een hand of alleen met je lijf */
+const TWEE=new Set(['rek','over','juich','wrijf','bid','gitaar','schouder','sluip','klauw','vlieg','rug']),BEIDE=new Set([...TWEE,'open','toover']);
+/* wat het lijf erbij doet: b buigen, kn hoofd omlaag, hr hoofd scheef, hy hoofd draaien, hup veren in de knieen, hef het wapen optillen */
+const ERBIJ={buiging:()=>({b:.42,kn:.3}),knik:t=>({kn:.12+S_(t*7)*.13}),nee:t=>({hy:S_(t*7)*.35}),lach:t=>({b:-.09,kn:-.18+S_(t*13)*.05,hup:.03+.03*S_(t*13)}),loer:t=>({b:.2,hy:S_(t*2.1)*.85}),snuif:t=>({b:.13,kn:-.22+S_(t*11)*.05,hr:S_(t*1.7)*.12}),trots:()=>({b:-.13,kn:-.16}),juich:t=>({b:-.07,kn:-.15,hup:.05+.05*S_(t*9)}),gitaar:t=>({b:-.06,kn:.1+S_(t*8)*.16,hup:.03+.03*S_(t*8)}),hef:t=>({b:-.06,kn:-.1,hef:.75}),schouder:()=>({hr:.24}),hang:()=>({b:.12,kn:.28}),spring:t=>({hup:.07+.07*S_(t*10),kn:-.08}),stamp:t=>({hup:.05+.05*S_(t*6),b:.08,kn:.12}),dans:t=>({hup:.05+.05*S_(t*7),hr:S_(t*3.5)*.24,hy:S_(t*3.5)*.3}),vuist:()=>({b:.08,kn:.05}),borst:()=>({kn:.1}),bid:()=>({b:.08,kn:.28}),sluip:t=>({b:.24,hy:S_(t*1.8)*.6,hup:.05}),klauw:()=>({b:.16,kn:-.1}),scheef:t=>({hr:.3*Math.sign(S_(t*1.1))}),omhoog:()=>({kn:-.35}),kus:()=>({b:.06}),fluister:t=>({b:.3,hr:.14,kn:.05}),schrik:()=>({b:-.18,hup:.09}),bril:()=>({kn:.08})};
+/* ieder zijn eigen lichaamstaal. b lijf (min = rechtop, plus = gebogen), h hoofd omlaag, s hoofd scheef, z wiebelen, zt hoe snel, u veren, q tempo van gebaren, a armen in rust [omhoog, elleboog, opzij, draai], m zwaai van de armen, w loopsnelheid, n knikken bij het praten, o kijkt je aan, v hoe hard de stem is, r in rust, p bij praten, g begroeting */
+const LT={
+marta:{b:.03,s:.06,z:1.1,q:.9,a:[-.3,.9,.12,-.1],w:.9,n:1.2,r:['wrijf','heup','roer','snuif'],p:['open','borst','wrijf','heup'],g:'zwaai',v:1.05},
+ben:{b:.09,h:.05,z:.6,zt:.7,q:.7,m:.7,w:.75,n:.7,r:['heup','rek','loer','baard'],p:['wijs','nee','heup','pols'],g:'knik',v:1},
+pip:{b:-.05,h:-.1,z:1.6,zt:2.2,u:.035,q:1.7,m:1.5,w:1.4,n:1.7,r:['spring','vuist','dans','omhoog'],p:['juich','spring','wijs','vuist','tel'],g:'spring',v:1.05},
+rolan:{b:-.08,h:-.03,z:.25,q:.75,m:.7,w:.95,n:.4,r:['trots','loer','rug','gaap'],p:['wijs','knik','trots','hand'],g:'salueer',v:1.05},
+tess:{b:.02,s:-.05,z:1.2,zt:1.4,q:1.3,m:1.2,w:1.2,n:1.3,r:['vuist','heup','rek','krab'],p:['vuist','wijs','open','heup'],g:'vuist',v:1.05},
+willa:{b:.05,z:.35,q:.8,a:[-.1,.35,.06,0],m:.5,w:1.15,n:.4,o:.8,r:['loer','sluip','snuif'],p:['fluister','wijs','knik','loer'],g:'knik',v:.8},
+grum:{b:.1,h:.1,z:.5,q:.8,m:1.1,w:.8,n:.8,r:['over','stamp','baard','hang'],p:['vuist','nee','stamp','over'],g:'hand',v:1.1},
+astrid:{b:-.09,h:-.06,z:.2,q:.6,m:.5,w:.9,n:.35,r:['omhoog','trots','over'],p:['wijs','omhoog','trots','knik'],g:'borst',v:.95},
+mika:{b:.02,s:.1,z:1,zt:.8,q:.8,a:[-.35,1.2,.02,0],m:.6,w:1.05,n:.8,r:['rek','snuif','gaap','scheef'],p:['klauw','scheef','open','snuif'],g:'zwaai',v:1},
+gorb:{b:.16,h:-.12,z:1.5,zt:2,q:1.6,a:[-.4,1.3,.1,0],m:1.3,w:1.2,n:1.6,r:['roer','wrijf','snuif','lach'],p:['wrijf','roer','lach','spring','wijs'],g:'lach',v:1.05},
+slurp:{b:.04,h:-.05,z:1.8,zt:1.6,u:.05,q:1.1,m:.6,w:.85,n:1,r:['dans','scheef','spring'],p:['dans','spring','open','scheef'],g:'juich',v:.95},
+fen:{b:.17,h:-.1,z:.6,q:.9,a:[-.25,.8,.2,0],m:.9,w:1.15,n:.6,r:['snuif','loer','klauw','omhoog'],p:['klauw','snuif','vuist','knik'],g:'snuif',v:1.05},
+vix:{b:.1,h:-.03,s:.13,z:1.2,zt:1.3,q:1.4,m:.7,w:1.25,n:1,o:.7,r:['wrijf','loer','sluip','lach'],p:['fluister','wrijf','lach','schouder','tel'],g:'buiging',v:.95},
+bones:{b:-.03,z:1.4,zt:1.8,u:.03,q:1.3,m:1.4,w:1.05,n:1.5,r:['gitaar','gitaar','dans','lach'],p:['gitaar','lach','dans','open'],g:'buiging',v:1},
+bruna:{b:.08,h:.08,z:.5,q:.7,a:[-.05,.4,.32,0],m:1.1,w:.9,n:.6,r:['stamp','trots','vuist','snuif'],p:['vuist','stamp','borst','trots'],g:'vuist',v:1.15},
+zizi:{b:.12,h:-.06,s:-.1,z:.7,zt:2.4,q:1.5,a:[-.55,1.5,.02,-.1],m:.5,w:1.1,n:.8,r:['tel','scheef','roer','wrijf'],p:['tel','scheef','wrijf','roer'],g:'scheef',v:.9},
+yuki:{b:-.06,z:.15,q:.45,a:[-.75,1.75,-.12,-.4],m:.2,w:.75,n:.3,r:['bid','omhoog','bid'],p:['bid','buiging','knik'],g:'buiging',v:.8},
+drako:{b:-.1,h:-.12,z:.6,q:.9,a:[-.05,.3,.28,0],m:1.1,w:1,n:.7,r:['trots','vlieg','klauw','over'],p:['vlieg','klauw','trots','wijs'],g:'vlieg',v:1.15},
+nib:{b:.12,h:-.08,z:1.6,zt:2.6,u:.03,q:1.9,m:1.2,w:1.35,n:1.9,r:['tel','hef','scheef','schrik'],p:['hef','schrik','spring','nee','lach'],g:'hef',v:1},
+croak:{b:-.07,h:-.08,z:.7,u:.03,q:.9,m:.8,w:.9,n:.8,r:['trots','spring','hef'],p:['hef','trots','buiging','spring'],g:'buiging',v:1.1},
+orvan:{b:.13,h:.06,s:.05,z:.8,zt:.5,q:.55,m:.5,w:.65,n:.6,o:.75,r:['omhoog','hang','loer'],p:['hef','omhoog','lach','scheef'],g:'hef',v:.9},
+aldric:{b:-.13,h:-.08,z:.25,q:.7,m:.8,w:1,n:.5,r:['trots','omhoog','hef'],p:['hef','trots','knik','buiging'],g:'hef',v:1.1},
+bog:{b:.15,h:.08,z:.9,zt:.35,q:.4,a:[-.2,.7,.2,0],m:.4,w:.6,n:.4,r:['gaap','snuif','bid','omhoog'],p:['toover','knik','borst','omhoog'],g:'knik',v:.95},
+borin:{b:-.06,h:.02,z:.8,q:1,m:1.4,w:1,n:1.1,r:['hef','vuist','lach','stamp'],p:['lach','vuist','hef','stamp'],g:'lach',v:1.2},
+asha:{b:-.04,s:.05,z:1.1,zt:1.5,q:1.4,m:1,w:1.15,n:1.1,r:['toover','heup','dans','hef'],p:['toover','hef','open','lach'],g:'toover',v:1.05},
+haldor:{b:-.03,h:.1,z:.12,q:.4,a:[-.05,.25,.2,0],m:.6,w:.8,n:.25,r:['over','omhoog','trots'],p:['knik','nee','over'],g:'knik',v:.95},
+neve:{b:-.08,h:-.05,s:.07,z:.35,zt:.5,q:.5,a:[-.5,1.3,-.05,-.3],m:.3,w:.75,n:.3,o:.6,r:['toover','omhoog','bid'],p:['toover','scheef','hand','omhoog'],g:'buiging',v:.8},
+abel:{b:.07,h:.08,z:.35,zt:.6,q:.5,a:[-.7,1.6,-.1,-.4],m:.25,w:.7,n:.6,r:['bid','knik','omhoog'],p:['bid','open','borst','knik'],g:'buiging',v:.9},
+percy:{b:-.1,h:-.1,z:.4,q:.9,a:[.35,.75,.05,-.3],m:.6,w:.85,n:.9,r:['rug','trots','pols','bril'],p:['open','trots','borst','tel','wijs'],g:'buiging',v:1.15},
+rosa:{b:0,s:.08,z:1.3,zt:1.2,q:1.1,a:[.2,1.1,.4,0],m:1,w:1.05,n:1.2,r:['heup','wrijf','lach','dans'],p:['heup','lach','open','kus'],g:'kus',v:1.1},
+wren:{b:.08,h:.14,s:.06,z:.4,q:.8,a:[-.6,1.6,-.05,-.3],m:.3,w:.8,n:.5,o:.45,r:['bril','loer','knik'],p:['bril','fluister','tel','knik'],g:'knik',v:.7},
+zilla:{b:.1,h:-.06,s:-.08,z:1.7,zt:2.8,u:.03,q:2,m:1.3,w:1.3,n:1.8,r:['roer','lach','wrijf','schrik'],p:['lach','schrik','roer','juich','wrijf'],g:'juich',v:1.1},
+hugo:{b:.08,z:.4,q:.7,m:.7,w:1.05,n:.5,r:['loer','baard','snuif','rek'],p:['pols','wijs','baard','fluister'],g:'hand',v:.95},
+pim:{b:.15,h:.03,z:.7,zt:.4,q:.45,a:[-.15,.6,.08,0],m:.4,w:.6,n:.5,r:['gaap','baard','hang','rug'],p:['rek','baard','schouder','knik'],g:'hand',v:.85},
+bram:{b:-.02,z:1,q:1.1,m:1.1,w:1,n:1,r:['lach','baard','hef','krab'],p:['lach','vuist','hef','open'],g:'hef',v:1.1},
+fizz:{b:-.02,h:-.06,s:.1,z:1.5,zt:2,u:.04,q:1.7,m:1.2,w:1.2,n:1.6,r:['toover','spring','schrik','dans'],p:['toover','schrik','spring','lach'],g:'spring',v:1},
+lily:{b:-.05,s:.09,z:.6,q:1,a:[-.55,1.5,-.05,-.35],m:.6,w:1,n:1.3,r:['knik','tel','bril'],p:['open','knik','tel','borst'],g:'buiging',v:1},
+frey:{b:-.12,h:-.05,z:.2,q:.7,m:.7,w:1,n:.4,r:['trots','loer','hef'],p:['hef','knik','trots'],g:'hef',v:1.05},
+nora:{b:.02,s:-.09,z:1.3,zt:1.6,u:.02,q:1.3,a:[-.45,1.4,.02,-.2],m:1,w:1.15,n:1.4,o:.8,r:['wrijf','roer','dans','scheef'],p:['wrijf','kus','lach','open'],g:'zwaai',v:.95},
+hanna:{b:.02,z:.7,q:1,a:[.25,1,.32,0],m:1.1,w:1.1,n:.8,r:['heup','krab','rek','wijs'],p:['heup','wijs','schouder','hand'],g:'hand',v:1.05},
+odo:{b:-.1,h:0,z:.2,q:.55,a:[-.05,.3,.22,0],m:.6,w:.8,n:.5,r:['over','trots','baard'],p:['borst','open','knik','vuist'],g:'borst',v:1.15}},LT0={b:0,h:0,s:0,z:1,zt:1,u:0,q:1,m:1,w:1,n:1,o:1,v:1};for(const k in LT)LT[k]={...LT0,...LT[k]};
 const c0=a=>a.map(v=>[v,0]);
-function houding(d,x,z,yaw,hp,o={}){const f=o.f||0,a=d.hd_||(d.hd_={t:time,x,z,yaw,fa:0,lp:0,v:0,Q:{},A:{'-1':[0,.15,.1,0],1:o.rust?o.rust(1).slice():[0,.15,.1,0]},hy:0,kn:0,hr:0,ben:0,dr:0,g:'',gt:time+1+H_(f)*6,ge:0}),dt=kl(time-a.t,0,.05);a.t=time;let ds=Math.hypot(x-a.x,z-a.z);if(ds>.6)ds=0;const dy=wr(yaw-a.yaw);a.x=x;a.z=z;a.yaw=yaw;const v=dt>0?ds/dt:0,tu=dt>0?Math.min(4,Math.abs(dy)/dt):0,E=(n,w,k)=>a[n]=GANG.veer(a.Q[n]||(a.Q[n]=[a[n],0]),w,k*2,dt);
+function houding(d,x,z,yaw,hp,o={}){const f=o.f||0,L_=LT[d.k]||LT0,a=d.hd_||(d.hd_={t:time,x,z,yaw,fa:0,lp:0,v:0,Q:{},A:{'-1':[0,.15,.1,0],1:o.rust?o.rust(1).slice():[0,.15,.1,0]},hy:0,kn:0,hr:0,hu:0,ben:0,dr:0,g:'',gt:time+1+H_(f)*6,ge:0}),dt=kl(time-a.t,0,.05);a.t=time;let ds=Math.hypot(x-a.x,z-a.z);if(ds>.6)ds=0;const dy=wr(yaw-a.yaw);a.x=x;a.z=z;a.yaw=yaw;const v=dt>0?ds/dt:0,tu=dt>0?Math.min(4,Math.abs(dy)/dt):0,E=(n,w,k)=>a[n]=GANG.veer(a.Q[n]||(a.Q[n]=[a[n],0]),w,k*2,dt);
  if(dt>0)E('v',v,9);E('lp',Math.max(kl(a.v/(hp*.55),0,1),tu>.6?.16:0),5);/* de pas telt de echte meters */a.fa+=ds*GANG.PI2/GANG.pas(a.v,hp);const ke=GANG.keer(a.ke||(a.ke={}),yaw,dt,kl(a.v/(hp*.3),0,1));const stil=a.lp<.35,l=Math.hypot(P.x-x,P.z-z),rel=wr(Math.atan2(P.x-x,P.z-z)-yaw),t=time+f,vL=o.vrij?o.vrij(-1):1,vR=o.vrij?o.vrij(1):1;
- /* gebaren */
- if(o.praat){if(a.pt!==1){a.pt=1;a.gt=0}if(time>a.gt){a.g=['open','open','wijs','open','heup','denk'][Math.floor(H_(time,f)*6)];a.ge=time+1.6;a.gt=time+1.2+H_(time,1)*1.4}}
- else{a.pt=0;if(l<6.5&&Math.abs(rel)<1.2&&time>(d.zw_||0)&&(vL||vR)){d.zw_=time+50;a.g='zwaai';a.ge=time+2.3;a.gt=time+6}
-  else if(time>a.gt&&stil){const K=[...(vL?['denk','heup','krab','gaap']:[]),...(vL&&vR?['rek','over','over']:[]),...(o.klus?['klus','klus','klus']:[]),...(vL?['heup']:['kijk'])];a.g=K[Math.floor(H_(time,f+2)*K.length)];const n=a.g==='over'||a.g==='heup'?6:a.g==='klus'?6.6:a.g==='rek'?2.4:3;a.ge=time+n;a.gt=a.ge+2+H_(time,3)*5}
-  if(!stil&&a.g!=='zwaai')a.g=''}
- if(time>a.ge)a.g='';const g=a.g,sw=C_(a.fa-.3)*a.lp,arm={};for(const j of [-1,1]){const vrij=j<0?vL:vR,ba=o.rust&&!vrij?o.rust(j):[-sw*j*.62*(o.wijd||1),.18+a.lp*(.28-sw*j*.25),.09,0],een=g==='rek'||g==='over'||g==='open',mee=g&&GEB[g]&&(g==='klus'?j>0:vrij&&(een||j===(vL?-1:1)));let w=mee?GEB[g](j,t):[...ba];if(!mee&&o.rust&&!vrij){w[0]+=S_(t*1.8)*.025+S_(a.fa*2)*.05*a.lp+(o.praat?S_(t*3.3)*.07:0);w[1]+=S_(t*1.8+.6)*.03}w=w.map(v=>typeof v==='number'?v:0);/* elke arm op een veer: zacht op gang, zacht stil; de onderarm komt iets later dan de bovenarm */const c=a.A[j],k=g==='klus'?34:g?11:a.lp>.3?24:9,V=a.AV||(a.AV={'-1':c0(a.A[-1]),1:c0(a.A[1])});for(let i=0;i<4;i++)c[i]=GANG.veer(V[j][i],w[i],i===1?k*.8:k,dt);arm[j]=c}
+ /* gebaren */const kan=n=>TWEE.has(n)?vL&&vR:n==='hef'?!vL||!vR:GEB[n]&&!ERBIJ[n]?vL||vR:true,groet_=L_.g||'zwaai';
+ if(o.praat){if(a.pt!==1){a.pt=1;a.gt=0}if(time>a.gt){const K=(L_.p||['open','open','wijs','open','heup','denk']).filter(n=>kan(n)&&n!==a.vg);a.vg=a.g=K[Math.floor(H_(time,f)*K.length)]||'knik';a.ge=time+1.7/L_.q**.6;a.gt=time+(1.3+H_(time,1)*1.4)/L_.q**.7}}
+ else{a.pt=0;if(l<6.5&&Math.abs(rel)<1.2&&time>(d.zw_||0)&&(ERBIJ[groet_]||vL||vR)){d.zw_=time+50;a.g=kan(groet_)?groet_:'knik';a.ge=time+2.3;a.gt=time+6}
+  else if(time>a.gt&&stil){const K=L_.r?[...L_.r.filter(n=>kan(n)&&(n!==a.vg||L_.r.length<3)),...(o.klus?['klus','klus']:[])]:[...(vL?['denk','heup','krab','gaap']:[]),...(vL&&vR?['rek','over','over']:[]),...(o.klus?['klus','klus','klus']:[]),...(vL?['heup']:['kijk'])];a.vg=a.g=K[Math.floor(H_(time,f+2)*K.length)]||'';const n=['over','heup','rug','bid','trots','gitaar'].includes(a.g)?6:a.g==='klus'?6.6:a.g==='rek'?2.4:3;a.ge=time+n;a.gt=a.ge+(2+H_(time,3)*5)/L_.q}
+  if(!stil&&a.g!==groet_)a.g=''}
+ if(time>a.ge)a.g='';const g=a.g,X_=ERBIJ[g]?ERBIJ[g](t):{},rs=(1-a.lp)*(L_.a?1:0),sw=C_(a.fa-.3)*a.lp,arm={};for(const j of [-1,1]){const vrij=j<0?vL:vR,ba=o.rust&&!vrij?o.rust(j):[-sw*j*.62*(o.wijd||1)*L_.m,.18+a.lp*(.28-sw*j*.25),.09,0],een=BEIDE.has(g),mee=g&&GEB[g]&&(g==='klus'?j>0:vrij&&(een||j===(vL?-1:1)));let w=mee?GEB[g](j,t):[...ba];if(!mee&&vrij&&rs)for(let i=0;i<4;i++)w[i]+=((i===3?j:1)*L_.a[i]-w[i])*rs;if(!mee&&o.rust&&!vrij){w[0]+=S_(t*1.8)*.025+S_(a.fa*2)*.05*a.lp+(o.praat?S_(t*3.3)*.07:0);w[1]+=S_(t*1.8+.6)*.03;if(X_.hef&&(j>0||vR))w[0]-=X_.hef*(.8+.2*S_(t*6))}w=w.map(v=>typeof v==='number'?v:0);/* elke arm op een veer: zacht op gang, zacht stil; de onderarm komt iets later dan de bovenarm */const c=a.A[j],k=g==='klus'||g==='gitaar'?34:g?11*L_.q**.6:a.lp>.3?24:9,V=a.AV||(a.AV={'-1':c0(a.A[-1]),1:c0(a.A[1])});for(let i=0;i<4;i++)c[i]=GANG.veer(V[j][i],w[i],i===1?k*.8:k,dt);arm[j]=c}
  /* hoofd: eerst kijken, dan pas draaien */
- let hy=0,kn=0,hr=0;const n=Math.floor(t*.3),oog=(o.oog||1.6);if(l<8&&Math.abs(rel)<2){hy=kl(rel,-1.05,1.05);kn=kl(Math.atan2(oog-1.55-P.y,l),-.5,.4);if(o.praat)kn+=S_(t*5)*.06+S_(t*2.1)*.03,hr=S_(t*1.3)*.07;else hr=S_(t*.5)>.75?.14:0}else if(stil){hy=(H_(n,f)-.5)*1.7;kn=(H_(n,f+1)-.45)*.3}if(g==='denk')kn-=.12,hr+=.1;if(g==='gaap'||g==='rek')kn-=.3;if(g==='krab')hr+=.16,kn+=.1;if(g==='klus')hy*=.3,kn+=.25;E('hy',hy,l<8?5:3.4);E('kn',kn,5);E('hr',hr,4);
- const w=S_(t*.37)+S_(t*.61+2)*.4,wk=(1-a.lp)*kl(w*1.4,-1,1),mo=g==='gaap'?.02+Math.max(0,S_(kl((time-a.ge+3)/3,0,1)*Math.PI))*.12:0;E('ben',g==='rek'?-.13:g==='klus'?.1+S_(t*4.7)*.05:0,6);
- return{fa:a.fa,lp:a.lp,wk,v:a.v,hp,ke:a.ke,zak:GANG.zak(a.fa,a.v,hp),sw:sw*.5,arm:j=>arm[j],hy:a.hy,kn:a.kn,hr:a.hr,geeuw:mo,romp:m=>rx(ry(rz(m,wk*-.035+S_(a.fa-.3)*.03*a.lp),-sw*.13+a.hy*.16),a.lp*.055+a.ben)}}
+ let hy=0,kn=0,hr=0;const n=Math.floor(t*.3),oog=(o.oog||1.6);if(l<8&&Math.abs(rel)<2){hy=kl(rel,-1.05,1.05)*(L_.o<1?L_.o+(1-L_.o)*(S_(t*.9)>0?1:0):1);kn=kl(Math.atan2(oog-1.55-P.y,l),-.5,.4);if(o.praat)kn+=(S_(t*5*L_.q**.5)*.06+S_(t*2.1)*.03)*L_.n,hr=S_(t*1.3*L_.q**.5)*.07*L_.n;else hr=S_(t*.5)>.75?.14:0}else if(stil){hy=(H_(n,f)-.5)*1.7;kn=(H_(n,f+1)-.45)*.3}if(g==='denk')kn-=.12,hr+=.1;if(g==='gaap'||g==='rek')kn-=.3;if(g==='krab')hr+=.16,kn+=.1;if(g==='klus')hy*=.3,kn+=.25;kn+=L_.h+(X_.kn||0);hr+=L_.s+(X_.hr||0);hy+=X_.hy||0;E('hy',hy,l<8?5:3.4);E('kn',kn,5);E('hr',hr,4);
+ const zt=t*L_.zt,w=S_(zt*.37)+S_(zt*.61+2)*.4,wk=(1-a.lp)*kl(w*1.4,-1,1)*L_.z,mo=g==='gaap'?.02+Math.max(0,S_(kl((time-a.ge+3)/3,0,1)*Math.PI))*.12:0;E('ben',g==='rek'?-.13:g==='klus'?.1+S_(t*4.7)*.05:L_.b+(X_.b||0),6);/* veren in de knieen: de voeten blijven staan */E('hu',(X_.hup||0)+(o.praat?L_.u*(1+S_(t*6*L_.q**.4)):L_.u*.4*(1+S_(t*3*L_.q**.4)))*(1-a.lp),16);
+ return{fa:a.fa,lp:a.lp,wk,v:a.v,hp,ke:a.ke,zak:GANG.zak(a.fa,a.v,hp)+Math.max(0,a.hu||0)*hp,sw:sw*.5,arm:j=>arm[j],hy:a.hy,kn:a.kn,hr:a.hr,geeuw:mo,romp:m=>rx(ry(rz(m,wk*-.035+S_(a.fa-.3)*.03*a.lp),-sw*.13+a.hy*.16),a.lp*.055+a.ben)}}
 /* been met knie: hoek van het bovenbeen en de knie in de loopfase */
 const been=(A,j,am,la=.5)=>{const f=A.fa+(j>0?Math.PI:0),k=(A.wk||0)*j,h=A.hp,[z,y,t]=GANG.voet(f,A.v,h),til=A.ke?A.ke.h[j>0?1:0]*.06*h:0,q=GANG.buig(z*am/.42,h-A.zak-y-til,h*la,h*(1-la)),r=k<0?-k*.16:0;return[q[0]-r,q[1]+r*2,t]};
 /* ---------- een heel mens (of kikker). A: sw lopen, ad ademen, mo mond, kn knikken, arm(j) -> [lift,buig,uit], G twee handen ---------- */
@@ -4180,7 +4228,7 @@ function boef(o,e){const k=e.k,u=kijk(e),s=k.s*(u.s||1),dead=e.st==='dead',q=dea
 {const old=MOBS.draw;MOBS.draw=(o,e)=>BOEF[e.kind]?boef(o,e):old(o,e)}
 /* een bewoner tekenen: M is de stand van zijn voeten */
 const mens=(o,M,k,A)=>teken(o,M,WIE[k],A);
-return{houding,been,RAS,WIE,BOEF,WAP,teken,mens,kijk}})();
+return{houding,LT,LT0,been,RAS,WIE,BOEF,WAP,teken,mens,kijk}})();
 
 </script><script>/* elem.js */
 'use strict';
@@ -15214,15 +15262,15 @@ const brabbel=w=>{const n=2+Math.random()*4|0,A='friend food moon stone river ho
 function zeg(d,id){laad();const nu=performance.now(),w=taal(d),t=w?brabbel(w):tekst(d.k,id);d.zeg=t;d.zegW=w;d.zegT=nu+(w?3200:1300+t.split(' ').length*480);d.zegV=nu;
  const p=DORP.plek(d),l=Math.hypot(p[0]-P.x,p[1]-P.z);if(!aan||!ac||!soundOn||l>13||!ST)return;if(!DN.gor)warm();const g0=grid;
  const kreet=!w&&LEERT[d.k]&&Math.random()<.5?dier(LEERT[d.k]):null;
- (w?Promise.resolve(dier(w)):klank(d.k+'_'+id)).then(b=>{if(!b||grid!==g0||d.zeg!==t||performance.now()>d.zegT+2500)return;const v=ac.createGain(),q=DORP.plek(d),l=Math.hypot(q[0]-P.x,q[1]-P.z),r=w?.95+Math.random()*.1:1;v.gain.value=hard(l);if(ac.createStereoPanner){const n=ac.createStereoPanner();n.pan.value=pan_(q[0],q[1])*.7;v.connect(n).connect(bus)}else v.connect(bus);
+ (w?Promise.resolve(dier(w)):klank(d.k+'_'+id)).then(b=>{if(!b||grid!==g0||d.zeg!==t||performance.now()>d.zegT+2500)return;const v=ac.createGain(),q=DORP.plek(d),l=Math.hypot(q[0]-P.x,q[1]-P.z),r=w?.95+Math.random()*.1:1;v.gain.value=hard(l,d);if(ac.createStereoPanner){const n=ac.createStereoPanner();n.pan.value=pan_(q[0],q[1])*.7;v.connect(n).connect(bus)}else v.connect(bus);
   const speel=(b,at,r)=>{const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=r;s.connect(v);s.start(at);return s};let at=ac.currentTime;if(kreet){speel(kreet,at,1);at+=kreet.duration+.25}d.src=speel(b,at,r);d.vol=v;d.zegV=performance.now();d.zegT=d.zegV+((at-ac.currentTime)+b.duration/r)*1000+300}).catch(()=>{})}
-const hard=l=>Math.max(0,1-l/14)**1.4*1.25;
+const hard=(l,d)=>Math.max(0,1-l/14)**1.4*1.25*(d&&VOLK.LT[d.k]?VOLK.LT[d.k].v:1);
 const stil=d=>{if(d.src){try{d.src.stop()}catch(_){}d.src=null}d.zeg=null;d.zegT=0};
 /* een vertelt een verhaaltje, de ander vraagt, lacht en neemt afscheid op zijn eigen manier. Een dier gromt gewoon terug */
 function start(a,b){const kan=d=>!!(ZIN[d.k]&&ZIN[d.k].s);if(!kan(a)&&kan(b)||kan(a)&&kan(b)&&Math.random()<.5)[a,b]=[b,a];const n=kan(a)?beurt(a,'s',ZIN[a.k].s.length):0,W=(d,c)=>ZIN[d.k]&&ZIN[d.k][c]?c+beurt(d,c,ZIN[d.k][c].length):'x',L=['s'+n+0,W(b,'v'),'s'+n+1,W(b,'r'),'s'+n+2,W(b,'e')];if(!kan(a)&&!kan(b))L.length=4;const q={a,b,L,i:0,t:.6};a.pr_=b.pr_=q;a.weg_=b.weg_=null;gesprekken.push(q)}
 function stop(q){for(const d of [q.a,q.b]){if(d.pr_===q)d.pr_=null;d.rust_=1.5+Math.random()*3;d.klets_=time+25+Math.random()*30}gesprekken=gesprekken.filter(x=>x!==q)}
 function gesprek(dt){const nu=performance.now();for(const q of [...gesprekken]){const A=DORP.plek(q.a),B=DORP.plek(q.b);if(Math.hypot(A[0]-B[0],A[1]-B[1])>3.4){stop(q);continue}const s=q.i%2?q.b:q.a,v=q.i?(q.i%2?q.a:q.b):null;if(v&&v.zeg&&nu<v.zegT)continue;if((q.t-=dt)>0)continue;if(q.i>=q.L.length){stop(q);continue}if(v)v.zeg=null;zeg(s,q.L[q.i++]);q.t=.55+Math.random()*.6}/* even nadenken voor je antwoord geeft */
- for(const d of hier()){if(d.zeg&&nu>d.zegT){d.zeg=null;d.wijs=0}if(d.vol&&d.zeg){const p=DORP.plek(d),l=Math.hypot(p[0]-P.x,p[1]-P.z);d.vol.gain.value=hard(l)}}}
+ for(const d of hier()){if(d.zeg&&nu>d.zegT){d.zeg=null;d.wijs=0}if(d.vol&&d.zeg){const p=DORP.plek(d),l=Math.hypot(p[0]-P.x,p[1]-P.z);d.vol.gain.value=hard(l,d)}}}
 /* ---------- een stap van een bewoner; geeft true als dit deel het lopen regelt ---------- */
 function doe(d,p,v,dt,praat_){if(gr!==grid||!W_)begin();if(!loper(d)&&!d.pr_){/* wie niet rondloopt groet je wel */if(v<3.2)groet(d,v);return false}d.doel=null;const nu=performance.now();
  if(praat_){d.weg_=null;if(d.pr_)stop(d.pr_);stil(d);d.lv=0;d.rust_=2;d.groet=nu+60000;d.mik=Math.atan2(P.x-p[0],P.z-p[1]);return true}
@@ -15233,7 +15281,7 @@ function doe(d,p,v,dt,praat_){if(gr!==grid||!W_)begin();if(!loper(d)&&!d.pr_){/*
  if(v<2.7&&kijkt||d.zeg&&d.wijs){d.lv=0;d.mik=Math.atan2(P.x-p[0],P.z-p[1]);if(!d.zeg)d.wijs=0;return true}
  if(d.weg_&&d.weg_.length){const [x,z]=d.weg_[0],a=x-p[0],b=z-p[1],l=Math.hypot(a,b),laatste=d.weg_.length===1;if(l<(laatste?.12:.3)){d.weg_.shift();if(!d.weg_.length){d.weg_=null;aan_(d)}return true}
   let ux=a/l,uz=b/l;/* rechts langs elkaar en langs jou */for(const o of [...hier().filter(o=>o!==d&&o.p).map(o=>o.p),[P.x,P.z]]){const e=o[0]-p[0],f=o[1]-p[1],m=Math.hypot(e,f);if(m<1.5&&m>.01&&(e*ux+f*uz)/m>.25){const k=(1.5-m)*1.1;ux+=-b/l*k;uz+=a/l*k;if(m<.75){ux-=e/m*.9;uz-=f/m*.9}}}
-  const h=Math.hypot(ux,uz)||1;ux/=h;uz/=h;d.mik=Math.atan2(ux,uz);const snel=(.95+hs(d,9)*.4)*Math.min(1,laatste?.3+l:1)*Math.max(.12,C_(wrap(d.mik-d.yaw)));d.lv=(d.lv||0)+(snel-(d.lv||0))*(1-Math.exp(-dt*4));const nx=p[0]+ux*dt*d.lv,nz=p[1]+uz*dt*d.lv;
+  const h=Math.hypot(ux,uz)||1;ux/=h;uz/=h;d.mik=Math.atan2(ux,uz);const snel=(.95+hs(d,9)*.4)*(VOLK.LT[d.k]||VOLK.LT0).w*Math.min(1,laatste?.3+l:1)*Math.max(.12,C_(wrap(d.mik-d.yaw)));d.lv=(d.lv||0)+(snel-(d.lv||0))*(1-Math.exp(-dt*4));const nx=p[0]+ux*dt*d.lv,nz=p[1]+uz*dt*d.lv;
   if(solid(nx,nz,.34,d)||Math.hypot(nx-P.x,nz-P.z)<.8&&v>Math.hypot(nx-P.x,nz-P.z)){d.vast_=(d.vast_||0)+dt;if(d.vast_>1.1){d.vast_=0;d.weg_=null;d.rust_=.5+Math.random();/* er is iets veranderd: opnieuw kijken waar je kunt lopen */const i=Ix(p[0]),j=Ix(p[1]);for(let q=-3;q<4;q++)for(let r=-3;r<4;r++)if(i+q>=0&&j+r>=0&&i+q<NN&&j+r<NN)W_[(j+r)*NN+i+q]=0}}else{p[0]=nx;p[1]=nz;d.loop+=dt*7*d.lv;d.vast_=Math.max(0,(d.vast_||0)-dt)}return true}
  d.lv=0;if(d.zoekt||(d.rust_=(d.rust_??2)-dt)>0)return true;
  /* 's avonds naar huis; anders een vriend opzoeken of naar de volgende eigen plek */

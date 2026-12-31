@@ -115,6 +115,16 @@ $('help').textContent=touch?'Drag on the left to walk. Swipe on the right to loo
 const glc=$('gl'),hud=$('hud'),ctx=hud.getContext('2d');
 /* licht uit, of te zwaar voor dit toestel: dan de oude, lichte tekenaar */
 /* telefoonversie (licht, snel) of pc-versie (mooi): alleen hoe zwaar het beeld is, de besturing blijft zoals hij is */
+/* elk bewaard spel heeft zijn eigen level, huis, kleren en dieren. Een nieuw poppetje begint in een leeg proefvak ('n'); pas als het spel echt begint wordt dat het echte vak */
+const VAK=(()=>{const KEYS=['krocht-skills','krocht-huis','krocht-kamer','krocht-bouw','krocht-akker','krocht-schat','krocht-kleren','krocht-doelen','krocht-hoeden','krocht-journaal','krocht-npc','krocht-acc','krocht-spiegel'],B=[];
+const L=localStorageVeilig(),key=(k,i)=>i===0?k:k+(i==='n'?'-nieuw':'-v'+(i+1));let nu=0;
+function localStorageVeilig(){return{g:k=>{try{return localStorage.getItem(k)}catch(_){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}},d:k=>{try{localStorage.removeItem(k)}catch(_){}}}}
+nu=Math.max(0,Math.min(2,L.g('krocht-vak')|0));
+/* eenmalig: vroeger deelden alle spellen dit; elk spel dat al bestaat krijgt zijn eigen kopie, zo raakt niemand iets kwijt */
+if(!L.g('krocht-vakken')){for(const i of [1,2])if(i===nu||L.g('krocht-reis-'+(i+1))||L.g('krocht-nu-'+(i+1)))for(const k of KEYS){const v=L.g(k);if(v!==null)L.s(key(k,i),v)}L.s('krocht-vakken','1')}
+const wis=i=>KEYS.forEach(k=>L.d(key(k,i))),ververs=()=>{for(const f of B)try{f()}catch(e){console.warn('vak',e)}};
+return{get:k=>L.g(key(k,nu)),set:(k,v)=>L.s(key(k,nu),v),van:(k,i)=>L.g(key(k,i)),bij:f=>{B.push(f)},get nu(){return nu},naar(i){if(nu===i)return;nu=i;ververs()},nieuw(){wis('n');nu='n';ververs()},
+ vast(i){if(nu!=='n')return;wis(i);for(const k of KEYS){const v=L.g(key(k,'n'));if(v!==null)L.s(key(k,i),v)}wis('n');nu=i},wis(i){wis(i);if(nu===i)ververs()}}})();
 const VERSIE=(()=>{const coarse=matchMedia('(pointer:coarse)').matches,zie=[];let v='';try{v=localStorage.getItem('krocht-versie')||''}catch(_){}if(v!=='phone'&&v!=='pc')v=coarse?'phone':'pc';const label=b=>{b.textContent='VERSION: '+(v==='phone'?'PHONE (FAST)':'PC (PRETTY)')},knoppen=[];
 return{get licht(){return v==='phone'},bij:f=>{zie.push(f)},knop(id){const b=document.createElement('button');b.type='button';b.id=id;b.onclick=()=>{b.blur();VERSIE.zet(v==='phone'?'pc':'phone')};knoppen.push(b);label(b);return b},zet(n){v=n;try{localStorage.setItem('krocht-versie',n);localStorage.setItem('krocht-licht','auto');localStorage.removeItem('krocht-licht-max')}catch(_){}knoppen.forEach(label);for(const f of zie)f();/* in het beginscherm even opnieuw laden, dan klopt ook het tekenvlak zelf */if(state==='menu'&&!(typeof COOP!=='undefined'&&COOP.live&&COOP.live()))location.reload()}}})();
 const LICHTUIT=(()=>{try{const k=localStorage.getItem('krocht-licht')||'auto';return k==='uit'||k==='auto'&&localStorage.getItem('krocht-licht-max')==='0'}catch(_){return false}})(),gl=!LICHTUIT&&glc.getContext('webgl2',{antialias:!VERSIE.licht})||glc.getContext('webgl',{antialias:!VERSIE.licht}),NIEUWGL=typeof WebGL2RenderingContext!=='undefined'&&gl instanceof WebGL2RenderingContext;
@@ -4654,8 +4664,9 @@ const back=[
 ['TEDDY BEAR',K=>{K(0,.98,-.32,.28,.32,.2,'hPeach',.05);K(0,.96,-.425,.17,.2,.02,'gIvory',.05);K(0,1.26,-.32,.3,.26,.24,'hPeach',.05);for(const k of [-1,1]){K(k*.13,1.41,-.32,.1,.1,.08,'hPeach',.05);K(k*.13,1.41,-.365,.05,.05,.01,'pink',.2);K(k*.07,1.3,-.445,.035,.045,.01,'ink');K(k*.17,1.08,-.24,.1,.1,.24,'hPeach',.05,0,-.3);K(k*.11,.8,-.36,.12,.12,.2,'hPeach',.05);K(k*.2,1.02,.186,.05,.5,.016,'pink',.1)}K(0,1.22,-.45,.13,.09,.05,'gIvory',.1);K(0,1.25,-.48,.045,.03,.02,'ink');K(0,1.12,-.435,.16,.06,.03,'red',.3)}]];
 const L=[eyes,hats,face,back],KIND=['GLASSES','HATS','FACE','BACK'],KEY='krocht-spiegel';
 const goed=a=>L.map((_,k)=>k).map(k=>Array.isArray(a)&&Number.isInteger(a[k])&&a[k]>0&&a[k]<=L[k].length?a[k]:0);
-let mijn=[0,1,2,3,4].map(()=>goed([]));const laad=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))mijn=mijn.map((_,i)=>goed(d[i]));else mijn=mijn.map(goed)}catch(_){}};laad();
-const set=(i,k,n)=>{mijn[i][k]=n;mijn[i]=goed(mijn[i]);try{localStorage.setItem(KEY,JSON.stringify(mijn))}catch(_){}};
+let mijn=[0,1,2,3,4].map(()=>goed([]));const laad=()=>{try{const d=JSON.parse(VAK.get(KEY));if(Array.isArray(d))mijn=mijn.map((_,i)=>goed(d[i]));else mijn=mijn.map(goed)}catch(_){}};laad();VAK.bij(()=>{mijn=[0,1,2,3,4].map(()=>goed([]))});
+/* even het uiterlijk van een ander bewaard spel laten zien */const metVak=(i,f)=>{const o=mijn;let d=null;try{d=JSON.parse(VAK.van(KEY,i))}catch(_){}mijn=[0,1,2,3,4].map(n=>goed(d&&d[n]));try{f()}finally{mijn=o}};setTimeout(()=>ACC.metVak=metVak);
+const set=(i,k,n)=>{mijn[i][k]=n;mijn[i]=goed(mijn[i]);VAK.set(KEY,JSON.stringify(mijn))};
 /* gewoon haar voor wie zijn eigen hoed afzet */
 const HAAR=['curl','hair','gOrange','white','ink'];
 const haar=(o,h,i)=>{const K=(x,y,z,w,hh,d,t)=>LOK(o,h,x,y,z,w,hh,d,t),t=HAAR[i];for(let n=0;n<6;n++){K(-.21+n*.084,1.805+(n%2)*.012,-.02,.082,.07,.46,t);K(-.21+n*.084,1.62-(n%2)*.02,-.225,.082,.4,.06,t);K(-.21+n*.084,1.755+(n%2)*.012,.222,.082,.06,.03,t)}for(const k of [-1,1])for(let n=0;n<4;n++)K(k*.244,1.7-(n%2)*.02,-.18+n*.085,.045,.22-(n>2?.08:0),.082,t)};
@@ -7612,7 +7623,7 @@ const css=document.createElement('style');css.textContent=`
 @media (orientation:portrait){#heroes{grid-template-columns:repeat(2,minmax(0,1fr))}#heroes canvas{height:min(10.5vh,130px)}#heroes button{font-size:11px}#heroes button:last-child{grid-column:1/-1;width:50%;justify-self:center}}`;
 document.head.append(css);
 const box_=document.createElement('div');box_.id='creator';
-box_.innerHTML='<h2>CHOOSE YOUR HERO</h2><div id="heroes"></div><div class="rij"><button id="clook">CREATE YOUR LOOK</button><button id="cplay"></button><button id="cback">BACK</button></div>';
+box_.innerHTML='<h2>CHOOSE YOUR HERO</h2><p id="cnieuw" style="display:none;margin:0;color:#ffd9a0;font:bold 13px ui-monospace,Menlo,monospace;text-align:center">NEW CHARACTER: you start from zero. No gold, levels, clothes, animals or house.</p><div id="heroes"></div><div class="rij"><button id="clook">CREATE YOUR LOOK</button><button id="cplay"></button><button id="cback">BACK</button></div>';
 document.body.append(box_);
 const PW=108*2,PH=140*2,cards=HERO.names.map((n,i)=>{const b=document.createElement('button'),c=document.createElement('canvas'),t=document.createElement('b');
  c.width=PW;c.height=PH;t.textContent=n;b.append(c,t,...[STORIES.CARD[i],...INFO[i]].map((s,n)=>{const e=document.createElement('span');e.textContent=s;if(!n)e.className='doel';return e}));
@@ -7625,15 +7636,17 @@ let sk=null;/* man of vrouw; vrouw.js komt later pas binnen */addEventListener('
 const shown=()=>box_.style.display==='flex';
 function open(next){go=next;pick(HERO.i);box_.style.display='flex';box_.scrollTop=0;$('clook').focus({preventScroll:true})}
 function close(){box_.style.display='none';go=null}
-$('cback').onclick=close;$('clook').onclick=()=>MIRROR.open({i:sel,start:()=>$('cplay').click()});
+/* terug: er is niets veranderd, het oude spel is er nog */const terug=()=>{close();if(nieuw_){nieuw_=false;JOURNEY.want=null;VAK.naar(JOURNEY.last())}};$('cback').onclick=terug;$('clook').onclick=()=>MIRROR.open({i:sel,start:()=>$('cplay').click()});
 $('cplay').onclick=()=>{const next=go;close();HERO.choose(sel);next&&next()};
 addEventListener('keydown',e=>{if(!shown())return;
- if(e.code==='ArrowLeft'||e.code==='KeyA')pick(sel-1);else if(e.code==='ArrowRight'||e.code==='KeyD')pick(sel+1);else if(e.code==='Escape')close()});
+ if(e.code==='ArrowLeft'||e.code==='KeyA')pick(sel-1);else if(e.code==='ArrowRight'||e.code==='KeyD')pick(sel+1);else if(e.code==='Escape')terug()});
+/* een nieuw poppetje begint helemaal opnieuw. Alleen wie op de eerste verdieping doodgaat en niets bewaard had, mag het gewoon nog eens proberen */
+let nieuw_=false;function vers(kan){nieuw_=!COOP.live()&&kan&&!(state==='dead'&&JOURNEY.want==null&&!JOURNEY.read());if(nieuw_){if(JOURNEY.want==null)JOURNEY.want=JOURNEY.last();VAK.nieuw()}$('cnieuw').style.display=nieuw_?'block':'none'}
 
 /* alles waarmee een nieuw spel begint gaat eerst langs dit scherm; hervatten niet */
 const st=$('start').onclick;
-$('start').onclick=function(ev){if(ev&&(state==='dead'||state==='win'||(state==='menu'&&floorNo===1)))open(()=>st.call(this,ev));else st.call(this,ev)};
-for(const b of [$('again'),COOP.button]){const f=b.onclick;b.onclick=function(ev){open(()=>f.call(this,ev))}}
+$('start').onclick=function(ev){if(ev&&(state==='dead'||state==='win'||(state==='menu'&&floorNo===1))){vers(true);open(()=>st.call(this,ev))}else st.call(this,ev)};
+for(const b of [$('again'),COOP.button]){const f=b.onclick;b.onclick=function(ev){vers(b!==COOP.button);open(()=>f.call(this,ev))}}
 /* in de pauze zie je alleen wie je bent */
 const who=document.createElement('p');who.id='who';who.style.color='#ffd23a';$('msg').after(who);
 const menu0=showMenu;showMenu=function(){menu0();who.textContent=state==='pause'?'You play as '+HERO.names[HERO.i]:''};
@@ -8439,9 +8452,9 @@ const w=(x,z)=>[HX+x,HZ+z];
 let on=false,out=0,melding='',deco=null,seat=null,sleep=0,food=4,intro=0,fed=0,note_=0,back=null,mode='';
 const fresh=()=>({w:[],s:[],a:[],loot:{},pots:0,oil:0,arrows:0,gold:0});
 let ST=fresh();
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&typeof d==='object'){const n=v=>Math.max(0,Math.floor(+v||0)),l=(a,k)=>Array.isArray(a)?a.filter(i=>Number.isInteger(i)&&i>=0&&i<k):[];ST={w:l(d.w,WEAPONS.length),s:l(d.s,SHIELDS.length),a:l(d.a,ARMORS.length),g:Object.fromEntries(GEAR.SLOTS.map(k=>[k,l(d.g&&d.g[k],GEAR.L[k].length).filter(i=>i>0)])),loot:{},pots:n(d.pots),oil:n(d.oil),arrows:n(d.arrows),gold:n(d.gold)};for(const k in LOOT)ST.loot[k]=n(d.loot&&d.loot[k])}}catch(_){}
+const leesK=()=>{ST=fresh();try{const d=JSON.parse(VAK.get(KEY));if(d&&typeof d==='object'){const n=v=>Math.max(0,Math.floor(+v||0)),l=(a,k)=>Array.isArray(a)?a.filter(i=>Number.isInteger(i)&&i>=0&&i<k):[];ST={w:l(d.w,WEAPONS.length),s:l(d.s,SHIELDS.length),a:l(d.a,ARMORS.length),g:Object.fromEntries(GEAR.SLOTS.map(k=>[k,l(d.g&&d.g[k],GEAR.L[k].length).filter(i=>i>0)])),loot:{},pots:n(d.pots),oil:n(d.oil),arrows:n(d.arrows),gold:n(d.gold)};for(const k in LOOT)ST.loot[k]=n(d.loot&&d.loot[k])}}catch(_){}};leesK();VAK.bij(leesK);
 /* kist en reis worden samen bewaard: zo kan niets dubbel worden of verdwijnen */
-const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(_){}JOURNEY.put()};
+const keep=()=>{VAK.set(KEY,JSON.stringify(ST));JOURNEY.put()};
 
 /* ---------- de kamer ---------- */
 const LKEY='krocht-kamer',IX=Object.fromEntries(FURNI.map((f,i)=>[f.k,i])),def=o=>FURNI[o.i],CAP_=[45,60,75,90];
@@ -8452,8 +8465,8 @@ const START=[['bed',-3.3,-3.4,1],['table',3.2,.35,3],['sofa',.35,-2.05,2],['stor
 const defaults=()=>({it:START.map(([k,x,z,r])=>({i:IX[k],x,z,r})),box:{},w:0,f:0,lv:0});
 const okItem=o=>o&&Number.isInteger(o.i)&&FURNI[o.i]&&Number.isFinite(o.x)&&Number.isFinite(o.z)&&Math.abs(o.x)<9.61&&o.z>-9.61&&o.z<4.81?{i:o.i,x:o.x,z:o.z,r:o.r&3}:null;
 let MINE=defaults(),FRIEND=null,code='';
-try{const d=JSON.parse(localStorage.getItem(LKEY));if(d&&Array.isArray(d.it)){const it=d.it.map(okItem).filter(Boolean).slice(0,90);MINE={it,lv:GROOT[d.lv]?d.lv|0:0,box:{},w:WALLS[d.w]?d.w:0,f:FLOORS_[d.f]?d.f:0};for(const f of FURNI){const n=Math.floor(+(d.box&&d.box[f.k])||0);if(n>0)MINE.box[f.k]=Math.min(99,n);if(f.must&&!it.some(o=>FURNI[o.i]===f)&&!MINE.box[f.k])MINE.box[f.k]=1}}}catch(_){}
-const saveRoom=()=>{try{localStorage.setItem(LKEY,JSON.stringify(MINE))}catch(_){}};
+const leesH=()=>{MINE=defaults();try{const d=JSON.parse(VAK.get(LKEY));if(d&&Array.isArray(d.it)){const it=d.it.map(okItem).filter(Boolean).slice(0,90);MINE={it,lv:GROOT[d.lv]?d.lv|0:0,box:{},w:WALLS[d.w]?d.w:0,f:FLOORS_[d.f]?d.f:0};for(const f of FURNI){const n=Math.floor(+(d.box&&d.box[f.k])||0);if(n>0)MINE.box[f.k]=Math.min(99,n);if(f.must&&!it.some(o=>FURNI[o.i]===f)&&!MINE.box[f.k])MINE.box[f.k]=1}}}catch(_){}};leesH();VAK.bij(leesH);
+const saveRoom=()=>{VAK.set(LKEY,JSON.stringify(MINE))};
 /* bij samen spelen zie je allebei het huis van de host */
 const pack=()=>MINE.it.map(o=>[o.i,Math.round(o.x*100),Math.round(o.z*100),o.r].join()).join(';')+'|'+MINE.w+'|'+MINE.f+'|'+MINE.lv;
 function unpack(s){if(typeof s!=='string'||s.length>2500)return null;const [a,w,f,l]=s.split('|'),it=a.split(';').slice(0,90).map(q=>{const [i,x,z,r]=q.split(',').map(Number);return okItem({i,x:x/100,z:z/100,r})}).filter(Boolean);return{it,lv:GROOT[+l]?+l:0,box:{},w:WALLS[+w]?+w:0,f:FLOORS_[+f]?+f:0}}
@@ -8690,10 +8703,11 @@ const TREE=[{n:'POWER',c:'#ff6a4a',s:[['dmg','Strong Arm','+8% damage',5],['crit
 const ALL=TREE.flatMap(b=>b.s),NEED=2;
 const fresh=()=>({xp:0,lv:1,kills:0,best:1,p:{}});let D=[0,1,2,3,4].map(fresh);
 const need=l=>50+l*35;
-try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))D=D.map((o,i)=>{const q=d[i]||{},n=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v||0))),r={xp:n(q.xp,0,1e6),lv:n(q.lv,1,MAX),kills:n(q.kills,0,1e9),best:n(q.best,1,FLOORS),p:{}};for(const s of ALL){const v=n(q.p&&q.p[s[0]],0,s[3]);if(v)r.p[s[0]]=v}if(used(r)>r.lv-1)r.p={};return r})}catch(_){}
+const lees_=()=>{D=[0,1,2,3,4].map(fresh);try{const d=JSON.parse(VAK.get(KEY));if(Array.isArray(d))D=D.map((o,i)=>{const q=d[i]||{},n=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v||0))),r={xp:n(q.xp,0,1e6),lv:n(q.lv,1,MAX),kills:n(q.kills,0,1e9),best:n(q.best,1,FLOORS),p:{}};for(const s of ALL){const v=n(q.p&&q.p[s[0]],0,s[3]);if(v)r.p[s[0]]=v}if(used(r)>r.lv-1)r.p={};return r})}catch(_){}};
+lees_();VAK.bij(lees_);
 function used(d){return Object.values(d.p).reduce((a,b)=>a+b,0)}
 const me=()=>D[HERO.i],rank=k=>me().p[k]||0,left=()=>me().lv-1-used(me()),stars=l=>Math.min(5,1+Math.floor(l/8));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(_){}};
+const save=()=>VAK.set(KEY,JSON.stringify(D));
 
 let up=0,second=true,vers=false;
 function gain_(n){const d=me();if(d.lv>=MAX)return;d.xp+=Math.round(n*(1+.1*rank('fast')));let l=0;while(d.lv<MAX&&d.xp>=need(d.lv)){d.xp-=need(d.lv);d.lv++;l++}
@@ -8827,9 +8841,9 @@ const good=(d,a)=>d&&Number.isInteger(d.floor)&&d.floor>=a&&d.floor<=FLOORS&&d.h
 /* thuis of buiten telt een spel op verdieping 1 ook als bewaard */
 const thuis=d=>good(d,d&&d.house?1:2),read=()=>good(get(MID),1)||thuis(get(KEY));
 /* een nieuw spel pakt zijn vak pas als het echt begint; 'terug' in het heldenscherm gooit niets weg */
-const claim=()=>{const i=JOURNEY.want;if(i==null||COOP.alleen())return;JOURNEY.want=null;use(i);del(KEY);del(MID)};
+const claim=()=>{const i=JOURNEY.want;if(i==null||COOP.alleen())return;JOURNEY.want=null;use(i);del(KEY);del(MID);VAK.vast(i)};
 const slots=()=>[0,1,2].map(i=>{const [a,b]=names(i);return good(get(b),1)||thuis(get(a))});
-const wipe=i=>{names(i).forEach(del)};
+const wipe=i=>{names(i).forEach(del);VAK.wis(i)};
 const base=()=>({hero:HERO.i,house:HOUSE.plek?1:0,floor:floorNo,hp:P.hp,gold:P.gold,pots:P.pots,oil:P.oil,fuel:P.fuel,weapon:P.weapon,armor:P.armor,ownW:P.ownW,ownA:P.ownA,loot:P.loot,arrows:P.arrows,shieldType:P.shield,ownS:P.ownS,gx:GEAR.my(),up:P.up,quest:P.quest,dorp:P.dorp,wand:HERO.wand.dump()});
 const put=()=>{if(COOP.alleen())return;claim();set(KEY,base());del(MID)};
 
@@ -8851,21 +8865,21 @@ function back(d){const m=d.mid;want=m.seed;floorNo=d.floor;const keep={...P};gen
  chest=m.c?{...m.c,lid:m.c.opened?1:0}:null;merchant=m.m?{...(merchant||{}),...m.m}:null;items=m.it||[];const pr=new Set((m.pr||[]).map(p=>p.join()));props=props.filter(p=>pr.has([p.x,p.z].join()));if(m.fed)HOUSE.feed(m.fed);
  if(solid(P.x,P.z,.2,null)&&!enemies.some(e=>Math.hypot(e.x-P.x,e.z-P.z)<1)){P.x=exit.x;P.z=exit.z+1.3;const r=rooms[0];P.x=center(r.cx);P.z=center(r.cz)}
  return true}
-let tick=0;const upd=update;update=function(dt){upd(dt);if((tick+=dt)>3){tick=0;if(HOUSE.plek>1){if(state==='play'&&P.hp>0&&!COOP.alleen())put()}else now()}};
+let tick=0;const upd=update;update=function(dt){upd(dt);if(JOURNEY.want!=null&&state==='play'&&!TUTOR.tut&&!TUTOR.cut)claim();if((tick+=dt)>3){tick=0;if(HOUSE.plek>1){if(state==='play'&&P.hp>0&&!COOP.alleen())put()}else now()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)HOUSE.plek>1?P.hp>0&&put():now()});addEventListener('pagehide',now);
 const pau=pause;pause=function(){pau();if(state==='pause'&&!COOP.alleen()&&!TUTOR.tut){if(HOUSE.on)HOUSE.keep();else if(HOUSE.plek)put();else now();$('msg').textContent='Your game is saved.'}};
 
 const btn=document.createElement('button');btn.id='cont';btn.style.cssText='display:none;margin:0 auto 10px;padding:12px 22px;font:bold 16px ui-monospace,Menlo,monospace;color:#1a1206;background:#ffd23a;border:0;border-bottom:5px solid #a8791a;cursor:pointer';$('start').before(btn);
 /* de knop staat er alleen als er iets te hervatten valt */
 const show=()=>{const d=(state==='menu'||state==='dead')&&!COOP.alleen()?read():null;btn.style.display=d?'block':'none';if(d)btn.textContent=d.house?'CONTINUE AT HOME':'CONTINUE FLOOR '+d.floor;if(state==='menu'&&floorNo===1)$('start').textContent=d?'NEW GAME':'DESCEND'};
-btn.onclick=()=>{JOURNEY.want=null;const d=read();if(!d)return show();HERO.i=d.hero|0;try{localStorage.setItem('krocht-held',HERO.i)}catch(_){}
+btn.onclick=()=>{JOURNEY.want=null;VAK.naar(vak);const d=read();if(!d)return show();HERO.i=d.hero|0;try{localStorage.setItem('krocht-held',HERO.i)}catch(_){}
  newGame();state='menu';boot({...d,classes:null});P.gx=d.gx||null;P.oil=d.oil??2;P.fuel=d.fuel??FUEL;P.key=false;if(d.wand)HERO.wand.load(d.wand);
  if(d.mid)back(d);
  state='menu';$('title').textContent='KHARZUL REBORN';$('start').onclick();if(d.house)HOUSE.enter();else if(d.mid)say('Welcome back! Floor '+floorNo,3)};
 const menu=showMenu;showMenu=function(){menu();show()};
 /* dood: dan terug naar het begin van de verdieping. gewonnen: alles klaar */
 const fin=end;end=function(win){if(!COOP.alleen()){claim();del(MID);if(win)del(KEY)}fin(win)};
-window.JOURNEY={get zaad(){return seed},put,read,show,now,back,slots,wipe,want:null,last:()=>vak,resume:i=>{use(i);btn.onclick()}};show();
+window.JOURNEY={get zaad(){return seed},put,read,show,now,back,slots,wipe,want:null,last:()=>vak,resume:i=>{use(i);VAK.naar(i);btn.onclick()}};show();
 })();
 
 </script>
@@ -8970,7 +8984,7 @@ const bRes=btn('RESUME',()=>{const i=JOURNEY.last();if(S[i])JOURNEY.resume(i)}),
 const naam=document.createElement('div');naam.id='hnaam';$('hplanks').append(naam);
 const bSc=btn('SCORES',()=>{page=page==='saves'?'scores':'saves';mode=''}),bTr=btn('TRAINING',()=>fresh('train')),bSn=btn('MY SOUNDS',()=>$('mysnd').click()),bMu=btn('MUSIC',()=>$('muzbtn').click()),bSe=btn('SETTINGS',()=>$('settings').click()),bVe=btn('',()=>VERSIE.zet(VERSIE.licht?'pc':'phone'));bVe.textContent='VERSION: '+(VERSIE.licht?'PHONE':'PC');VERSIE.bij(()=>{bVe.textContent='VERSION: '+(VERSIE.licht?'PHONE':'PC')});bNew.id='hnew';bRes.id='hres';bCo.id='hcoop';bSc.id='hscore';
 const planks=[bRes,bNew,bCo,bSc,bTr,bSn,bMu,bSe,bVe];
-const slots=[0,1,2].map(i=>{const d=document.createElement('div');$('hslots').append(d);const b=btn('',()=>{if(mode&&S[i]){const k=mode;mode='';act(k,i)}else if(S[i])JOURNEY.resume(i);else act('new',i)},d);b.className='vak';const x=btn('',()=>{if(x.sure&&performance.now()<x.sure){x.sure=0;JOURNEY.wipe(i);tell('Save '+(i+1)+' is deleted.');load()}else{x.sure=performance.now()+4000;tell('Tap the red cross again to delete save '+(i+1)+'.')}},d);x.className='weg';x.setAttribute('aria-label','Delete save '+(i+1));return{b,x}});
+const slots=[0,1,2].map(i=>{const d=document.createElement('div');$('hslots').append(d);const b=btn('',()=>{if(mode&&S[i]){const k=mode;mode='';act(k,i)}else if(S[i])JOURNEY.resume(i);else act('new',i)},d);b.className='vak';const x=btn('',()=>{if(x.sure&&performance.now()<x.sure){x.sure=0;JOURNEY.wipe(i);tell('Save '+(i+1)+' is deleted. Everything of it is gone.');load()}else{x.sure=performance.now()+4000;tell('Tap the red cross again: save '+(i+1)+' and everything in it will be gone!')}},d);x.className='weg';x.setAttribute('aria-label','Delete save '+(i+1));return{b,x}});
 function load(){S=JOURNEY.slots();const l=JOURNEY.last();bRes.disabled=!S[l];slots.forEach((s,i)=>{const d=S[i];s.b.setAttribute('aria-label',d?`Save ${i+1}: ${HERO.names[d.hero|0]}, floor ${d.floor}, ${d.gold} gold`:`Save ${i+1}: empty, start a new game`);s.x.style.display=d?'block':'none'})}
 /* ---------- tekenen ---------- */
 const wood=(id,w,h,seed)=>off('hout'+id,w,h,q=>{const e=5;q.beginPath();q.moveTo(e,2);for(let x=e;x<=w-e;x+=w/9)q.lineTo(x,2+hash(x|0,seed)*3);q.lineTo(w-2,3);for(let i=1;i<6;i++)q.lineTo(w-2-hash(i,seed+1)*e*1.4,h*i/6);q.lineTo(w-3,h-3);for(let x=w-e;x>=e;x-=w/9)q.lineTo(x,h-2-hash(x|0,seed+2)*3);q.lineTo(3,h-3);for(let i=5;i>0;i--)q.lineTo(2+hash(i,seed+3)*e*1.4,h*i/6);q.closePath();q.save();q.shadowColor='#000';q.shadowBlur=8;q.shadowOffsetY=4;q.fillStyle='#2c1a0e';q.fill();q.restore();q.save();q.clip();
@@ -9021,7 +9035,7 @@ function paint(now){const r=Math.min(2,devicePixelRatio||1),w=innerWidth,h=inner
  chain(lx,-4,bx,by);g.save();g.translate(bx,by);g.rotate(sway);const u=Math.max(.7,Math.min(1.2,h/600));g.scale(u,u);g.fillStyle='#fff0b8';g.shadowColor='#ffae3a';g.shadowBlur=24;g.beginPath();g.arc(0,19,8,0,6.29);g.fill();g.shadowBlur=0;g.fillStyle=metal(g,-24,0,24,14);g.strokeStyle='#0c0805';g.lineWidth=2;g.beginPath();g.moveTo(-6,-4);g.lineTo(6,-4);g.lineTo(9,4);g.lineTo(26,16);g.lineTo(-26,16);g.lineTo(-9,4);g.closePath();g.fill();g.stroke();g.restore();
  if(msgT&&now>msgT){msgT=0;$('hinfo').textContent=''}}
 /* de held van elk bewaard spel, in 3D */
-let k3=0;function heads(){const i=k3++%3,d=S[i];if(!d)return;CREATOR.snap(d.hero|0,thumbs[i],performance.now()/1000,i===JOURNEY.last()||slots[i].b.hot)}
+let k3=0;function heads(){const i=k3++%3,d=S[i];if(!d)return;ACC.metVak(i,()=>CREATOR.snap(d.hero|0,thumbs[i],performance.now()/1000,i===JOURNEY.last()||slots[i].b.hot))}
 const isHome=()=>state==='menu'&&$('menu').style.display!=='none'&&!CREATOR.shown()&&!COOP.live();
 function sync(){const on=isHome();if(on!==wasOn){wasOn=on;document.body.classList.toggle('home',on);home.style.display=on?'block':'none';if(on){t0=performance.now();mode='';page='saves';load();const l=$('pname')&&$('pname').closest('label');if(l&&l.parentNode!==naam)naam.append(l)}}if(on){const s=COOP.button.textContent;if(bCo.textContent!==s)bCo.textContent=s;bCo.style.opacity=COOP.button.disabled?.6:1;naam.style.display=COOP.button.disabled?'none':'block'}return on}
 const ren=render;render=function(){if(!sync())return ren();if(!document.hidden){heads();paint(performance.now())}};
@@ -9521,7 +9535,7 @@ rose:{n:'Mortimer',c:'#e0283c',tale:S_.rose,say:'Take this rose. Today, you will
 cat:{n:'Count Nox',c:'#ff4a78',tale:S_.cat,say:'Finally, a visitor. Here, drink. You look terrible.',v:'gv',gift:'BLOOD GIFT: every kill heals you on this floor',col:'red'}};
 for(const k in WHO)Object.assign(WHO[k].tale,{col:WHO[k].c,deep:[],out:true,ty:.74});
 const ORDER_=['crow','rose','cat'],onFloor=f=>f<=3?ORDER_[f-1]:f%3===0?ORDER_[(f/3)%3]:null;
-let who=null,gift=null,known=[];try{known=JSON.parse(localStorage.getItem('krocht-npc')||'[]')}catch(_){}if(!Array.isArray(known))known=[];
+let who=null,gift=null,known=[];const lees_=()=>{known=[];try{known=JSON.parse(VAK.get('krocht-npc')||'[]')}catch(_){}if(!Array.isArray(known))known=[]};lees_();VAK.bij(lees_);
 const live=()=>who&&who.grid===grid&&(state==='play'||state==='pause'||state==='bag'||state==='shop'||state==='wheel'||state==='dead')&&!HOUSE.on&&!TUTOR.tut&&!TUTOR.cut?who:null;
 const near=()=>{const w=live();return state==='play'&&w&&Math.hypot(w.x-P.x,w.z-P.z)<2.5&&sees(P.x,P.z,w.x,w.z)?w:null};
 /* vaste plek zonder toeval, zodat meespelers en opgeslagen spellen dezelfde plek krijgen */
@@ -9540,7 +9554,7 @@ function film(w,done){const k={grid,seen,rooms,doors,torches,enemies,props,items
 function talk(){const w=near();if(!w)return false;if(enemies.some(e=>e.st!=='dead'&&e.awake&&Math.hypot(e.x-P.x,e.z-P.z)<8&&sees(P.x,P.z,e.x,e.z))){say('Not during a fight');return true}
  /* samen spelen: het spel van je vriend mag niet stilstaan, dus dan alleen het cadeau */
  if(COOP.live()){if(!w.met)give(w);return true}
- const first=!known.includes(w.k);if(w.met||first){if(first){known.push(w.k);try{localStorage.setItem('krocht-npc',JSON.stringify(known))}catch(_){}}card.style.display='none';film(w,()=>{if(!w.met)give(w)})}else give(w);return true}
+ const first=!known.includes(w.k);if(w.met||first){if(first){known.push(w.k);VAK.set('krocht-npc',JSON.stringify(known));}card.style.display='none';film(w,()=>{if(!w.met)give(w)})}else give(w);return true}
 const use0=use;use=function(){if(state==='play'&&near()&&!nearChest()&&!nearDoor()&&talk())return;return use0()};
 /* de cadeaus */
 const hurt=hurtEnemy;hurtEnemy=function(e,n,...a){if(!gift||COOP.remote||!e||e.st==='dead')return hurt(e,n,...a);if(gift==='crow'&&n>0)n=Math.round(n*1.25);const out=hurt(e,n,...a);if(gift==='crow'&&e.st!=='dead')e.burn=Math.max(e.burn||0,time+1);if(gift==='cat'&&e.st==='dead'&&P.hp>0&&P.hp<100){P.hp=Math.min(100,P.hp+8);parts.push({txt:'+8',x:e.x,y:1.7,z:e.z,vx:0,vy:.7,vz:0,life:.9})}return out};
@@ -10641,7 +10655,7 @@ return{kort,geenoor,til,zwaai,inkt,kapsel,gezicht,eigen,stijl,kleur,STIJL}})();
 </script><script>/* prijs.js */
 'use strict';
 /* accessoires die je alleen met opdrachten verdient, en drie gewone baarden erbij */
-{const S_=Math.sin,C_=Math.cos,PI=Math.PI,L=ACC.L,at=ACC.at,KEY='krocht-acc';let mijn=[];try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))mijn=d.filter(v=>typeof v==='string')}catch(_){}
+{const S_=Math.sin,C_=Math.cos,PI=Math.PI,L=ACC.L,at=ACC.at,KEY='krocht-acc';let mijn=[];const lees_=()=>{mijn=[];try{const d=JSON.parse(VAK.get(KEY));if(Array.isArray(d))mijn=d.filter(v=>typeof v==='string')}catch(_){}};lees_();VAK.bij(lees_);
 /* baarden in je haarkleur */
 const baard=(K,t,rij)=>{for(const k of [-1,1])K(k*.228,1.5,.12,.045,.24,.2,t);rij.forEach(([w,y,z],r)=>{const n=Math.max(1,Math.round(w/.085));for(let q=0;q<n;q++)K((q-(n-1)/2)*w/n,y-(q%2)*.018,z,w/n*.94,.1,.07,t,(q+r)%2?.05:0)});for(const k of [-1,1])K(k*.075,1.475,.25,.14,.04,.04,t,.03,-k*.18)};
 L[2].push(['VIKING BEARD',(K,o,u,A,t='hair')=>{baard(K,t,[[.46,1.4,.24],[.44,1.32,.245],[.36,1.24,.245]]);for(const k of [-1,1])for(let n=0;n<4;n++){K(k*.1,1.17-n*.065,.25,.075-n*.008,.062,.06,t,n%2*.05,k*.05);}for(const k of [-1,1]){K(k*.1,.93,.25,.05,.05,.06,'gold',.3);K(k*.1,.89,.25,.035,.05,.04,t)}}],
@@ -10660,7 +10674,7 @@ const PRIJS=[
 [3,'FIRE WINGS','DRAKO',(K,o,u)=>{for(const k of [-1,1]){const W=at(o,ry(tr(u,k*.07,1.12,-.24),k*(.42+S_(time*2.4)*.28)));for(let n=0;n<9;n++){const x=.06+n*.09,h=(.66-n*.045)*(1+S_(time*9+n*2)*.08),top=.16+Math.min(n,4)*.05;W(k*x,top,0,.1,.1,.05,'gold',1.05);W(k*x,top-h*.3,-.01,.095,h*.6,.04,n%2?'fire':'gOrange',.95);W(k*x,top-h*.72,-.015,.06,h*.4,.03,'red',.8,k*S_(time*7+n)*.12)}for(let n=0;n<5;n++){const p=(time*.9+n*.2)%1;W(k*(.15+n*.15),.3+p*.35,S_(n+time)*.05,.035*(1-p),.05*(1-p),.035*(1-p),n%2?'gold':'fire',1.2)}}}]];
 for(const [k,n,wie,f] of PRIJS)L[k].push([n,f,wie]);
 const vrij=n=>mijn.includes(n);ACC.slot=(k,n)=>{const q=n>0&&k<4&&L[k][n-1];return q&&q[2]&&!vrij(q[0])?q[2]:''};
-ACC.geef=n=>{if(!PRIJS.some(p=>p[1]===n)||vrij(n))return false;mijn.push(n);try{localStorage.setItem(KEY,JSON.stringify(mijn))}catch(_){}return true};
+ACC.geef=n=>{if(!PRIJS.some(p=>p[1]===n)||vrij(n))return false;mijn.push(n);VAK.set(KEY,JSON.stringify(mijn));return true};
 const set0=ACC.set;ACC.set=(i,k,n)=>{if(ACC.slot(k,n))return false;set0(i,k,n);return true};ACC.laad();ACC.prijzen=PRIJS.map(p=>[p[1],p[2]])}
 
 </script><script>/* maker.js */
@@ -10962,13 +10976,13 @@ V.skirt=function(o,m){if(nu(3)&&(HERO.wie|0)===3)return;return s0.call(V,o,m)};
 /* je pak gaat over je harnas heen: het harnas beschermt nog gewoon */
 const teken=HERO.draw;HERO.draw=function(o,m,i,...r){const l=HERO.look;if(!l||!nu(i))return teken.call(HERO,o,m,i,...r);HERO.look={...l,armor:0,feet:0,hand:0,belt:0};try{return teken.call(HERO,o,m,i,...r)}finally{HERO.look=l}};
 /* ---------- doelen: wat je nog moet doen om iets te krijgen ---------- */
-const KEY='krocht-doelen',leeg={FLOOR:1,LEVEL:1,BOSS:0,KILLS:0,QUESTS:0},T_={...leeg};try{const d=JSON.parse(localStorage.getItem(KEY));for(const k in leeg)if(Number.isFinite(d[k]))T_[k]=d[k]}catch(_){}
+const KEY='krocht-doelen',leeg={FLOOR:1,LEVEL:1,BOSS:0,KILLS:0,QUESTS:0},T_={...leeg},lees_=()=>{Object.assign(T_,leeg);try{const d=JSON.parse(VAK.get(KEY));for(const k in leeg)if(Number.isFinite(d[k]))T_[k]=d[k]}catch(_){}};lees_();VAK.bij(lees_);
 const ZIN={FLOOR:n=>'reach floor '+n,LEVEL:n=>'become level '+n,BOSS:n=>'defeat '+n+' bosses',KILLS:n=>'defeat '+n+' monsters',QUESTS:n=>'finish '+n+' quests'},
  haal=d=>{const m=/^([A-Z]+) (\d+)$/.exec(d||'');return m&&ZIN[m[1]]?[m[1],+m[2]]:null},klaar=d=>{const q=haal(d);return!q||T_[q[0]]>=q[1]};
 const lijst=()=>L.flatMap((l,k)=>k<4||k===9||k>=PK?l.filter(q=>haal(q[2])).map(q=>[q[0],q[2],k]):[]);
 const slot0=ACC.slot;ACC.slot=(k,n)=>{const q=n>0&&L[k]&&L[k][n-1];if(q&&haal(q[2]))return klaar(q[2])?'':q[2];return slot0(k,n)};
 const zeg=(naam,s)=>{const q=haal(s);return s==='FIND'?naam+': find it in a treasure chest (dungeon or outside)': q?naam+': '+ZIN[q[0]](q[1])+' to win it ('+Math.min(T_[q[0]],q[1])+'/'+q[1]+')':naam+': do the quests of '+s+' to win it'};
-const bewaar=()=>{try{localStorage.setItem(KEY,JSON.stringify(T_))}catch(_){}};
+const bewaar=()=>{VAK.set(KEY,JSON.stringify(T_))};
 function zet(k,n){if(!(n>T_[k]))return;const al=lijst().filter(q=>!klaar(q[1]));T_[k]=n;bewaar();const nieuw=al.filter(q=>klaar(q[1])&&(q[2]!==PK||[-1,HERO.i].includes(PAK.find(p=>p.n===q[0]).c)));if(nieuw.length&&typeof say==='function')setTimeout(()=>{say('UNLOCKED: '+nieuw.map(q=>q[0]).join(', ')+'! Wear it at the mirror',4.5);try{sfx('key')}catch(_){}},900)}
 const tel=k=>zet(k,T_[k]+1);
 const set0=ACC.set;ACC.set=(i,k,n)=>{if(ACC.slot(k,n))return false;return set0(i,k,n)};
@@ -11040,14 +11054,14 @@ const pijp=(K,o,h)=>{for(let i=0;i<5;i++)K(.075+i*.006,1.452-i*.012,.25+i*.045,.
  /* losse glitters */for(let g=0;g<16;g++){const p=(time*.5+g/16)%1,a=g*2.4+time*.7;K(X+C_(a)*(.03+p*.24),1.55+p*1.05,Z+S_(a)*(.03+p*.2),.013,.013,.004,g%3?'jLime':'gold',.4+1.5*Math.max(0,S_(time*9+g*2)),time*3+g)}};
 for(const h of H)L[1].push(h);L[2].push(['BUBBLE PIPE',pijp]);
 /* ---------- wat je gevonden hebt ---------- */
-let D=[];try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))D=d.filter(n=>H.some(h=>h[0]===n))}catch(_){}
+const D=[],lees_=()=>{D.length=0;try{const d=JSON.parse(VAK.get(KEY));if(Array.isArray(d))D.push(...d.filter(n=>H.some(h=>h[0]===n)))}catch(_){}};lees_();VAK.bij(lees_);
 const sl=ACC.slot;ACC.slot=(k,n)=>k===1&&n>EERST&&L[1][n-1]&&D.includes(L[1][n-1][0])?'':sl(k,n);
 const mag=MODE.mag;MODE.mag=(k,n,i)=>k===1&&n>EERST&&L[1][n-1]?[-1,i].includes(L[1][n-1][3]):mag(k,n,i);
 const zeg=MODE.zeg;MODE.zeg=(naam,s)=>s==='FIND'?naam+': find it in a treasure chest, in the dungeon or in the world outside':zeg(naam,s)+(H.some(h=>h[0]===naam)?', or find it in a chest':'');
 ACC.laad();
 /* een hoed uit een kist: eerst je eigen klasse */
 const kies=()=>{const l=H.filter(h=>[-1,HERO.i].includes(h[3])&&ACC.slot(1,L[1].indexOf(h)+1)),e=l.filter(h=>h[3]>=0),b=e.length&&Math.random()<.65?e:l;return b.length?b[Math.floor(Math.random()*b.length)]:null},
- geef=h=>{D.push(h[0]);try{localStorage.setItem(KEY,JSON.stringify(D))}catch(_){}const n=L[1].indexOf(h)+1;if(!(ACC.of(HERO.i)[1]))ACC.set(HERO.i,1,n);return n};
+ geef=h=>{D.push(h[0]);VAK.set(KEY,JSON.stringify(D));const n=L[1].indexOf(h)+1;if(!(ACC.of(HERO.i)[1]))ACC.set(HERO.i,1,n);return n};
 return{H,D,EERST,kies,geef}})();
 
 </script>
@@ -12634,8 +12648,8 @@ const T_=[{k:'dirt',n:'Dirt',c:{},t:'bark',top:'leaf',v:1},{k:'plank',n:'Planks'
 let MIJN=Array.from({length:8},()=>({})),VR=Array.from({length:8},()=>({})),aan=false,soort=1,draai=0,weg_=false,buf=null,n_=0,vuil=true,wacht=0,keer=0;
 const sl=(x,y,z)=>x+','+y+','+z,gast=()=>COOP.live()&&COOP.mode()==='join',L=()=>(gast()?VR:MIJN)[WERELD.nr],op=(x,y,z)=>L()[sl(x,y,z)],goed=(x,y,z,t,r)=>[x,y,z,t,r].every(Number.isInteger)&&x>=2&&x<=95&&z>=2&&z<=95&&y>=0&&y<HOOG&&!!T_[t]&&r>=0&&r<8;
 const pak=m=>Object.entries(m).map(([k,b])=>[...k.split(',').map(Number),b.t,b.r].map(v=>v.toString(36)).join('.')).join(';'),uit=(s,m={})=>{for(const q of String(s||'').slice(0,60000).split(';')){const a=q.split('.').map(v=>parseInt(v,36));if(a.length===5&&goed(...a))m[sl(a[0],a[1],a[2])]={t:a[3],r:a[4]}}return m};
-try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))MIJN=MIJN.map((_,i)=>uit(d[i]))}catch(_){}
-const bewaar=()=>{if(gast())return;try{localStorage.setItem(KEY,JSON.stringify(MIJN.map(pak)))}catch(_){}};
+const lees_=()=>{MIJN=MIJN.map(()=>({}));vuil=true;try{const d=JSON.parse(VAK.get(KEY));if(Array.isArray(d))MIJN=MIJN.map((_,i)=>uit(d[i]))}catch(_){}};lees_();VAK.bij(lees_);
+const bewaar=()=>{if(gast())return;VAK.set(KEY,JSON.stringify(MIJN.map(pak)))};
 const dicht=b=>b&&T_[b.t].v,open=b=>!!(b.r&4),hoogte=b=>{const t=T_[b.t];return t.k==='torch'||(t.k==='door'||t.k==='top')&&open(b)?0:t.h||1};
 const blokken=(x,z,r,f)=>{for(let i=Math.floor(x-r);i<=Math.floor(x+r);i++)for(let k=Math.floor(z-r);k<=Math.floor(z+r);k++)if(f(i,k))return true;return false};
 /* een deur is dun: je botst alleen tegen de plank zelf */
@@ -12962,8 +12976,8 @@ return{get nu(){return nu},get in_(){return in_*in_*(3-2*in_)},pak,wissel,gevaar
 'use strict';
 /* kleren met waardes: elk pak heeft twee eigenschappen en vijf tiers. Vind of koop je het nog een keer, dan gaat het een tier omhoog */
 const KLEED=(()=>{const {PAK,PK,PC}=MODE,MAX=5,TN=['COMMON','RARE','EPIC','LEGENDARY','MYTHIC'],KEY='krocht-kleren';
-let D={};try{const d=JSON.parse(localStorage.getItem(KEY));for(const p of PAK)if(Number.isInteger(d[p.n]))D[p.n]=Math.max(0,Math.min(MAX,d[p.n]))}catch(_){}
-const bewaar=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(_){}};
+const D={},lees_=()=>{for(const k in D)delete D[k];try{const d=JSON.parse(VAK.get(KEY));for(const p of PAK)if(Number.isInteger(d[p.n]))D[p.n]=Math.max(0,Math.min(MAX,d[p.n]))}catch(_){}};lees_();VAK.bij(lees_);
+const bewaar=()=>VAK.set(KEY,JSON.stringify(D));
 /* per tier: zoveel erbij */
 const W_={dmg:[.012,'damage'],crit:[.006,'critical'],speed:[.008,'speed'],regen:[.03,'stamina and mana'],gold:[.03,'gold'],leech:[.4,'health per kill'],cut:[.008,'protection']};
 const KLAS={0:['gold','speed','crit','leech','dmg'],1:['cut','dmg','leech','regen'],2:['crit','speed','dmg','gold'],3:['regen','dmg','crit','cut','leech'],4:['dmg','speed','cut','regen'],'-1':['gold','speed','crit','regen','cut','leech']};
@@ -13008,8 +13022,8 @@ return{vind,hoed,GRATIS,tier,tel,uitleg,kleur,cel,erbij,geef,aan,nu,mijn,st,D}})
 </script><script>/* schat.js */
 'use strict';
 /* schatkisten buiten: in elk gebied staan ze verstopt. Kleren, hoeden, goud en materiaal. Na een kwartier zijn ze weer vol */
-const SCHAT=(()=>{const S_=Math.sin,C_=Math.cos,KEY='krocht-schat',TERUG=9e5,AANTAL=[4,9,9,9,9,9,9,9];let D={},K=[],voor=null;try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch(_){}
-const bewaar=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(_){}},vol=(n,i)=>!(Date.now()-(+D[n+'-'+i]||0)<TERUG&&Date.now()>=(+D[n+'-'+i]||0));
+const SCHAT=(()=>{const S_=Math.sin,C_=Math.cos,KEY='krocht-schat',TERUG=9e5,AANTAL=[4,9,9,9,9,9,9,9];let D={},K=[],voor=null;const lees_=()=>{D={};K=[];voor=null;try{D=JSON.parse(VAK.get(KEY))||{}}catch(_){}};lees_();VAK.bij(lees_);
+const bewaar=()=>VAK.set(KEY,JSON.stringify(D)),vol=(n,i)=>!(Date.now()-(+D[n+'-'+i]||0)<TERUG&&Date.now()>=(+D[n+'-'+i]||0));
 /* waar je echt kunt komen: lopen vanaf waar je binnenkomt, met stappen van een meter */
 function plekken(){voor=grid;K=[];const nr=WERELD.nr,M=97,z=new Uint8Array(M*M),q=[[Math.round(P.x),Math.round(P.z)]],L=[];if(solid(q[0][0],q[0][1],.35,null))for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1]])if(!solid(q[0][0]+a,q[0][1]+b,.35,null)){q[0]=[q[0][0]+a,q[0][1]+b];break}
  for(let h=0;h<q.length;h++){const [x,y]=q[h];for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(X<4||Y<4||X>=M-3||Y>=M-3||z[Y*M+X])continue;z[Y*M+X]=1;if(!solid(X,Y,.35,null)){z[Y*M+X]=2;q.push([X,Y])}}}
@@ -13783,8 +13797,8 @@ const BOER=(()=>{const S_=Math.sin,C_=Math.cos,PI=Math.PI,H=(a,b=0)=>{const v=S_
 /* tijd in seconden tot het rijp is, prijs van het zaad, hoeveel je oogst */
 const SOORT={wheat:{n:'Wheat',t:180,p:0,o:[2,4]},carrot:{n:'Carrots',t:150,p:3,o:[2,3]},potato:{n:'Potatoes',t:200,p:4,o:[2,4]},tomato:{n:'Tomatoes',t:240,p:5,o:[2,4]},corn:{n:'Corn',t:300,p:6,o:[2,3]},pumpkin:{n:'Pumpkin',t:420,p:9,o:[1,2]},beet:{n:'Beets',t:170,p:4,o:[2,4]},chili:{n:'Chili Peppers',t:260,p:6,o:[2,4]}};
 const BED=[];for(let r=0;r<3;r++)for(let k=0;k<4;k++)BED.push([CX-2.9+k*1.55,CZ-1.95+r*1.95]);const OVEN=[CX+3.35,CZ-1.6];
-let D=[];try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))D=d}catch(_){}
-D=BED.map((_,i)=>{const q=D[i];return q&&SOORT[q.c]&&Number.isFinite(q.s)?{c:q.c,s:Math.min(q.s,Date.now()),w:q.w?1:0}:null});const bewaar=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(_){}};
+let D=[];const lees_=()=>{D=[];try{const d=JSON.parse(VAK.get(KEY));if(Array.isArray(d))D=d}catch(_){}
+D=BED.map((_,i)=>{const q=D[i];return q&&SOORT[q.c]&&Number.isFinite(q.s)?{c:q.c,s:Math.min(q.s,Date.now()),w:q.w?1:0}:null})};lees_();VAK.bij(lees_);const bewaar=()=>VAK.set(KEY,JSON.stringify(D));
 /* hoe ver is het: 0..1. Water maakt de rest twee keer zo snel */
 const ver=q=>Math.min(1,(Date.now()-q.s)/1000/SOORT[q.c].t),rest=q=>Math.ceil(SOORT[q.c].t*(1-ver(q))*(1)),stand=q=>{const v=ver(q);return v>=1?4:v>.7?3:v>.4?2:v>.12?1:0},klok=s=>s>=60?Math.ceil(s/60)+' min':s+' sec';
 /* ---------- keuzevenster ---------- */
@@ -13993,8 +14007,8 @@ const PLATEN={"0": "/9j/4AAQSkZJRgABAQAAAAAAAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBUODAsL
 </script><script>/* journaal.js */
 'use strict';
 /* het reisboek: het menu in de game is een boek waar je doorheen bladert. En het questbord in het dorp */
-const JOURNAAL=(()=>{const KEY='krocht-journaal';let D={g:{},k:{},n:'',tab:0};try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&typeof d==='object')D={g:d.g||{},k:d.k||{},n:String(d.n||'').slice(0,2000),tab:0}}catch(_){}
-let vuil=0;const bewaar=()=>{vuil=0;try{localStorage.setItem(KEY,JSON.stringify({g:D.g,k:D.k,n:D.n}))}catch(_){}};
+const JOURNAAL=(()=>{const KEY='krocht-journaal';const D={g:{},k:{},n:'',tab:0},lees_=()=>{Object.assign(D,{g:{},k:{},n:'',tab:0});try{const d=JSON.parse(VAK.get(KEY));if(d&&typeof d==='object')Object.assign(D,{g:d.g||{},k:d.k||{},n:String(d.n||'').slice(0,2000)})}catch(_){}};lees_();VAK.bij(lees_);
+let vuil=0;const bewaar=()=>{vuil=0;VAK.set(KEY,JSON.stringify({g:D.g,k:D.k,n:D.n}))};
 const NAAM={goblin:'Goblin',brute:'Brute',ogre:'Ogre',boss:'Goblin Chief',gunner:'Gunner',smoker:'Smoker',cultist:'Cultist',axeman:'Axe Man',bones:'Skeleton',guard:'Bone Guard',king:'Skeleton King',devil:'Devil',giant:'Fire Giant',knight:'Dark Knight',sunking:'Sun King',mummy:'Mummy',pirate:'Pirate',spartan:'Spartan',deadknight:'Dead Knight',cryptknight:'Crypt Knight',slime:'Slime',fightslime:'Fighter Slime',barbslime:'Barbarian Slime',druidslime:'Druid Slime',hoodgob:'Hooded Goblin',frostgob:'Frost Goblin',hobgob:'Hobgoblin',emberspi:'Ember Spider',skullspi:'Skull Spider',raider:'Raider',webwitch:'Web Witch',oni:'Oni Demon',shadow:'The Shadow',queenspi:'Spider Queen',fallen:'The Fallen',cinder:'Burning Man',plaguebird:'Plague Bird',skullbear:'Skull Bear',bladewolf:'Blade Wolf',voodoo:'Voodoo Man',gladiator:'Gladiator',cyclops:'Cyclops',boneshot:'Bone Shooter',twohead:'Two-Headed Ogre',skelarcher:'Skeleton Archer',golem:'Golem',anchor:'Anchor Giant',hollow:'The Hollow',skullheap:'Skull Heap',palemaw:'Pale Maw',centaur:'Centaur',reaper:'The Reaper',bandit:'Bandit',crossdwarf:'Crossbow Dwarf',frograider:'Frog Raider',frogmage:'Frog Wizard',dwarfraider:'Dwarf Raider',darkmage:'Dark Mage',tide:'Tide Elemental',rockfist:'Rock Fist',magmor:'Magmor',tempest:'Tempest',iceshard:'Ice Shard',goldshard:'Gold Shard',bogfiend:'Bog Fiend',stumper:'Stumper',frostdragon:'Frost Dragon',voiddragon:'Void Dragon',ember:'Ember'};
 const DN={hide:'Bandit Hideout',tombs:'Old Tombs',blue:'Blue Dungeon',green:'Green Crypt',ice:'Ice Cave',pyramid:'Sand Pyramid',castle:'Royal Castle',jungle:'Jungle Temple',lava:'Lava Forge',crystal:'Crystal Mine'};
 const net=s=>s.toLowerCase().replace(/(^|[\s-])\S/g,c=>c.toUpperCase()),kinds=()=>Object.keys(KINDS).filter(k=>NAAM[k]).sort((a,b)=>(KINDS[a].big?1:0)-(KINDS[b].big?1:0));
@@ -15662,6 +15676,7 @@ return{wissel,get aan(){return aan},get nu(){return nu_?M:null}}})();
 
 </script><script>/* nodig.js */
 'use strict';
+/* na alle lijsten van gevonden kleren: het uiterlijk opnieuw lezen */VAK.bij(()=>ACC.laad());
 /* een vriend uitnodigen terwijl je al speelt, en meedoen via de link van je vriend */
 (()=>{if(!window.WEBROOM)return;
 const css=document.createElement('style');css.textContent=`#nodig{display:none;position:fixed;z-index:2;font:bold 12px ui-monospace,Menlo,monospace;color:#dff5c8;background:#2f4a22;border:2px solid #8fce60;box-shadow:inset 0 0 0 2px #1c2f14,0 0 0 2px #0d0b10;min-width:64px;height:36px;padding:0 8px;right:calc(186px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));touch-action:manipulation;cursor:pointer}@media (orientation:portrait){#nodig{right:auto;left:calc(10px + env(safe-area-inset-left));top:calc(150px + env(safe-area-inset-top))}}`;document.head.append(css);

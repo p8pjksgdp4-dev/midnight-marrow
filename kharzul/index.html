@@ -1466,7 +1466,7 @@ const SPELLS=[
  {n:'FIREBALL',btn:'BLAST',el:0,cost:30,cd:.8,gold:120,info:'Explodes'},
  {n:'BIG HEAL',btn:'HEAL+',el:2,cost:55,cd:1.2,heal:70,gold:180,info:'+70 health'},
  {n:'FROST STORM',btn:'STORM',el:1,cost:45,cd:1.1,gold:250,info:'Freezes all'},
- {n:'LIGHTNING',btn:'BOLT',el:1,cost:35,cd:.8,book:1,info:'Hits 3'},
+ {n:'LIGHTNING',btn:'BOLT',el:1,cost:35,cd:.8,book:3,info:'Hits 3'},
  {n:'METEOR',el:0,cost:55,cd:1.4,book:2,info:'Huge blast'},
  {n:'DRAGON FIRE',btn:'DRAGON',el:0,cost:60,cd:1.4,book:3,info:'3 fireballs'},
  {n:'WATER WAVE',btn:'WAVE',el:1,cost:40,cd:1,gold:320,info:'Hits all in line'},
@@ -1605,7 +1605,7 @@ update=function(dt){
  if(hint>0&&(hint-=dt)<=0&&book&&wiz())say('A spellbook is hidden on this floor',3);
  if(book&&Math.hypot(book.x-P.x,book.z-P.z)<.9){
   if(!wiz()){if(noteT<=0)say('A spellbook. Only the WIZARD can read it',2.5)}
-  else{const id=book.id;if(!known.includes(id))known.push(id);cur=id;burst(book.x,1,book.z,T.gold,24);book=null;say('You learned '+SPELLS[id].n+'!',3.5);sfx('chest')}}
+  else{const id=book.id;if(!known.includes(id))known.push(id);cur=id;burst(book.x,1,book.z,T.gold,24);placeBook();say('You learned '+SPELLS[id].n+'!'+(book?' There is one more book here':''),3.5);sfx('chest')}}
  castT=Math.min(1,castT+dt/.55*TOVER.snel());if(pending&&castT>=.4){pending();pending=null}meldWolk();HERO.cf=castT<1?castT:0;HERO.sp=castT<1?castEl:sp_().el;fly(dt);
  b.style.display=wiz()?'block':'none';if(b.dataset.s!=cur){b.dataset.s=cur;b.textContent='';const t=document.createElement('small');t.textContent=sp_().btn||sp_().n;b.append(spellIcon(cur),t)}
 };
@@ -1632,9 +1632,9 @@ drawBag=function(){bag1();if(!wiz())return;
 {const c=document.createElement('style');c.textContent='.slot.opslot{border-style:dashed!important;opacity:1}.slot.opslot small{color:#b8b0a0}.slot.opslot em{display:block;font-style:normal;font-weight:bold;color:#ffd23a}';document.head.append(c)}
 const generate1=generate;
 HERO.book=v=>{if(v!==undefined)book=v;return book};HERO.noBook=()=>{book=null;hint=0};
-function placeBook(){book=null;const id=SPELLS.findIndex(d=>d.book===floorNo);if(id<0||known.includes(id))return;
+function placeBook(){book=null;const id=SPELLS.findIndex((d,i)=>d.book===floorNo&&!known.includes(i));if(id<0)return;
  const free=rooms.slice(1).filter(r=>Math.hypot(center(r.cx)-exit.x,center(r.cz)-exit.z)>1);if(!free.length)return;
- const r=free[ri(0,free.length-1)];book={id,x:center(r.x+ri(0,r.w-1)),z:center(r.z+ri(0,r.h-1))};hint=4}
+ const ver=free.filter(r=>Math.hypot(center(r.cx)-P.x,center(r.cz)-P.z)>7),kies=ver.length?ver:free,r=kies[ri(0,kies.length-1)];book={id,x:center(r.x+ri(0,r.w-1)),z:center(r.z+ri(0,r.h-1))};hint=4}
 generate=function(){bolts=[];zaps=[];fx=[];mana=100;pending=null;castT=1;const out=generate1();placeBook();return out};
 placeBook();
 

@@ -1620,15 +1620,15 @@ drawBag=function(){bag1();if(!wiz())return;
   e.onclick=()=>{if(!owned.includes(i)){if(P.gold<d.cost)return void($('hand').textContent='Not enough gold for '+d.n);P.gold-=d.cost;owned.push(i);sfx('coin')}staff=i;HERO.st=i;drawBag()};
   return e}).filter(Boolean);
  const spells=SPELLS.map((d,i)=>{const e=document.createElement('button'),have=known.includes(i);e.className='slot'+(i===cur?' on':'');
-  const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d'),px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
-  const col=['#ff8a2e','#8ad8ff','#7ae04a'][d.el];
-  if(d.book&&!have){px(3,2,10,12,'#7a2a2a');px(12,3,1,10,'#eee');px(6,5,4,6,col)}else{px(5,5,6,6,col);px(7,2,2,12,col);px(2,7,12,2,col);px(7,7,2,2,'#fff')}
-  const t=document.createElement('small');t.style.textAlign='center';t.textContent=d.n+' · '+(have?d.info:d.gold?d.gold+'g':'book, floor '+d.book);e.append(c,t);
-  e.onclick=()=>{if(!known.includes(i)){if(d.book)return void($('hand').textContent='Find the '+d.n+' book on floor '+d.book);
-     if(P.gold<d.gold)return void($('hand').textContent='Not enough gold for '+d.n);P.gold-=d.gold;known.push(i);sfx('coin')}cur=i;drawBag()};
+  /* kopen doe je in de winkel; hier kies je wat je al kent */
+  const c=spellIcon(i);if(!have){e.classList.add('opslot');c.style.filter='grayscale(.9) brightness(.45)'}
+  const t=document.createElement('small');t.style.textAlign='center';t.textContent=d.n+' · '+d.info;
+  if(!have){t.textContent='🔒 '+d.n;const w=document.createElement('em');w.textContent=d.book?'BOOK ON FLOOR '+d.book:'MAGIC SHOP '+d.gold+'g';t.append(w)}e.append(c,t);
+  e.onclick=()=>{if(!have){const w=t.querySelector('em');w.textContent=d.book?'Find the book first':'Buy it at ORVAN or a TRADER';sfx('key');return}cur=i;drawBag()};
   return e});
  $('grid').prepend(...cells,...spells);
 };
+{const c=document.createElement('style');c.textContent='.slot.opslot{border-style:dashed!important;opacity:1}.slot.opslot small{color:#b8b0a0}.slot.opslot em{display:block;font-style:normal;font-weight:bold;color:#ffd23a}';document.head.append(c)}
 const generate1=generate;
 HERO.book=v=>{if(v!==undefined)book=v;return book};HERO.noBook=()=>{book=null;hint=0};
 function placeBook(){book=null;const id=SPELLS.findIndex(d=>d.book===floorNo);if(id<0||known.includes(id))return;
@@ -1978,6 +1978,7 @@ buy:()=>HERO.wand.buy(i),equip:()=>HERO.wand.use(i)}))}
 else WEAPONS.map((w,i)=>i).filter(i=>!WEAPONS[i].chest||P.ownW.includes(i)).sort((a,b)=>tierOf(WEAPONS[a])-tierOf(WEAPONS[b])||WEAPONS[a].cost-WEAPONS[b].cost).forEach(i=>{const t=tierOf(WEAPONS[i]);gearItem('weapon',i,'TIER '+t);out[out.length-1].tier=t});
 if(HERO.i!==3)SHIELDS.forEach((s,i)=>gearItem('shield',i,'SHIELDS'));
 ARMORS.forEach((a,i)=>{if(i)gearItem('armor',i,'ARMOR')});
+if(HERO.i===3)HERO.magic.list.forEach((d,i)=>{if(d.gold)out.push({sec:'SPELLS',kind:'spreuk',i,name:d.n,info:d.info+' · '+d.cost+' mana',price:d.gold,have:HERO.magic.knows(i),on:HERO.magic.cur()===i,buy:()=>{if(!HERO.magic.knows(i))HERO.magic.learn(i)},equip:()=>HERO.magic.pick(i)})});
 VUUR.waar(out);
 const sup=(kind,name,info,price,f)=>out.push({sec:'SUPPLIES',kind,i:0,name,info,price,buy:f});
 sup('pot','Health Potion','Restores 45 health',30,()=>P.pots++);
@@ -1987,7 +1988,8 @@ sup('oil','Lamp Oil',`One refill for your lantern. You have ${P.oil}`,15,()=>P.o
 if(HERO.i!==3)sup('arrows','10 Arrows',`Ammunition for your bow. You have ${P.arrows}`,20,()=>P.arrows+=10);
 return out};
 /* welk level je nodig hebt om iets te kopen: hoe duurder, hoe hoger. Drankjes, olie, pijlen en materialen mogen altijd; wat je al hebt ook */
-const VRIJ=new Set(['pot','manafles','oil','arrows']),koopLevel=it=>!it||it.have||VRIJ.has(it.kind)||LOOT[it.kind]||it.price<100?1:Math.min(20,1+Math.round(it.price/75)),opSlot=it=>tab==='buy'&&koopLevel(it)>SKILL.me.lv;
+{const ic=icon;icon=(k,i)=>k==='spreuk'?spellIcon(i):ic(k,i)}
+const VRIJ=new Set(['spreuk','pot','manafles','oil','arrows']),koopLevel=it=>!it||it.have||VRIJ.has(it.kind)||LOOT[it.kind]||it.price<100?1:Math.min(20,1+Math.round(it.price/75)),opSlot=it=>tab==='buy'&&koopLevel(it)>SKILL.me.lv;
 drawShop=function(){$('gold').textContent=P.gold+' · Level '+SKILL.me.lv;$('say').textContent=line;
 for(const t of ['buy','sell'])$('tab-'+t).classList.toggle('on',tab===t);
 const list=wares(),g=$('wares'),d=$('detail'),top=g.scrollTop;g.textContent='';d.textContent='';picked=Math.max(0,Math.min(picked,list.length-1));
@@ -2326,7 +2328,7 @@ b.append(spellIcon(i),t,s);b.onclick=()=>{if(Date.now()-magicAt<350)return;
 if(M.knows(i)){M.pick(i);closeMagic();say('Spell: '+d.n,1.4);return}magicSel=i;drawMagic()};grid.append(b)});
 const d=M.list[magicSel],have=M.knows(magicSel),add=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;info.append(e);return e};
 info.append(spellIcon(magicSel));add('h3',d.n).style.color=SPELL_ART[magicSel][2];add('p',d.info+' · '+d.cost+' mana');
-if(!have){if(d.book)add('p','Find the book on floor '+d.book);else{const short=d.gold-P.gold,b=add('button',short>0?`NEED ${short} MORE GOLD`:`BUY · ${d.gold} gold`);b.id='mbuy';b.disabled=short>0;b.onclick=()=>{if(P.gold<d.gold)return;P.gold-=d.gold;M.learn(magicSel);sfx('coin');drawMagic()}}}
+if(!have){if(d.book)add('p','Find the book on floor '+d.book);else{add('p','🔒 Buy it at the MAGIC SHOP (Orvan) or from a trader');add('p',d.gold+' gold · you have '+P.gold)}}
 else add('p','Tap a spell to use it')}
 {const css=document.createElement('style');css.textContent=`
 #magic{position:fixed;inset:0;z-index:4;display:none;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;align-content:center;background:rgba(5,4,10,.9);padding:calc(8px + env(safe-area-inset-top)) 52px calc(8px + env(safe-area-inset-bottom)) 14px;box-sizing:border-box;overflow-y:auto;touch-action:pan-y}
@@ -9789,7 +9791,7 @@ const bag=drawBag;drawBag=function(){const eq=$('equip'),old=$('gxrow');if(old)o
  $('stats').textContent=`Health ${Math.ceil(P.hp)}/100 · Damage ${Math.round(w.min*m)}-${Math.round(w.max*m)} · Block ${w.bow?0:Math.round((w.two?.5:SHIELDS[P.shield].cut)*100)}% · Protection ${pc(1-(1-ARMORS[P.armor].cut)*(1-G.cutAll()))} · Speed +${pc(SKILL.speed()-1)} · Critical ${pc(.12+SKILL.crit())} · Gold ${P.gold}`};
 
 /* ---------- de winkel: soorten bovenaan ---------- */
-let cat='WEAPONS';window.WINKEL=c=>{cat=c;picked=0};const CATS=['WEAPONS','ELEMENTS','SHIELDS','ARMOR','HELMETS','GLOVES','BOOTS','RINGS','AMULETS','CAPES','BELTS','CLOTHES','FOOD','SUPPLIES'],byCat=()=>CATS.filter(c=>wiz()?c!=='SHIELDS':c!=='CAPES'&&c!=='BELTS');
+let cat='WEAPONS';window.WINKEL=c=>{cat=c;picked=0};const CATS=['WEAPONS','SPELLS','ELEMENTS','SHIELDS','ARMOR','HELMETS','GLOVES','BOOTS','RINGS','AMULETS','CAPES','BELTS','CLOTHES','FOOD','SUPPLIES'],byCat=()=>CATS.filter(c=>wiz()?c!=='SHIELDS':c!=='SPELLS'&&c!=='CAPES'&&c!=='BELTS');
 const full=wares;wares=function(all){const out=full();if(tab!=='buy'){for(const k of ALL)for(const i of G.my().own[k])if(i&&G.my().on[k]!==i){const it=L[k][i];out.push({kind:k,i,name:it.n,info:G.tell(k,it),price:Math.max(10,Math.floor(it.cost/2)),act:()=>{const o=G.my().own[k];o.splice(o.indexOf(i),1)}})}return out}
  for(const k of ALL)L[k].forEach((it,i)=>{if(!it||no(it))return;const g=G.my();out.push({sec:NAMES[k],kind:k,i,name:it.n,info:G.tell(k,it),price:it.cost,have:g.own[k].includes(i),on:g.on[k]===i,buy:()=>{g.own[k].push(i);g.on[k]=i},equip:()=>{g.on[k]=i}})});
  for(const it of out)if(it.kind==='weapon'){const w=WEAPONS[it.i],e=w.elem;if(e)it.info+=' · '+{fire:'burns',ice:'freezes',poison:'poisons',curse:'curses'}[e];if(w.two)it.info+=' · two hands'}
@@ -11424,7 +11426,7 @@ function toon(kijk){const top=vak.dataset.k==kies?vak.scrollTop:0;vak.dataset.k=
  if(kies==='L'){wat.textContent=LAMP.keuze(vak,()=>{klik();toon(true);drawDoll()})}
  else if(kies==='F'||kies==='B'){MAKER.SCHUIF.forEach((_,q)=>{if((q>13)===(kies==='B'))schuif(i,q)});const o=E('div','twee',vak);for(const [n,f] of [['RESET',k=>0],['RANDOM',k=>MAKER.num(Math.round((Math.random()+Math.random()-1)*4.5))]]){const b=E('button','',o,n);b.onclick=()=>{b.blur();klik();MAKER.SCHUIF.forEach((_,q)=>{if((q>13)===(kies==='B'))ACC.set(i,MAKER.S0+q,f(q))});opnieuw()}}wat.textContent=kies==='F'?'Drag the sliders to shape your face.':'Tall, small, thin or strong: you choose.'}
  else if(kies==='P'){MAKER.PRE.forEach(([n,d])=>{const b=E('button','',vak);b.title=n;b.setAttribute('aria-label',n);const c=E('canvas','',b);c.width=c.height=128;E('em','',b,n);b.onclick=()=>{b.blur();klik();MAKER.zet(i,MAKER.naar(d,ACC.of(i)));opnieuw()};rijtje.push([c,'P',MAKER.naar(d,0,ACC.of(i)[ACC.VR]),i])});kn('RANDOM',()=>{MAKER.toeval(i);opnieuw()},'Random hero');kn('RESET',()=>{MAKER.zet(i,MAKER.naar({},ACC.of(i)));opnieuw()},'Back to the normal look');wat.textContent='Start with a face, then change everything.'}
- else{const cel=(n,naam)=>{if(kies===2&&BAARDEN.test(naam)&&a[2]!==n)return;const b=E('button',a[kies]===n?'aan':'',vak,n?'':kies>3&&kies!==ACC.RK?'OWN':'NONE');const op_=ACC.slot(kies,n);b.setAttribute('aria-label',naam+(op_?', locked':''));b.title=naam;if(kies===MODE.PK&&n&&!op_)b.style.borderColor=KLEED.kleur(n-1);if(op_){b.classList.add('op');E('i','',b,'\uD83D\uDD12')}b.onclick=()=>{b.blur();if(op_){wat.textContent=MODE.zeg(naam,op_)+(kies===MODE.PK?(op_==='FIND'?'. Or buy it at the trader':'. Or find it in a chest, or buy it'):'');try{sfx('denied')}catch(_){}return}ACC.set(i,kies,n);if(n&&(kies===MODE.PK||kies===MODE.PC))for(let q=0;q<5;q++)if(ACC.of(i)[LOS.K+q])ACC.set(i,LOS.K+q,0);klik();toon(false);drawDoll()};if(n){const c=E('canvas','',b);c.width=c.height=96;rijtje.push([c,kies,n,i])}};
+ else{const cel=(n,naam)=>{if(kies===2&&BAARDEN.test(naam)&&a[2]!==n)return;const b=E('button',a[kies]===n?'aan':'',vak,n?'':kies>3&&kies!==ACC.RK?'OWN':'NONE');const op_=ACC.slot(kies,n);b.setAttribute('aria-label',naam+(op_?', locked':''));b.title=naam;if(kies===MODE.PK&&n&&!op_)b.style.borderColor=KLEED.kleur(n-1);if(op_){b.classList.add('op');E('i','',b,'\uD83D\uDD12')}b.onclick=()=>{b.blur();if(op_){wat.textContent=MODE.zeg(naam,op_)+(kies===MODE.PK?(op_==='FIND'?'. Or buy it at the trader':'. Or find it in a chest, or buy it'):'');try{sfx('key')}catch(_){}return}ACC.set(i,kies,n);if(n&&(kies===MODE.PK||kies===MODE.PC))for(let q=0;q<5;q++)if(ACC.of(i)[LOS.K+q])ACC.set(i,LOS.K+q,0);klik();toon(false);drawDoll()};if(n){const c=E('canvas','',b);c.width=c.height=96;rijtje.push([c,kies,n,i])}};
  LOS.kleuren(vak,i,kies,()=>{klik();toon(false);drawDoll()});cel(0,'NONE');ACC.L[kies].forEach(([naam],n)=>{if(!(kies===ACC.RK&&!n)&&MODE.mag(kies,n+1,i))cel(n+1,naam)});
  wat.textContent=LOS.is(kies)?LOS.zeg(kies,a):(kies===4||kies===5)&&(GEAR.look().head&&!mk||a[1])?'Your hat or helmet hides some of your hair':kies===MODE.PC&&!a[MODE.PK]?'Pick an OUTFIT first':kies===MODE.PK&&!a[kies]?'Clothes have stats! Find or buy them again for a higher tier.':kies===10&&!a[9]?'Pick a BEARD STYLE first':kies===ACC.RK&&a[kies]&&ROKEN.dicht(a)?'Your mask covers your mouth. Take it off first':kies===ACC.RK&&a[kies]===5&&ROKEN.vol(mk?null:GEAR.look())?ACC.L[kies][a[kies]-1][0]+'. You need an empty left hand to hold it':a[kies]?(kies===MODE.PK?KLEED.uitleg(a[kies]-1):ACC.L[kies][a[kies]-1][0]):kies>3&&kies!==ACC.RK?'YOUR OWN LOOK. Pick another one!':'FREE. Pick one!'}
  if(kijk){snel=0;draai=kies===3||kies==='L'&&LAMP.rug?2.75:kies===ACC.RK?.5:.3;dicht=kies===ACC.RK?.5:kies===3||kies==='B'||kies==='L'||kies>=MODE.PK?0:1;gez.textContent=dicht?'BODY':'FACE'}}
@@ -14819,7 +14821,7 @@ let stg_=0,lu_=0,om_=0;const steig=()=>{if(!stg_)return 0;const t=stg_;return Ma
 {const j=jump;jump=function(){if(rijd&&op>=1&&mij()&&mij().d&&state==='play'&&!EXTRA.intro){if(stg_)return;if(vaart<.7&&!(P.y>.02)&&Math.hypot(joy.x,joy.y)<.3){stg_=.001;roep(mij());return}}return j()}}
 const luchtTik=dt=>{if(stg_){stg_+=dt;if(stg_>1.75||!rijd)stg_=0}const l=rijd&&(P.y||0)>.05;lu_+=((l?1:0)-lu_)*Math.min(1,dt*(l?14:9));om_+=((l?Math.max(-1,Math.min(1,(EXTRA.vy||0)/3)):0)-om_)*Math.min(1,dt*12)};
 const GAL=()=>{const v=3.4*snelheid(mij(),st().m[mij().k]);return Math.max(1.08,Math.min(1.42,10.5/v))},gang=()=>{const s=Math.min(1,vaart/6),z=(a,b)=>{const q=Math.max(0,Math.min(1,(s-a)/b));return q*q*(3-2*q)};return{lp:z(0,.2),dr:z(.62,.14),ga:z(.84,.14)}};
-function spoor(){if(!rijd||state!=='play')return;if(moe||adem_<.12){if(tand<3){tand=3;flik=0;return sfx('teugel')}sfx('denied');say('Your animal is tired. Go slow for a moment',1.6);return}tand=Math.min(4,tand+1);gal=tand===4;flik=0;sfx('teugel')}
+function spoor(){if(!rijd||state!=='play')return;if(moe||adem_<.12){if(tand<3){tand=3;flik=0;return sfx('teugel')}sfx('key');say('Your animal is tired. Go slow for a moment',1.6);return}tand=Math.min(4,tand+1);gal=tand===4;flik=0;sfx('teugel')}
 SFX.teugel=()=>{noise(1500,3800,.07,.2,'bandpass',1.6,0,.15,.004);noise(2600,900,.05,.32,'bandpass',1.2,.09,.2,.002);tone(190,120,.06,.09,'triangle',.09,.1,.002)};
 {const d0=dodge;dodge=function(){return rijd?spoor():d0()}}
 function stuur(dt,upd){if(!rijd||state!=='play'||!mij()){rv=0;gal=false;return upd(dt)}
@@ -15061,14 +15063,14 @@ const D={
  hugo:{t:'HUNTING SHOP',z:'Bows and arrows. And I pay very well for hide, fur and antlers!',s:['arrows','bow'],g:['hide','feather'],v:LEER,m:1.6},
  willa:{t:'HUNTING SHOP',z:'Bring me hide and fur. I pay more than the trader.',s:['arrows','bow'],g:['hide','feather','fur'],v:LEER,m:1.6},
  grum:{t:'ORE SHOP',z:'Ore! Coal! Shiny stones! I buy them and I sell them.',g:['coal','stone','copper','iron','mithril','gem','emerald','sapphire','diamond'],v:STEEN,m:1.35},
- orvan:{t:'MAGIC SHOP',z:'Rings, amulets and staffs. Touch nothing with wet hands.',s:['staff','RINGS','AMULETS'],g:['amethyst','moonstone','onyx']},
+ orvan:{t:'MAGIC SHOP',z:'Spells, staffs, rings and amulets. Touch nothing with wet hands.',s:['SPELLS','staff','RINGS','AMULETS'],g:['amethyst','moonstone','onyx']},
  lily:{t:'GUILD SHOP',z:'Clothes and gear for real adventurers.',s:['CLOTHES','CAPES','BELTS','pot','manafles','arrows']},
  nib:{t:'GADGET SHOP',z:'Gloves! Boots! Bolts! Most of it does not explode.',s:['oil','arrows','GLOVES','BOOTS','BELTS'],g:['coal','copper','iron']},
  vix:{t:'SECRET SHOP',z:'Psst... do not ask where I found this.',s:['CLOTHES','CAPES','RINGS'],g:['tigereye','fireopal','dragonclaw']}};
 const SMID=['WEAPONS','SHIELDS','ARMOR','HELMETS','GLOVES','BOOTS'];
 let W=null,binnen=false,alles=false;
 const dag=()=>{const d=new Date();return d.getFullYear()*400+d.getMonth()*32+d.getDate()},kans=(s,z=0)=>{let h=2166136261^dag()*7919^z;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>13;h=Math.imul(h,1540483477);return((h^h>>>15)>>>0)/4294967296};
-const soort=it=>it.tier?'WEAPONS':it.sec,smid=()=>!W&&merchant&&merchant.smid,spul=it=>['SUPPLIES','ELEMENTS','MATERIALS','FOOD'].includes(it.sec);
+const soort=it=>it.tier?'WEAPONS':it.sec,smid=()=>!W&&merchant&&merchant.smid,spul=it=>['SPELLS','SUPPLIES','ELEMENTS','MATERIALS','FOOD'].includes(it.sec);
 /* zonder de smid ernaast: een andere winkel in hetzelfde dal mag zijn spullen niet lenen */
 const los=f=>{if(!W)return f();const m=merchant;merchant=m?{...m,smid:false}:null;try{return f()}finally{merchant=m}};
 /* wat er vandaag ligt: de goedkoopste drie blijven, van de rest een deel */
@@ -15078,7 +15080,7 @@ const los_=k=>({sec:'GOODS',kind:k,i:0,name:LOOT[k].n,info:(LOOT[k].mat?'For mak
 const past=(d,it)=>(d.s||[]).some(s=>s==='bow'?it.kind==='weapon'&&!!WEAPONS[it.i].bow:s==='staff'?it.kind==='staff'||HERO.i!==3&&false:s===it.kind||s===it.sec)||it.sec==='FOOD'&&(d.e||[]).includes(it.kind);
 const w0=wares;wares=function(a){
  if(tab!=='buy'){const L=los(()=>w0(a)),d=W&&D[W];if(d&&d.v)for(const it of L)if(d.v.includes(it.kind)){it.price=Math.round(it.price*d.m);it.info='I pay '+Math.round((d.m-1)*100)+'% more for this!'}return L}
- if(W){if(a===true&&!alles)return los(()=>w0(true));const d=D[W];return[...vandaag(los(()=>w0(true)).filter(it=>past(d,it)),W==='hugo'||W==='willa'?.6:.42,W),...(d.g||[]).filter(k=>LOOT[k]&&(k==='hide'||k==='coal'||k==='iron'||k==='copper'||kans(W+k)<.7)).map(los_)]}
+ if(W){if(a===true&&!alles)return los(()=>w0(true));const d=D[W];return[...vandaag(los(()=>w0(true)).filter(it=>past(d,it)),W==='hugo'||W==='willa'?.6:.42,W).sort((a,b)=>(b.sec==='SPELLS')-(a.sec==='SPELLS')),...(d.g||[]).filter(k=>LOOT[k]&&(k==='hide'||k==='coal'||k==='iron'||k==='copper'||kans(W+k)<.7)).map(los_)]}
  const L=w0(a);if(a===true||state!=='shop')return L;return smid()?L:vandaag(L,.42,'koop')};
 const dr0=drawShop;drawShop=function(){const klein=tab==='buy'&&W;los(dr0);const bar=$('cats');if(bar){if(klein)bar.style.display='none';else if(tab==='buy'&&smid()){for(const b of bar.children)b.hidden=!SMID.concat('STAFFS',P.up&&P.up.gratis?[]:['ELEMENTS']).includes(b.textContent)}}
  $('shop').classList.toggle('acties',tab==='buy');const L=[...$('wares').querySelectorAll('.slot:not(:disabled)')];if(tab==='buy'&&(W||!smid())){const l=wares();l.forEach((it,n)=>{if(it.actie&&L[n])L[n].classList.add('actie')})}

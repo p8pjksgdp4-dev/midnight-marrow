@@ -5400,7 +5400,8 @@ function pas(me){if(maat(me)<3900)return;if(me.e){const q=others().map(p=>p.pres
 function send(now){
  if(!on||!room)return;const t=performance.now();if(!now&&t-lastSend<(window.WEBROOM?42:90))return;lastSend=t;
  const r=v=>Math.round(v*100)/100;
- const me={ts:Math.round(t),co:mode,seed,f:floorNo,play:state==='play',pz:!TUTOR.cut&&!/^(play|menu|dead|win|cut|reis|intro)$/.test(state)?1:0,x:r(P.x),z:r(P.z),y:r(EMOTE.yaw()),em:EMOTE.pak(),wy:WAY.pak(),sw:P.swing>0,m:HERO.i,st:HERO.st|0,cf:r(HERO.cf||0),sp:HERO.sp|0,bk:P.block?1:0,hk:SLUIP.aan?1:0,gr:WEAPONS[P.weapon].bow?(SKILL.rank('multi')?1+SKILL.rank('multi'):0):GREEP.on?1:0,pt:r(P.pitch),j:r(P.y||0),...STAL.pak(),an:PALS.count,cb:P.combo|0,hp:Math.round(P.hp),dg:EXTRA.dash>0?1:0,dd:state==='dead'?1:0,n:name,rk:GILDE.rang(),lv:SKILL.me.lv,kl:SKILL.me.kills,bf:SKILL.me.best,hs:HOUSE.plek,nw:HOUSE.bare||EMOTE.on?1:0,cu:TUTOR.cut?1:0,su:HOUSE.seat||STAL.aan?1:0,gx:Object.values(GEAR.look()),ax:ACC.of(HERO.i),lp:LAMP.nu(),wt:WALKIE.has?1:0,mc:PRAAT.on?2:1,tk:PRAAT.praat?1:0,rd:WALKIE.on?1:0,rm:mode==='host'&&HOUSE.on?HOUSE.pack():null,
+ const BED=HOUSE.slaap;
+ const me={ts:Math.round(t),co:mode,seed,f:floorNo,play:state==='play',pz:!TUTOR.cut&&!/^(play|menu|dead|win|cut|reis|intro)$/.test(state)?1:0,x:r(BED?BED.x:P.x),z:r(BED?BED.z:P.z),y:r(BED?BED.y:EMOTE.yaw()),em:BED?[16,BED.n]:EMOTE.pak(),wy:WAY.pak(),sw:P.swing>0,m:HERO.i,st:HERO.st|0,cf:r(HERO.cf||0),sp:HERO.sp|0,bk:P.block?1:0,hk:SLUIP.aan?1:0,gr:WEAPONS[P.weapon].bow?(SKILL.rank('multi')?1+SKILL.rank('multi'):0):GREEP.on?1:0,pt:r(P.pitch),j:r(P.y||0),...STAL.pak(),an:PALS.count,cb:P.combo|0,hp:Math.round(P.hp),dg:EXTRA.dash>0?1:0,dd:state==='dead'?1:0,n:name,rk:GILDE.rang(),lv:SKILL.me.lv,kl:SKILL.me.kills,bf:SKILL.me.best,hs:HOUSE.plek,nw:HOUSE.bare||EMOTE.on||BED?1:0,cu:TUTOR.cut?1:0,su:HOUSE.seat||STAL.aan?1:0,gx:Object.values(GEAR.look()),ax:ACC.of(HERO.i),lp:LAMP.nu(),wt:WALKIE.has?1:0,mc:PRAAT.on?2:1,tk:PRAAT.praat?1:0,rd:WALKIE.on?1:0,rm:mode==='host'&&HOUSE.on?HOUSE.pack():null,
   d:doors.map((d,i)=>d.opening?i:-1).filter(i=>i>=0),
   e:mode==='host'&&!HOUSE.on?enemies.map(mini):null,...LEI.pak(),ac:actie(),x2:mode==='host'?SECOND.last():null,c:CHAT.last()};
  pas(me);room.presence(me).catch(e=>{if(!COOP.fout)console.warn('samen spelen',e);COOP.fout=String(e&&e.code||e)});
@@ -5483,7 +5484,7 @@ drawHud=function(M){hud0(M);if(!on)return;
  const t=(s,x,y,px,c,g='center',a=1)=>{ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,a));ctx.font=`bold ${px}px ui-monospace,Menlo,monospace`;ctx.textAlign=g;ctx.lineJoin='round';ctx.lineWidth=px*.25;ctx.strokeStyle='#000';ctx.strokeText(s,x,y);ctx.fillStyle=c;ctx.fillText(s,x,y);ctx.restore()};
  const now=performance.now(),st=l=>'★'.repeat(SKILL.stars(l))+'☆'.repeat(5-SKILL.stars(l)),lv=q=>int(q.lv,1,60);
  if(state==='play'&&!EXTRA.intro){
-  for(const p of others()){const q=p.presence;if(q.f!==floorNo||!q.play&&!q.pz||q.seed!==seed||(q.hs|0)!==HOUSE.plek)continue;const A=PALS.at(p),v=project(M,A.x,(q.su?q.ry?2.05:1.95:2.4)+A.jy+(A.rijh||0),A.z);if(!v||v[2]>16||!sees(P.x,P.z,q.x,q.z))continue;const px=Math.max(10,Math.min(18,60/v[2]));t(nameOf(q)+(q.play?'':' (IN MENU)'),v[0],v[1]-px,px,'#fff');t(GILDE.naam(q.rk)+'LV '+lv(q)+' '+st(lv(q)),v[0],v[1],px*.75,'#ffd23a')}
+  for(const p of others()){const q=p.presence;if(q.f!==floorNo||!q.play&&!q.pz||q.seed!==seed||(q.hs|0)!==HOUSE.plek)continue;const A=PALS.at(p),v=project(M,A.x,(q.su?q.ry?2.05:1.95:2.4)+A.jy+(A.rijh||0),A.z);if(!v||v[2]>16||!sees(P.x,P.z,q.x,q.z))continue;const px=Math.max(10,Math.min(18,60/v[2]));if(Array.isArray(q.em)&&q.em[0]===16)for(let i=0;i<3;i++){const u=(now/2600+i/3)%1;t('z',v[0]+px*(1.2+u*2.2+Math.sin(u*9)*.3),v[1]+px*(3.2-u*3.4),px*(.9+u*1.1),'#9fc4ff','center',Math.min(1,u*5,(1-u)*3))}t(nameOf(q)+(q.play?'':' (IN MENU)'),v[0],v[1]-px,px,'#fff');t(GILDE.naam(q.rk)+'LV '+lv(q)+' '+st(lv(q)),v[0],v[1],px*.75,'#ffd23a')}
   if(HOUSE.plek===1&&!HOUSE.deco){const all=[{n:name+' (you)',m:HERO.i,lv:SKILL.me.lv,kl:SKILL.me.kills,bf:SKILL.me.best},...others().slice(0,5).map(p=>({...p.presence,n:nameOf(p.presence)}))],wide=W>=700,bw=Math.min(330,W-24),x=(W-bw)/2,y=wide?safeTop+8:safeTop+232,rh=34;
    ctx.save();ctx.fillStyle='rgba(12,8,4,.78)';ctx.fillRect(x,y,bw,22+all.length*rh+(all.length<2?34:0));ctx.strokeStyle='#c9993a';ctx.lineWidth=2;ctx.strokeRect(x,y,bw,22+all.length*rh+(all.length<2?34:0));ctx.restore();t('PLAYERS '+all.length,x+bw/2,y+16,12,'#ffd23a');
    all.forEach((q,i)=>{const Y=y+34+i*rh,l=lv(q);t(q.n,x+10,Y,13,i?'#8fe04a':'#fff','left');t(st(l),x+bw-10,Y,13,'#ffd23a','right');t(`${HERO.names[int(q.m,0,4)]} · LV ${l} · Best floor ${int(q.bf,1,FLOORS)} · ${int(q.kl,0,1e9)} kills`,x+10,Y+14,10,'#d8cfb4','left')});
@@ -8564,7 +8565,7 @@ return F})();
 const HOUSE=(()=>{
 const HX=center(5.5),HZ=center(20.5),KEY='krocht-huis',{makeMap,cutscene}=TUTOR;
 const w=(x,z)=>[HX+x,HZ+z];
-let on=false,out=0,melding='',deco=null,seat=null,sleep=0,food=4,intro=0,fed=0,note_=0,back=null,mode='';
+let on=false,out=0,melding='',deco=null,seat=null,sleep=0,slaapN=0,bedP=null,food=4,intro=0,fed=0,note_=0,back=null,mode='';
 const fresh=()=>({w:[],s:[],a:[],loot:{},pots:0,oil:0,arrows:0,gold:0});
 let ST=fresh();
 const leesK=()=>{ST=fresh();try{const d=JSON.parse(VAK.get(KEY));if(d&&typeof d==='object'){const n=v=>Math.max(0,Math.floor(+v||0)),l=(a,k)=>Array.isArray(a)?a.filter(i=>Number.isInteger(i)&&i>=0&&i<k):[];ST={w:l(d.w,WEAPONS.length),s:l(d.s,SHIELDS.length),a:l(d.a,ARMORS.length),g:Object.fromEntries(GEAR.SLOTS.map(k=>[k,l(d.g&&d.g[k],GEAR.L[k].length).filter(i=>i>0)])),loot:{},pots:n(d.pots),oil:n(d.oil),arrows:n(d.arrows),gold:n(d.gold)};for(const k in LOOT)ST.loot[k]=n(d.loot&&d.loot[k])}}catch(_){}};leesK();VAK.bij(leesK);
@@ -8637,13 +8638,14 @@ function enter(achter){on=true;out=0;deco=null;if(!guest())ruimop();room();seat=
 /* de trap na een baas */
 function visit(){P.key=false;floorNo++;P.hp=Math.min(100,P.hp+30);P.pots++;P.loot.manafles=(P.loot.manafles||0)+1;enter();JOURNEY.put();return true}
 function stand(){if(!seat)return;seat=null;P.y=0;[P.x,P.z]=back}
+/* met een vriend erbij slaap je wat langer, dan kan hij het ook zien */const lang=()=>COOP.live()?6:3;
 function use_(){const s=spot();if(!s)return;
  if(seat){if(s.k==='table'&&food>0){food--;ETEN.toon(['meat','bread','apple','cheese'][food]);P.hp=Math.min(100,P.hp+15);sfx('tafel');if(!food){fed=90;say('Well fed! You heal slowly for 90 seconds in the dungeon',3.5);sfx('coin')}else say('Yummy! +15 health',1.2)}else stand();return}
  if(s.k==='door')return leave();
  if(s.k==='achter')return WERELD.ga(0,'huis');
  if(s.k==='anvil')return SMID.open();
  if(s.k==='deco')return act();
- if(s.k==='bed'){sleep=.001;sfx('slaap');return}
+ if(s.k==='bed'){sleep=.001;slaapN++;/* ligt je vriend er al in, dan schuif je op */const o=s.o,z=o?(n=>at(o,n,.62)):null,vr=COOP.live()?COOP.others().filter(p=>Array.isArray(p.presence.em)&&p.presence.em[0]===16):[];if(z){let b=z(0);for(const n of [0,.36,-.36]){const[a,c]=w(...z(n));if(!vr.some(p=>Math.hypot(p.presence.x-a,p.presence.z-c)<(n?.3:.9))){b=z(n);break}}const[x,y]=w(...b);bedP={x,z:y,y:Math.PI-ang(o.r),n:slaapN}}else bedP=null;sfx('slaap');return}
  if(s.k==='store')return openStore();
  if(s.k==='books'||/^kast\d/.test(s.k))return BOEK.open();
  if(s.k==='skill')return SKILL.show();
@@ -8657,7 +8659,7 @@ const new0=newGame;newGame=function(...a){fed=0;return new0(...a)};
 let bar_=0,nn=0;
 const upd=update;update=function(dt){
  if(!on){const f=P.fuel;upd(dt);if(out)P.fuel=f;if(fed>0&&state==='play'){fed-=dt;P.hp=Math.min(100,P.hp+dt*.6)}return}
- if(sleep){sleep+=dt;time+=dt;if(sleep>1.4&&P.hp<100)P.hp=100;if(sleep>3){sleep=0;WERELD.morgen();say('Good morning! You are fully healed',3)}return}
+ if(sleep){sleep+=dt;time+=dt;if(sleep>1.4&&P.hp<100)P.hp=100;if(sleep>lang()){sleep=0;bedP=null;WERELD.morgen();say('Good morning! You are fully healed',3)}return}
  if(seat&&(Math.hypot(joy.x,joy.y)>.4||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD))stand();
  if(guest()){const h=COOP.host(),s=h&&h.presence.rm;if(typeof s==='string'&&s!==code){const q=unpack(s);code=s;if(q){FRIEND=q;/* het huis van je vriend kan groter of kleiner zijn: dan ook andere muren */const m=M_();if(MAAT_!==m)room();else look();los_()}}}else if(FRIEND&&!COOP.live()){FRIEND=null;code='';if(MAAT_!==M_())room();else look();los_()}
  if(!seat&&!deco&&solid(P.x,P.z,.3,null)){if((klem_+=dt)>.4){klem_=0;los_()}}else klem_=0;
@@ -8797,10 +8799,10 @@ const hud=drawHud;drawHud=function(M){hud(M);bars();
  const T_=(s,y,px,c,al=1,x=W/2,g='center')=>{ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,al));ctx.textAlign=g;ctx.font=`bold ${px}px ui-monospace,Menlo,monospace`;ctx.lineJoin='round';ctx.lineWidth=px*.25;ctx.strokeStyle='#000';ctx.strokeText(s,x,y);ctx.fillStyle=c;ctx.fillText(s,x,y);ctx.restore()};
  if(!on){if(fed>0&&state==='play')T_('WELL FED '+Math.ceil(fed)+'s',safeTop+(W>Hh?84:228),12,'#8fe04a',1,12,'left');return}
  if(state!=='play')return;
- if(sleep){ctx.fillStyle=`rgba(0,0,8,${Math.min(1,sleep*1.4,(3-sleep)*1.6)})`;ctx.fillRect(0,0,W,Hh);T_('Z'+'z'.repeat(1+Math.floor(sleep*2)%3),Hh*.5,34,'#9fc4ff',Math.min(1,sleep*2-.6,(3-sleep)*2));return}
+ if(sleep){ctx.fillStyle=`rgba(0,0,8,${Math.min(1,sleep*1.4,(lang()-sleep)*1.6)})`;ctx.fillRect(0,0,W,Hh);T_('Z'+'z'.repeat(1+Math.floor(sleep*2)%3),Hh*.5,34,'#9fc4ff',Math.min(1,sleep*2-.6,(lang()-sleep)*2));return}
  if(intro>0){if(intro>3){ctx.fillStyle=`rgba(0,0,0,${intro-3})`;ctx.fillRect(0,0,W,Hh)}const b=Math.max(18,Math.min(32,W/22)),a=Math.min(1,intro,(4-intro)*1.5);T_('HOME SWEET HOME',Hh*.36,b,'#ffd23a',a);T_('Rest, eat and store your loot. The door leads back.',Hh*.36+b*.9,Math.max(10,b*.42),'#f4f0dc',a)}
  const s=spot();if(deco){const g=deco.hold?FURNI[deco.hold.i].n:(q=>q?def(q).n:'')(target());if(g)T_(g,Hh*.6,15,'#ffd23a')}else if(s)T_((touch?'Tap right side: ':'['+(window.useKey||'E')+'] ')+label(s),Hh*.62,15,'#fff')};
-return{get bare(){return empty()},holster,visit,enter,wek,leave,near:spot,use:use_,get on(){return on||out>0},get plek(){return on?1:out},naar(k){setDeco(null);seat=null;on=k===1;out=k>1?k:0;bars()},GROOT,groei,get lv(){return R_().lv||0},get seat(){return!!seat},get deco(){return deco},get room(){return MINE},pack,unpack,free,ghost,act,toggle,openCat,keep,feed:v=>fed=Math.max(0,Math.min(90,+v||0)),get fed(){return fed},get ST(){return ST},closeStore}})();
+return{get bare(){return empty()},holster,visit,enter,wek,leave,near:spot,use:use_,get on(){return on||out>0},get plek(){return on?1:out},naar(k){setDeco(null);seat=null;on=k===1;out=k>1?k:0;bars()},GROOT,groei,get lv(){return R_().lv||0},get seat(){return!!seat},get slaap(){return on&&sleep?bedP:null},get deco(){return deco},get room(){return MINE},pack,unpack,free,ghost,act,toggle,openCat,keep,feed:v=>fed=Math.max(0,Math.min(90,+v||0)),get fed(){return fed},get ST(){return ST},closeStore}})();
 
 </script>
 <script>/* skills.js */
@@ -15755,7 +15757,8 @@ function pas(A,m,id,t,k,o){const e=EM[id];if(!e||k<=0)return m;if(e[3]){HERO.roo
  for(const n of ['ln','tw','hy','hp','rl'])A[n]=mix(A[n]||0,p[n]||0,k);A.drop=mix(A.drop||0,p.drop||0,k);A.sx=(A.sx||0)*(1-k);A.houd=null;A.wr=A.wz=0;A.guard=Math.max(A.guard||0,k);if(p.mouth!=null)A.mouth=Math.max(A.mouth||0,p.mouth*k);if(p.blink)A.blink=1;
  if(p.lig){A.skirt=0;A.cape=(A.cape||0)*(1-k)}else if(p.zit)A.skirt=mix(A.skirt||0,-1.1,k);
  if(p.traan&&o)for(let i=0;i<8;i++){const u=(t*1.3+i*.29)%1,s=i&1?1:-1;box(o,tr(m,s*(.1+u*.1),1.36-u*1.3*u-u*.1,.34+u*.12),.035,.055,.035,T.cyan,.5)}
- if(p.draai)m=ry(m,p.draai);if(p.op)m=tr(m,0,p.op*k,0);if(p.lig)m=rx(tr(m,0,.18*k,0),-1.52*k);return m}
+ if(p.draai)m=ry(m,p.draai);if(p.op)m=tr(m,0,p.op*k,0);if(p.lig)m=rx(tr(m,0,.18*k,0),-1.52*k);
+ /* deken over je heen, hij gaat op en neer met je adem */if(p.deken&&o&&k>.6){const a=S_(t*1.5)*.012;box(o,tr(m,0,.52,.15+a),.86,1.24,.42,T.blue);box(o,tr(m,0,1.16,.155+a),.88,.14,.43,T.white,.12)}return m}
 const geluid=(id,t,v,d)=>{/* klappen hoor je */if(id===7&&v>.03&&ac&&soundOn){const a=Math.floor(t*9/PI),b=Math.floor((t-d)*9/PI);if(a!==b)noise(1500+Math.random()*500,900,.05,.3*v,'bandpass',1.2,0,.25,.002)}};
 /* ---------- je vriend ---------- */
 const V=new Map();
@@ -15804,6 +15807,8 @@ function toon(){if(open)return sluit();if(!mag())return;open=true;for(const k in
 function sluit(){if(!open)return;open=false;el.style.display='none';if(document.body.classList.contains('pc')&&state==='play'&&document.pointerLockElement!==hud)try{const r=hud.requestPointerLock();r&&r.catch(()=>{})}catch(_){}}
 tik(btn,toon);addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Emote'){if(!CHAT.open)toon()}else if(open&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();sluit()}},true);
 setInterval(()=>{const v=mag()&&!CHAT.open;btn.style.display=v?'block':'none';if(open&&!v)sluit();const n=document.body.classList.contains('pc')?'['+(window.keyName?keyName('emote'):'U')+'] EMOTE':'EMOTE';if(btn.textContent!==n)btn.textContent=n},150);
+/* slapen in bed: staat niet in het wiel, dit doe je met een echt bed */
+EM[16]=['SLEEP',0,t=>{const a=S_(t*1.5);return{R:[-.5-a*.03,.42,1.35,0],L:[-.12,-.06,.2,.06],leg:[[-.05,-.04,.1,0],[-.12,.06,.26,.04]],hp:.16+a*.03,hy:.32,lig:1,blink:1,mouth:.05+Math.max(0,a)*.12,op:.52,deken:1}}];
 return{EM,doe,stop,toon,vriend,pas,ruim,yaw:()=>q?q.yaw:P.yaw,pak:()=>q?[q.id,q.n]:0,get on(){return!!q},get id(){return q?q.id:0},get open(){return open}}})();
 /* ---------- jezelf van achteren zien (3e persoon) ----------
    Knop VIEW. Je eigen held wordt getekend zoals je vrienden hem zien: lopen, slaan, blokken, rijden, je dier op je arm. */

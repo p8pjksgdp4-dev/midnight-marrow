@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voer het monstertje</title>
+<meta name="claude:search" content="A simple Dutch browser game: tap the food on a moving belt to feed a round purple cartoon monster, which gets rounder with every bite. Avoid the stinky socks and fill it up before the time runs out.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;min-height:480px;display:flex;flex-direction:column;overflow:hidden;color-scheme:light;background:#ffc93c;color:#3a1747;font:600 17px/1.4 "Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+header{padding:12px 16px 0;width:100%;max-width:700px;margin:auto;flex:none}
+h1{margin:0;font-size:32px;line-height:1.05;font-weight:800}
+.row{display:flex;justify-content:space-between}
+.bar{height:16px;border-radius:9px;background:#fff;overflow:hidden}
+#fill{height:100%;width:0;background:#e8436b;transition:width .25s}
+#stage{flex:1;min-height:0;width:100%;background:radial-gradient(ellipse 75% 22% at 50% 100%,#f09a2a 99%,transparent)}
+#belt{position:relative;flex:none;height:128px;background:#3a1747;overflow:hidden;touch-action:manipulation}
+#belt::after{content:"";position:absolute;inset:auto 0 0;height:16px;background:repeating-linear-gradient(90deg,#7a4a8c 0 24px,#5b2f6c 24px 48px)}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:-4px}
+.food{position:absolute;left:0;top:10px;width:96px;height:96px;padding:6px;border:0;background:none}
+.food svg,.fly svg{width:100%;height:100%;display:block;pointer-events:none}
+.fly{position:fixed;width:84px;height:84px;pointer-events:none;z-index:2}
+#panel{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding:20px;background:#3a1747b8}
+#panel[hidden]{display:none}
+#panel div{background:#fff;border-radius:24px;padding:24px;max-width:360px;text-align:center}
+#panel h2{margin:0;font-size:32px;line-height:1.1}
+#go{border:0;border-radius:16px;background:#e8436b;color:#fff;font-size:22px;font-weight:800;padding:10px 32px;background:#c92a53}
+</style></head><body>
+<header><h1>Voer het monstertje</h1>
+<div class="row"><span id="bites">0 van 25 happen</span><span id="time">60 seconden</span></div>
+<div class="bar"><div id="fill"></div></div></header>
+<svg id="stage" viewBox="0 0 400 400" role="img" aria-label="Een rond paars monstertje">
+<g id="mon">
+<g id="feet" fill="#5a2a86"><ellipse id="f1" cy="376" rx="30" ry="14"/><ellipse id="f2" cy="376" rx="30" ry="14"/></g>
+<g stroke="#7b3fb5" stroke-width="20" stroke-linecap="round"><path id="a1"/><path id="a2"/></g>
+<ellipse id="body" cx="200" fill="#8e4fd0"/><ellipse id="belly" cx="200" fill="#d9b8f5"/>
+<g id="head"><path d="M148 62 132 14 174 42zM252 62 268 14 226 42z" fill="#ffe9b0"/>
+<ellipse cx="200" cy="94" rx="76" ry="64" fill="#8e4fd0"/>
+<circle cx="172" cy="74" r="20" fill="#fff"/><circle cx="228" cy="74" r="20" fill="#fff"/>
+<circle cx="172" cy="78" r="9" fill="#3a1747"/><circle cx="228" cy="78" r="9" fill="#3a1747"/>
+<ellipse id="mouth" cx="200" cy="122" rx="28" ry="6" fill="#3a1747"/><path d="M182 117h12l-6 11z" fill="#fff"/></g></g></svg>
+<div id="belt"></div>
+<div id="panel"><div><h2 id="pt">Hij heeft honger!</h2><p id="pp">Tik op het eten op de band. Elke hap maakt hem ronder. Pas op voor de stinksokken!</p><button id="go">Start</button></div></div>
+<script>{
+const $=i=>document.getElementById(i),GOAL=25,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const art=[
+'<circle cx="50" cy="56" r="34" fill="#e53935"/><path d="M50 26q0-14 12-18" stroke="#6d4120" stroke-width="6" fill="none"/><ellipse cx="68" cy="17" rx="13" ry="7" fill="#5cb83c"/>',
+'<path d="M10 28 90 28 50 94z" fill="#ffd54f"/><rect x="6" y="16" width="88" height="17" rx="8" fill="#c9782f"/><g fill="#e53935"><circle cx="36" cy="46" r="8"/><circle cx="62" cy="46" r="8"/><circle cx="50" cy="68" r="8"/></g>',
+'<circle cx="50" cy="50" r="40" fill="#d9954a"/><circle cx="50" cy="50" r="33" fill="#ff8fb8"/><circle cx="50" cy="50" r="13" fill="#3a1747"/><path d="M30 34l8 6M68 30l-6 8M26 60l9-3M70 66l-7-6M48 76l5-7" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+'<path d="M10 44a40 32 0 0 1 80 0z" fill="#e0a04e"/><path d="M6 50h88l-10 10-12-6-12 8-12-8-12 8-12-8-10 6z" fill="#6cc644"/><rect x="10" y="61" width="80" height="12" rx="6" fill="#8a4a25"/><path d="M12 76h76q0 14-14 14H26q-14 0-14-14z" fill="#e0a04e"/>'];
+const sock='<path d="M34 8h32v44l20 18q8 18-12 20-10 0-18-8L34 62z" fill="#a9b85a"/><path d="M34 8h32v12H34z" fill="#fff"/><path d="M12 20q8 8 0 16t0 16M84 14q8 8 0 16t0 16" stroke="#c8e05a" stroke-width="5" fill="none" stroke-linecap="round"/>';
+const names=['Appel','Pizza','Donut','Hamburger'],svg=s=>`<svg viewBox="0 0 100 100">${s}</svg>`;
+let n=0,size=0,left=60,on=false,items=[],next=0,last=0,chew=0,yuck=0;
+function draw(t){
+  size+=(n/GOAL-size)*.12;
+  const rx=52+size*122,ry=66+size*54,cy=372-ry,w=still?0:Math.sin(t/350)*3,b=$('body'),c=$('belly');
+  b.setAttribute('rx',rx+w);b.setAttribute('ry',ry-w/2);b.setAttribute('cy',cy);
+  c.setAttribute('rx',(rx+w)*.72);c.setAttribute('ry',ry*.72);c.setAttribute('cy',cy+ry*.18);
+  $('f1').setAttribute('cx',200-rx*.5);$('f2').setAttribute('cx',200+rx*.5);
+  const y=cy-ry*.2;
+  $('a1').setAttribute('d',`M${200-rx*.85} ${y}l-28 ${18-size*34}`);$('a2').setAttribute('d',`M${200+rx*.85} ${y}l28 ${18-size*34}`);
+  $('head').setAttribute('transform',`translate(${t<yuck&&!still?Math.sin(t/25)*7:0} ${cy-ry-104+size*12})`);
+  $('mouth').setAttribute('ry',t<chew?(still?16:10+Math.abs(Math.sin(t/70))*10):6);
+}
+function hud(){$('bites').textContent=`${n} van ${GOAL} happen`;$('time').textContent=`${Math.ceil(left)} seconden`;$('fill').style.width=n/GOAL*100+'%'}
+function spawn(){
+  const bad=Math.random()<.28,k=Math.random()*art.length|0,e=document.createElement('button');
+  e.className='food';e.ariaLabel=bad?'Stinksok':names[k];e.innerHTML=svg(bad?sock:art[k]);
+  const o={e,bad,x:-100,art:bad?sock:art[k]};e.onclick=()=>feed(o);
+  $('belt').append(e);items.push(o);
+}
+function feed(o){
+  if(!on||!items.includes(o))return;
+  const a=o.e.getBoundingClientRect(),m=$('mouth').getBoundingClientRect(),f=document.createElement('div');
+  items=items.filter(i=>i!==o);o.e.remove();
+  f.className='fly';f.innerHTML=svg(o.art);f.style.left=a.left+6+'px';f.style.top=a.top+6+'px';document.body.append(f);
+  const dx=m.left+m.width/2-a.left-48,dy=m.top+m.height/2-a.top-48;
+  f.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(.25)`}],{duration:still?1:280,easing:'ease-in'}).onfinish=()=>{
+    f.remove();if(!on)return;const t=performance.now();
+    if(o.bad){n=Math.max(0,n-2);yuck=t+500}else{n++;chew=t+450}
+    hud();if(n>=GOAL)end(true);
+  };
+}
+function end(win){
+  on=false;$('pt').textContent=win?'Buuurp! Helemaal vol!':'De tijd is om!';
+  $('pp').textContent=win?`Je monstertje is kogelrond en tevreden. Je had nog ${Math.ceil(left)} seconden over.`:`Hij at ${n} van de ${GOAL} happen. Nog een keer proberen?`;
+  $('go').textContent='Opnieuw';setTimeout(()=>{$('panel').hidden=false;$('go').focus()},win?1200:300);
+}
+$('go').onclick=()=>{items.forEach(o=>o.e.remove());items=[];n=0;left=60;next=0;on=true;$('panel').hidden=true;hud()};
+function loop(t){
+  const d=Math.min(.05,(t-last)/1000);last=t;
+  if(on){
+    left=Math.max(0,left-d);next-=d;if(next<=0){spawn();next=.85}
+    const W=innerWidth,v=130+(60-left)*1.5;
+    items=items.filter(o=>{o.x+=v*d;o.e.style.transform=`translateX(${o.x}px)`;if(o.x>W){o.e.remove();return false}return true});
+    hud();if(!left)end(false);
+  }
+  draw(t);requestAnimationFrame(loop);
+}
+hud();requestAnimationFrame(loop);
+}</script></body></html>

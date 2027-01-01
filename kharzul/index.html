@@ -1408,7 +1408,7 @@ draw(o,m,i,sw,swing,st,cf,sp){
   if(G&&k>0&&X.shield>=0&&(!WEAPONS[X.weapon]||!WEAPONS[X.weapon].two)&&!HERO.bare&&!HERO.greep)GEAR.shield(o,A?KR(tr(rx(tr(arm,.02,-.5,0),(el-R[0])*Math.max(.8,A.guard)),0,0,.19)):tr(arm,.02,-.5,.19),X.shield,.52,.66);
   if(k<0&&!HERO.bare&&!gi){/* recht = in de spiegel en bij het kiezen: het wapen rechtop */const c=HERO.recht||0,w=IK?IK.w:KR(c?rz(rx(tr(arm,-.02*c,-.6,.06+.09*c),(A?1.45+A.wr:1.45)*(1-c)+c*(.1+(A?el-R[0]:0))),A?A.wz*(1-c):0):A?rz(rx(tr(arm,0,-.6,.06),1.45+A.wr),A.wz):rx(tr(arm,0,-.6,.06),1.45));
    if(i===3)HERO.staff(o,A?KR(rx(tr(arm,0,-.6,.1),cf>0?wa-aa+el:(el-R[0])*.85)):rx(tr(arm,0,-.6,.1),cf>0?wa-aa:0),st|0,T[['fire','metal','leaf'][sp|0]],(cf||0)*14,1.45);
-   else if(G&&WEAPONS[X.weapon]&&(X.weapon>12||!WEAPONS[X.weapon].bow)){const W_=WEAPONS[X.weapon],v=W_.bow?w:ry(!IK&&HERO.recht&&(X.weapon===10||W_.dolk)?rx(w,.95):w,HERO.snede(X.weapon));wapenModel(o,mul(v,[1.15,0,0,0,0,1.15,0,0,0,0,1.15,0]),X.weapon)}
+   else if(G&&WEAPONS[X.weapon]&&(X.weapon>12||!WEAPONS[X.weapon].bow)){const W_=WEAPONS[X.weapon],v=W_.bow?w:ry(!IK&&HERO.recht&&(X.weapon===10||W_.dolk)?rx(w,.95):w,HERO.snede(X.weapon)+(!IK&&A&&A.rol||0));wapenModel(o,mul(v,[1.15,0,0,0,0,1.15,0,0,0,0,1.15,0]),X.weapon)}
    else if(i===2&&!(G&&X.weapon!==undefined&&WEAPONS[X.weapon]&&!WEAPONS[X.weapon].bow)){const n=HERO.pijlen|0,w0=ry(w,Math.PI),w1=n>1?rz(rx(w0,.3),Math.PI/2):w0;{const B_=X&&X.weapon!==undefined&&WEAPONS[X.weapon]&&WEAPONS[X.weapon].bow?X.weapon:HERO.kruis&&HERO.KB&&!X?HERO.KB:7,k_=WEAPONS[B_].kb?w0:w1,z_=WEAPONS[B_].kb?1.15:1.2;BOOG.model(o,mul(k_,[z_,0,0,0,0,z_,0,0,0,0,z_,0]),B_,{})}if(n>1&&!(X&&WEAPONS[X.weapon]&&WEAPONS[X.weapon].kb))for(let q=0;q<n;q++){const a=tr(rx(tr(w1,.03,0,.11),(q-(n-1)/2)*.24),0,0,-.28);b(a,.02,.02,.56,'wood');b(tr(a,0,0,-.3),.05,.05,.08,'metal')}}
    else{b(tr(w,0,.1,0),.26,.05,.08,'gold');b(tr(w,0,.48,0),.09,.68,.03,'metal')}}}
 }};
@@ -5159,7 +5159,7 @@ const all=new Map(),num=(v,d=0)=>typeof v==='number'&&isFinite(v)?v:d,lim=(v,a,b
 /* sleutels: [tijd, arm omhoog, arm opzij, elleboog, pols, romp draaien, romp buigen] */
 const REST=[-.12,0,.18,0,0,0],K=(...k)=>[[0,...REST],...k,[1,...REST]];
 const ONE=[K([.3,-2.7,-.1,.6,-.1,-.32,-.12],[.48,-.85,.25,.08,1.35,.38,.28],[.66,-.75,.28,.1,1.35,.34,.24]),
- K([.3,-1.5,-1.15,.5,1.1,-.6,.02],[.52,-1.4,.95,.06,1.35,.6,.12],[.66,-1.3,1.1,.2,1.3,.55,.1]),
+ K([.3,-1.5,-1.15,.5,1.1,-.6,.02],[.52,-1.42,.62,.1,1.35,.72,.12],[.66,-1.38,.7,.16,1.3,.68,.1]),
  K([.3,.35,-.1,1.75,1.5,-.45,-.05],[.46,-1.5,.12,0,1.5,.55,.26],[.62,-1.45,.12,.08,1.5,.5,.22])];
 const T0=[-.72,.42,.5,0,0,0],K2=(...k)=>[[0,...T0],...k,[1,...T0]];
 const TWO=[K2([.36,-2.75,.3,.55,-.2,-.2,-.2],[.54,-.7,.35,.05,1.3,.2,.45],[.7,-.65,.35,.08,1.3,.18,.4]),
@@ -5238,7 +5238,7 @@ function step(p){
  /* grote wapens: beide handen echt om de steel */
  const hs=two&&A.sit<.5&&A.dead<.4?HOUDING.soort(wapenId,!!q.gr):'';if(hs){const f=on?A.sw:0,v=HOUDING.maak(wapenId,hs,f,A.cb,on?0:A.guard,[A.ph,mv],t),kk=on?4200:260,cc=on?112:26;if(A.hw!==wapenId+hs){A.hw=wapenId+hs;for(let i=0;i<8;i++)if(A.V)delete A.V['h'+i]}for(let i=0;i<8;i++)v[i]=veer(A,'h'+i,v[i],kk,cc,dt);tw=v[6]+S1*.08*mv;ln=v[7]+.07*mv*fw+.1*run*mv+breath*.008-.42*hit;A.houd=v;const gr=STAND.grepen(wapenId,f,A.guard>.5&&!on,A.cb);{/* voeten uit elkaar: links voor, rechts achter; bij een slag nog wijder */const b=(1-mv)*(1-A.air)*(.55+(on?.75*Math.sin(Math.PI*Math.min(1,A.sw*1.25)):0));for(const [n,h_,kn,zij] of [[0,.3,.22,-.09],[1,-.36,.3,.09]]){const l=A.leg[n];l[0]+=h_*b;l[2]+=kn*b;l[1]+=zij*b}A.drop+=.03*b;for(const l of A.leg)l[4]=-(l[0]+l[2])*(1-mv)+l[4]*mv}A.grip=[veer(A,'g0',gr[0],kk,cc,dt),veer(A,'g1',gr[1],kk,cc,dt)]}else{A.houd=null;A.hw=0}
  if(on&&!bow&&!hs&&!A.sit){/* uitval: bij een klap stap je erin */const b=Math.sin(Math.PI*Math.min(1,A.sw*1.2))*(1-mv)*(1-A.air);for(const [n,h_,kn,zij] of [[0,.42,.2,-.06],[1,-.6,.8,.06]]){const l=A.leg[n];l[0]+=h_*b;l[2]+=kn*b;l[1]+=zij*b;l[4]=-(l[0]+l[2])*b+l[4]*(1-b)}A.drop+=.055*b}
- A.arm[0]=R;A.arm[1]=L;A.wr=wr;A.wz=wz;A.tw=tw;const pt=lim(num(q.pt),-1.3,1.3);
+ A.rol=on&&!hs&&!bow&&!bare&&A.cb===1?1.5*ease(lim((A.sw-.26)/.2,0,1))*(1-ease(lim((A.sw-.72)/.28,0,1))):0;A.arm[0]=R;A.arm[1]=L;A.wr=wr;A.wz=wz;A.tw=tw;const pt=lim(num(q.pt),-1.3,1.3);
  A.ln=(ln-pt*.18+A.dash*.35*fw)*(1-A.sit*.8);if(q.ry){A.rl_=go(A.rl_||0,.34*lim((v-3.4)/2.2,0,1)+.42*lim(+q.ry[3]||0,0,1)+(jy>.05?.2:0),7);A.ln+=A.rl_*A.sit}else A.rl_=0;A.rl=veer(A,'rl',sd*(.07*mv+.3*A.dash)+turn*.5*w-A.sx*.7,170,15,dt);A.hp=hp;
  A.pitch=veer(A,'hp',-pt*.6-ln*.72+breath*.012-.12*A.hk+.35*hit+(geb>.01&&hero===3?.12*geb:0)-Math.abs(kijk)*.08,190,17,dt);A.hy=veer(A,'hy',-tw*.7-turn*2.2+kijk+rust*Math.sin(t*.43)*Math.sin(t*.29)*.22,150,17,dt);
  /* live praten: de mond volgt de echte stem; bij de chat een vast ritme */
@@ -14454,49 +14454,66 @@ return{soort,mee,tel,grepen,greep,zet,slag,toets(){zet();tel();if(P.swing===0)nu
 const HOUDING=(()=>{
 const sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},nm=v=>{const l=Math.hypot(...v)||1;return v.map(a=>a/l)},kr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 /* [hand x, y, z, kling x, y, z, romp draaien, romp buigen]; -x is rechts van hem, +z is naar voren, grond = 0 */
-const G={
- midden:[-.1,.95,.36,.06,.72,.7,-.12,.03],basis:[-.31,1.0,.29,-.13,1,.1,-.12,0],hoog:[-.12,1.62,.12,.1,.72,-.68,-.15,-.06],hang:[-.26,1.5,.2,.28,-.2,.94,-.4,0],staart:[-.34,.8,.08,-.42,-.34,-.84,-.55,.05],links:[.12,.8,.3,.72,-.28,.62,.45,.1],binnen:[.02,1.2,.34,.34,.06,.94,.2,0],laag:[-.08,.76,.34,.05,-.5,.86,0,.1],
- lans:[-.3,.93,.06,.16,.14,.98,-.45,.05],lansh:[-.26,1.56,.02,.2,-.26,.94,-.4,0],lansl:[-.3,.98,.04,.16,-.42,.9,-.45,.1],lanso:[-.05,.98,.28,.86,.1,.5,.1,.04],hasso:[-.28,1.22,.18,-.1,.94,-.32,-.35,0],
- draag:[-.26,1.02,.28,-.16,.96,-.2,-.12,0]};
+const G={midden:[-.09,1.26,.6,-.54,.11,.44,-.12,.03],
+ basis:[-.31,1,.29,-.13,1,.1,-.12,0],
+ hoog:[-.12,1.62,.12,.1,.72,-.68,-.15,-.06],
+ hang:[-.26,1.5,.2,.28,-.2,.94,-.4,0],
+ staart:[-.34,.8,.08,-.42,-.34,-.84,-.55,.05],
+ links:[.12,.8,.3,.72,-.28,.62,.45,.1],
+ binnen:[.02,1.2,.34,.34,.06,.94,.2,0],
+ laag:[-.08,.76,.34,.05,-.5,.86,0,.1],
+ lans:[-.34,.99,.23,1,.36,.92,-.45,.05],
+ lansh:[-.26,1.56,.02,.2,-.26,.94,-.4,0],
+ lansl:[-.3,.98,.04,.16,-.42,.9,-.45,.1],
+ lanso:[-.05,.98,.28,.86,.1,.5,.1,.04],
+ hasso:[-.05,.86,.42,-.05,.96,.15,-.4,0],
+ draag:[-.08,1.22,.44,-.5,.25,-.28,-.12,0]};
 const g=(n,...x)=>[...G[n],...x],K=(a,...r)=>({r:a,k:r});
 /* sleutels [tijd, stand]; begint en eindigt in de ruststand r */
 const M={
-zZorn:K('midden',[.34,G.hoog],[.47,[-.16,1.66,.08,.02,.5,-.86,-.35,-.1]],[.61,[-.04,1.12,.44,.5,-.12,.86,.35,.28]],[.76,G.links]),
-zMid:K('midden',[.34,G.staart],[.47,[-.36,.84,.02,-.66,-.1,-.74,-.8,.05]],[.61,[-.08,1.08,.44,.36,.04,.93,.3,.16]],[.76,[.1,1.05,.32,.95,.1,.2,.75,.1]]),
-zOchs:K('midden',[.34,G.hang],[.47,[-.3,1.52,.1,.3,-.16,.94,-.6,-.05]],[.61,[-.06,1.28,.52,.06,-.06,1,.35,.3]],[.76,[-.06,1.26,.5,.06,-.06,1,.32,.26]]),
-zOnder:K('midden',[.34,[-.32,.74,.1,-.55,-.7,.3,-.6,.16]],[.47,[-.34,.74,.06,-.6,-.7,.05,-.7,.18]],[.61,[-.06,1.18,.46,.1,.4,.9,.3,.05]],[.76,[.02,1.46,.28,.4,.86,.1,.45,-.06]]),
-zTop:K('midden',[.34,G.hoog],[.47,[-.06,1.68,.06,.02,.4,-.92,0,-.14]],[.61,[-.06,1.12,.48,.02,.05,1,0,.3]],[.76,[-.06,.92,.42,.02,-.28,.94,0,.32]]),
-zTerug:K('midden',[.34,[.14,1.06,.26,.86,.2,-.4,.6,0]],[.47,[.16,1.08,.22,.8,.25,-.55,.75,0]],[.61,[-.14,1.1,.44,-.2,-.05,.97,-.1,.18]],[.76,[-.32,.92,.26,-.86,-.2,.4,-.6,.12]]),
-hBeuk:K('draag',[.3,[-.18,1.6,.16,.05,.86,-.45,-.15,-.06]],[.48,[-.14,1.68,.04,.04,.3,-.95,0,-.2]],[.61,[-.04,.84,.46,.02,-.36,.93,.05,.52]],[.8,[-.04,.78,.45,.02,-.42,.9,.05,.55]]),
-hZij:K('draag',[.34,[-.34,1.3,.02,-.6,.5,-.6,-.7,0]],[.48,[-.36,1.3,-.04,-.66,.36,-.66,-.85,0]],[.61,[-.06,1.1,.44,.3,.02,.95,.35,.18]],[.78,[.12,1.04,.3,.95,.06,.15,.85,.12]]),
-hGolf:K('draag',[.34,[-.34,.74,.06,-.6,-.68,-.3,-.7,.2]],[.48,[-.36,.74,0,-.6,-.6,-.52,-.85,.22]],[.61,[-.06,1.0,.46,.08,.05,1,.25,.12]],[.78,[.04,1.5,.24,.4,.9,-.1,.5,-.1]]),
-pMid:K('lans',[.3,[-.36,1.0,-.12,.14,.02,.99,-.75,0]],[.46,[-.36,1.0,-.16,.14,.01,.99,-.85,0]],[.6,[-.16,1.12,.42,.02,-.02,1,.35,.3]],[.74,[-.17,1.11,.38,.02,-.02,1,.3,.28]]),
-pHoog:K('lans',[.3,G.lansh],[.46,[-.28,1.58,-.06,.2,-.26,.94,-.6,-.06]],[.6,[-.14,1.42,.42,.04,-.36,.93,.3,.32]],[.74,[-.15,1.4,.38,.04,-.36,.93,.28,.3]]),
-pLaag:K('lans',[.3,G.lansl],[.46,[-.34,1.0,-.04,.16,-.46,.88,-.6,.14]],[.6,[-.16,.98,.42,.02,.24,.97,.3,.18]],[.74,[-.16,1,.38,.02,.26,.96,.28,.16]]),
-pWervel:K('lans',[.12,[-.24,1.5,.1,-.8,.1,.5,-.5,0]],[.2,[-.16,1.62,.06,-.7,.05,-.7,-.3,0]],[.28,[-.1,1.64,.06,.7,.05,-.7,0,0]],[.36,[-.1,1.62,.1,.8,.1,.6,.3,0]],[.47,[-.16,1.56,.12,-.1,.96,-.25,-.2,-.1]],[.61,[-.1,1.02,.42,.02,-.16,.98,.1,.36]],[.77,[-.1,.96,.4,.02,-.22,.97,.1,.36]]),
-pMaai:K('lans',[.34,[-.34,1.1,.04,-.86,.1,.3,-.75,0]],[.46,[-.34,1.12,0,-.92,.12,.05,-.95,0]],[.6,[-.1,1.06,.36,.3,-.06,.95,.2,.14]],[.76,G.lanso]),
-pHasso:K('lans',[.32,G.hasso],[.47,[-.26,1.34,.12,-.06,.9,-.42,-.4,-.08]],[.61,[-.12,1.04,.4,.1,-.08,.99,.2,.26]],[.77,[-.08,.94,.38,.3,-.3,.9,.3,.3]])};
+zZorn:K('midden',[.34,[-.11,1.27,.37,-.62,.11,-.29,-.15,-.06]],[.47,[-.15,1.27,.39,-.83,.07,-.9,-.35,-.1]],[.61,[-.03,1.21,.57,-.17,-.17,.74,.35,.28]],[.76,[-.07,1.07,.58,-.43,-.38,.52,.45,.1]]),
+zMid:K('midden',[.34,[-.09,1.17,.36,-.7,-.11,-.42,-.55,.05]],[.47,[-.16,1.22,.41,-.92,.02,-.59,-.8,.05]],[.61,[-.04,1.2,.57,-.26,-.28,.87,.3,.16]],[.76,[.04,1.33,.51,-.14,.28,-.02,.75,.1]]),
+zOchs:K('midden',[.34,[-.2,1.15,.3,-.6,-.07,.06,-.4,0]],[.47,[-.12,1.29,.61,-.65,.06,.31,-.6,-.05]],[.61,[-.02,1.2,.56,-.38,-.2,.74,.35,.3]],[.76,[-.08,1.23,.6,-.54,-.15,.63,.32,.26]]),
+zOnder:K('midden',[.34,[-.18,1.04,.27,-.72,-.25,0,-.6,.16]],[.47,[-.13,.93,.27,-.71,-.56,-.04,-.7,.18]],[.61,[-.04,1.27,.57,-.34,.5,.58,.3,.05]],[.76,[-.06,1.3,.58,-.27,.26,.24,.45,-.06]]),
+zTop:K('midden',[.34,[-.09,1.22,.39,-.72,.01,-.58,-.15,-.06]],[.47,[-.07,1.26,.4,-.81,.05,-.69,0,-.14]],[.61,[-.1,1.23,.55,-.42,-.15,.64,0,.3]],[.76,[-.12,1.12,.55,-.53,-.28,.46,0,.32]]),
+zTerug:K('midden',[.34,[.06,1.26,.52,-.09,.01,-.02,.6,0]],[.47,[.03,1.29,.52,-.54,.72,-.23,.75,0]],[.61,[-.09,1.23,.61,-.57,-.03,.65,-.1,.18]],[.76,[-.17,1.09,.4,-.93,-.18,.31,-.6,.12]]),
+hBeuk:K('draag',[.30,[-.34,1.4,.34,-.87,.16,-.5,-.15,-.06]],[.48,[-.34,1.39,.24,-.75,.35,-.55,-.05,-.18]],[.54,[-.14,1.3,.47,-.45,.8,.3,0,.05]],[.61,[-.03,1.1,.5,0,0,1,.05,.32]],[.80,[-.05,1.04,.55,0,-.3,.95,.05,.4]],[.90,[-.06,1.12,.48,-.1,.75,.6,0,.12]]),
+hZij:K('draag',[.34,[-.39,1.4,.29,-.85,.31,-.13,-.7,0]],[.48,[-.34,1.27,.28,-1.14,.26,-.48,-.85,0]],[.61,[.04,1.23,.53,.1,-.23,.89,.35,.18]],[.78,[.1,1.18,.5,.55,-.1,.5,.85,.12]],[.90,[-.06,1.1,.48,0,.85,.5,.2,.04]]),
+hGolf:K('draag',[.34,[-.32,.82,.27,-.73,-.59,-.15,-.7,.2]],[.48,[-.3,.88,.27,-.85,-.52,-.34,-.85,.22]],[.61,[-.01,1.2,.57,-.25,.09,.88,.25,.12]],[.78,[.02,1.29,.55,-.28,.54,-.04,.5,-.1]],[.90,[-.06,1.1,.48,0,.85,.5,.2,.04]]),
+pMid:K('lans',[.30,[-.34,.96,.1,.68,.31,1,-.75,0]],[.46,[-.36,1.02,.27,1.29,.35,1.01,-.85,0]],[.60,[-.03,1.21,.35,.19,-.01,.94,.35,.3]],[.74,[-.01,1.19,.3,.53,-.01,.54,.3,.28]]),
+pHoog:K('lans',[.30,[-.33,1.48,.31,1.28,-.45,.87,-.4,0]],[.46,[-.36,1.37,.31,1.22,-.2,.77,-.6,-.06]],[.60,[-.03,1.22,.35,.19,-.32,.89,.3,.32]],[.74,[-.04,1.28,.38,.35,-.21,.75,.28,.3]]),
+pLaag:K('lans',[.30,[-.35,.95,.04,.63,.38,1.22,-.45,.1]],[.46,[-.3,1.2,.34,1.35,0,.91,-.6,.14]],[.60,[-.03,1.16,.34,.14,.24,.93,.3,.18]],[.74,[-.04,1.21,.37,.34,.22,.81,.28,.16]]),
+pWervel:K('lans',[.12,[-.06,1.09,.38,.87,.63,.05,-.2,0]],[.20,[-.07,1.12,.43,.53,.43,.35,-.3,0]],[.28,[-.06,.99,.33,.27,.74,.02,-.35,0]],[.36,[-.07,1,.31,.4,.87,.17,-.1,0]],[.47,[-.07,.99,.35,.41,.98,-.08,-.2,-.1]],[.61,[-.03,1.28,.3,.35,-.23,.73,.1,.36]],[.77,[-.04,1.26,.38,.52,-.22,.52,.1,.36]]),
+pMaai:K('lans',[.34,[-.07,1.1,.43,.44,.55,.01,-.6,0]],[.46,[-.13,.94,.35,.41,.76,.14,-.8,-.05]],[.60,[-.03,1.2,.26,.58,-.04,.7,.2,.14]],[.76,[-.04,1.12,.34,.94,.1,.41,.1,.04]]),
+pHasso:K('lans',[.32,[-.07,1.07,.41,.57,.73,-.05,-.4,0]],[.47,[-.18,.88,.38,.42,.75,0,-.45,-.08]],[.61,[-.04,1.25,.26,.52,-.1,.62,.2,.26]],[.77,[-.03,1.23,.3,.64,-.27,.53,.3,.3]])};
+/* om welke as draait de slag? De scherpe kant wijst altijd de kant op waar hij heen gaat */
+const AS={zZorn:[1,.5,0],zMid:[0,1,0],zOnder:[-.5,.8,0],zTerug:[0,-1,0],hZij:[0,1,0],hGolf:[-.5,.8,0],pMaai:[1,.6,0]},scherp=(as,v)=>{const d=nm([v[3],v[4],v[5]]),e=kr(as,d);return Math.hypot(...e)<.05?[0,0,1]:nm(e)};
 /* gitaar, boog en staf hebben hun eigen manier; hier alleen grote wapens en een lang zwaard in twee handen */
 const soort=(id,gr)=>{const s=STAND.soort(id);return s==='lang'&&!gr?'':s};
 const DEF={groot:['zZorn','zMid','zTop'],lang:['zZorn','zOchs','zMid'],zwaar:['hBeuk','hZij','hGolf'],hel2:['hZij','hBeuk','hGolf'],speer:['pMid','pHoog','pMaai'],hel:['pHasso','pMaai','pMid']};
 const rustVan=s=>s==='speer'?'lans':s==='hel'?'lans':s==='zwaar'||s==='hel2'?'draag':'midden';
-const blokken=s=>s==='speer'||s==='hel'?[-.36,1.12,.3,.96,.24,.12,0,-.04]:[-.3,1.3,.34,.95,.2,.12,0,-.05];
-function stand(id,s,f,cb){const r=G[rustVan(s)];if(f<=0||f>=1)return r;let n=(SETS[id]||'').split(' ')[cb%3].replace(/1$/,'');if(s==='lang')n=['zZorn','zMid','zOchs','zTop'][(id+cb)%4];const m=M[n]||M[DEF[s][cb%3]];if(!m)return r;
- let a=[0,r],b=[1,r];const u=s==='lang'?(f<=.48?f*.61/.48:.61+(f-.48)*.39/.52):f;for(const k of m.k){if(k[0]<=u)a=k;else{b=k;break}}let t=(u-a[0])/(b[0]-a[0]);t=a[0]>.4&&a[0]<.5?t**1.8:sm(t);return a[1].map((v,i)=>v+(b[1][i]-v)*t)}
+const BLOK={lang:[-.36,1.12,.3,.96,.24,.12,0,-.04],kort:[-.09,1.26,.6,-.15,.01,.12,0,-.05]},blokken=s=>s==='speer'||s==='hel'?BLOK.lang:BLOK.kort;
+function stand(id,s,f,cb){const r=G[rustVan(s)];if(f<=0||f>=1){const q=r.slice();q.e=scherp([1,0,0],r);return q}let n=(SETS[id]||'').split(' ')[cb%3].replace(/1$/,'');if(s==='lang')n=['zZorn','zMid','zOchs','zTop'][(id+cb)%4];const m=M[n]||M[DEF[s][cb%3]];if(!m)return r;
+ let a=[0,r],b=[1,r];const u=s==='lang'?(f<=.48?f*.61/.48:.61+(f-.48)*.39/.52):f;for(const k of m.k){if(k[0]<=u)a=k;else{b=k;break}}let t=(u-a[0])/(b[0]-a[0]);t=a[0]>.4&&a[0]<.5?t**1.8:sm(t);const uit=a[1].map((v,i)=>v+(b[1][i]-v)*t),as=AS[n]||AS[DEF[s][cb%3]]&&!M[n]&&AS[DEF[s][cb%3]]||[1,0,0],ea=scherp(a[0]?as:[1,0,0],a[1]),eb=scherp(b[0]<1?as:[1,0,0],b[1]);uit.e=ea.map((v,i)=>v+(eb[i]-v)*t);const om=dot(ea,eb);if(om<.3){const w=kr(nm([uit[3],uit[4],uit[5]]),ea),g=Math.sin(Math.PI*t)*Math.min(1,(.3-om)*1.5);uit.e=uit.e.map((v,i)=>v+w[i]*g)}return uit}
 /* hoe het wapen nu staat; wordt door pals.js aangeroepen */
-function maak(id,s,f,cb,blok,loop,t){let v=stand(id,s,f,cb).slice();const rust=f<=0||f>=1?1:0;if(blok>.02)v=v.map((a,i)=>a+(blokken(s)[i]-a)*blok);
- if(rust){v[1]+=Math.sin(t*1.9)*.008+Math.abs(Math.sin(loop[0]))*.025*loop[1];v[0]+=Math.sin(loop[0])*.02*loop[1]}return v}
+function maak(id,s,f,cb,blok,loop,t){let v=stand(id,s,f,cb);const e_=v.e;v=v.slice();const rust=f<=0||f>=1?1:0;if(blok>.02)v=v.map((a,i)=>a+(blokken(s)[i]-a)*blok);
+ if(rust){v[1]+=Math.sin(t*1.9)*.008+Math.abs(Math.sin(loop[0]))*.025*loop[1];v[0]+=Math.sin(loop[0])*.02*loop[1]}v.e=e_;return v}
 /* arm van schouder naar plek: geeft [bovenarm, onderarm]. De oorsprong van allebei is de schouder, net als bij een gebogen arm */
 const LB=.29,LO=.31;
+/* je lijf en je hoofd als twee blokken; hoe diep zit een punt met dikte r daarin? */
+const LIJF=[[0,.95,.01,.27,.36,.18],[0,1.59,0,.26,.24,.26]];
+function diep(x,y,z,r){let b=0;for(const d of LIJF){const e=Math.min(d[3]+r-Math.abs(x-d[0]),d[4]+r-Math.abs(y-d[1]),d[5]+r-Math.abs(z-d[2]));if(e>b)b=e}return b}
+/* de elleboog zoekt zelf een plek waar je arm niet door je borst of je gezicht gaat; het liefst laag en iets naar buiten. Alle plekken tellen mee naar hoe goed ze zijn, dus hij springt nooit */
+function elboog(s,n,a,h,k,l){let u=[k*.75,-1,-.15];const q=dot(u,n);u=nm(u.map((v,i)=>v-n[i]*q));const w=kr(n,u),som=[0,0,0];for(let j=0;j<16;j++){const g=j*Math.PI/8,c=Math.cos(g),z=Math.sin(g),p=u.map((v,i)=>v*c+w[i]*z),e=s.map((v,i)=>v+n[i]*a+p[i]*h);let f=(1-c)*.035;for(let t=.5;t<=1;t+=.25)f+=diep(s[0]+(e[0]-s[0])*t,s[1]+(e[1]-s[1])*t,s[2]+(e[2]-s[2])*t,.085);for(let t=.2;t<1;t+=.2)f+=diep(e[0]+(s[0]+n[0]*l-e[0])*t,e[1]+(s[1]+n[1]*l-e[1])*t,e[2]+(s[2]+n[2]*l-e[2])*t,.085);const m=Math.exp(-f*90);for(let i=0;i<3;i++)som[i]+=p[i]*m}return Math.hypot(...som)>1e-9?nm(som):u}
 function arm(u,k,doel){let s=[k*.39,1.22,0],d=[doel[0]-s[0],doel[1]-s[1],doel[2]-s[2]],l=Math.hypot(...d)||.01;const max=LB+LO-.012;if(l>max){const e=Math.min(.16,l-max);s=s.map((v,i)=>v+d[i]/l*e);d=d.map(v=>v*(l-e)/l);l=Math.min(max,l-e)}
- const n=nm(d);l=Math.max(.16,l);const a=(LB*LB-LO*LO+l*l)/(2*l),h=Math.sqrt(Math.max(0,LB*LB-a*a));/* de elleboog hangt naar beneden en iets naar buiten */let p=[k*.75,-1,-.35];const q=dot(p,n);p=nm(p.map((v,i)=>v-n[i]*q));
+ const n=nm(d);l=Math.max(.16,l);const a=(LB*LB-LO*LO+l*l)/(2*l),h=Math.sqrt(Math.max(0,LB*LB-a*a));/* de elleboog hangt naar beneden en iets naar buiten */const p=elboog(s,n,a,h,k,l);
  const e=s.map((v,i)=>v+n[i]*a+p[i]*h),hand=s.map((v,i)=>v+n[i]*l),as=(van,naar,off)=>{const y=nm([van[0]-naar[0],van[1]-naar[1],van[2]-naar[2]]);let x=[1,0,0];const c=dot(x,y);x=x.map((v,i)=>v-y[i]*c);if(Math.hypot(...x)<.15)x=kr(y,[0,0,1]);x=nm(x);const z=kr(x,y),o=van.map((v,i)=>v+y[i]*off);return mul(u,[x[0],y[0],z[0],o[0],x[1],y[1],z[1],o[1],x[2],y[2],z[2],o[2]])};
  return[as(s,e,0),as(e,hand,LB)]}
 /* matrix van het wapen: y = langs de kling, z = de scherpe kant */
-function wapen(v,wil){const d=nm([v[3],v[4],v[5]]);let z=wil||[0,-1,.35];const c=dot(z,d);z=z.map((a,i)=>a-d[i]*c);if(Math.hypot(...z)<.12){z=[0,0,1];const e=dot(z,d);z=z.map((a,i)=>a-d[i]*e)}z=nm(z);const x=kr(d,z);return[x[0],d[0],z[0],v[0],x[1],d[1],z[1],v[1],x[2],d[2],z[2],v[2]]}
+function wapen(v,wil){const d=nm([v[3],v[4],v[5]]);let z=wil||[0,-d[2]-.02,d[1]+.06];const c=dot(z,d);z=z.map((a,i)=>a-d[i]*c);if(Math.hypot(...z)<.12){z=[0,0,1];const e=dot(z,d);z=z.map((a,i)=>a-d[i]*e)}z=nm(z);const x=kr(d,z);return[x[0],d[0],z[0],v[0],x[1],d[1],z[1],v[1],x[2],d[2],z[2],v[2]]}
 /* voor HERO.draw: alles in een keer */
 function armen(u,A,id){const v=A.houd,gr=A.grip,L=1.15,w=mul(u,wapen(v,v.e)),d=nm([v[3],v[4],v[5]]),l=[0,1,2].map(i=>v[i]+d[i]*(gr[1]-gr[0])*L);return{w:tr(w,0,-gr[0]*L,0),R:arm(u,-1,[v[0],v[1],v[2]]),L:arm(u,1,l)}}
-return{soort,maak,armen,G,M}})();
+return{soort,maak,armen,G,M,BLOK,diep,LIJF}})();
 
 </script><script>/* weer.js */
 'use strict';

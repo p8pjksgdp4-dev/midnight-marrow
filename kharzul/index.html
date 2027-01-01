@@ -1331,12 +1331,12 @@ hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data);
 'use strict';
 /* STOFJE: alles wat onder je heup hangt (gewaad, rok, jas, cape) beweegt met je benen mee.
    Per hoogte weten we hoe ver elk been naar voor, achter en opzij komt; de stof gaat daar altijd omheen en valt vanaf je knie recht naar beneden */
-const STOFJE=(()=>{const N=10,TOP=.68,ST=.075,F=[0,1].map(()=>new Float32Array(N)),B=[0,1].map(()=>new Float32Array(N)),X=[0,1].map(()=>new Float32Array(N)),S_=Math.sin;let HM=null,UI=null,sl=0,zw=0,tijd=0;
+const STOFJE=(()=>{const N=10,TOP=.68,ST=.075,F=[0,1].map(()=>new Float32Array(N)),B=[0,1].map(()=>new Float32Array(N)),X=[0,1].map(()=>new Float32Array(N)),S_=Math.sin;let HM=null,HX=null,UI=null,sl=0,zw=0,tijd=0;
 const inv=m=>{const [a,b,c,x,d,e,f,y,g,h,i,z]=m,A=e*i-f*h,D=f*g-d*i,G=d*h-e*g,q=1/(a*A+b*D+c*G),r=[A*q,(c*h-b*i)*q,(b*f-c*e)*q,0,D*q,(a*i-c*g)*q,(c*d-a*f)*q,0,G*q,(b*g-a*h)*q,(a*e-b*d)*q,0];r[3]=-(r[0]*x+r[1]*y+r[2]*z);r[7]=-(r[4]*x+r[5]*y+r[6]*z);r[11]=-(r[8]*x+r[9]*y+r[10]*z);return r};
 /* [diepte in het been, z, straal]: dij, knie, scheen, hiel en teen */
 const DIJ=[[0,0,.13],[-.1,0,.14],[-.2,0,.15],[-.31,0,.155]],SCH=[[-.1,0,.16],[-.2,0,.16],[-.3,0,.155],[-.32,-.02,.13],[-.32,.1,.13]];
 const basis=y=>.17+(.62-y)*.12,zij=y=>.3+(.62-y)*.1;
-function zet(hm,u,been,A){HM=hm;UI=inv(u);const hi=inv(hm);tijd=time;zw=(A.swish||0)*.5;sl=Math.min(.55,Math.max(0,(A.cape||0)-.06));
+function zet(hm,u,been,A,bot){HM=hm;HX=bot?BOT.weg(hm):hm;UI=inv(u);const hi=inv(hm);tijd=time;zw=(A.swish||0)*.5;sl=Math.min(.55,Math.max(0,(A.cape||0)-.06));
  for(let n=0;n<2;n++){F[n].fill(-9);B[n].fill(-9);X[n].fill(-9);const k=n?1:-1;
   for(let d=0;d<2;d++){const m=mul(hi,d?tr(been[n][1],0,-.31,0):been[n][0]);for(const [y,z,r] of d?SCH:DIJ){const px=m[1]*y+m[2]*z+m[3],py=m[5]*y+m[6]*z+m[7],pz=m[9]*y+m[10]*z+m[11];
    for(let i=0;i<N;i++){const v=TOP-i*ST;if(Math.abs(v-py)<r*.55+ST*.6){if(pz+r>F[n][i])F[n][i]=pz+r;if(r-pz>B[n][i])B[n][i]=r-pz;if(px*k+r>X[n][i])X[n][i]=px*k+r}}}}
@@ -1351,32 +1351,60 @@ const plek=(x,y,z)=>z>=.1?z+voor(x,y):z<=-.1?z-achter(x,y):z+(z+.1)*5*voor(x,y)*
 const opzij=(x,y)=>x+zw*diep(y)+(x>.12?lees(X[1],y)*Math.min(1,(x-.12)/.16):x<-.12?-lees(X[0],y)*Math.min(1,(-x-.12)/.16):0);
 /* tijdens f gaat elk blokje stof onder je heup langs hier */
 function om(f){if(!HM)return f();const b=box;box=function(o,m,w,h,d,...r){const q=mul(UI,m),y=q[7],hh=(Math.abs(q[4])*w+Math.abs(q[5])*h+Math.abs(q[6])*d)/2;if(y-hh>.56||y>.66&&hh<.1)return b(o,m,w,h,d,...r);
-  if(Math.abs(q[1])+Math.abs(q[2])+Math.abs(q[4])+Math.abs(q[6])>.02){/* scheef blokje: schuift mee */const x=q[3],z=q[11];q[3]=opzij(x,y);q[11]=plek(x,y,z);return b(o,mul(HM,q),w,h,d,...r)}
+  if(Math.abs(q[1])+Math.abs(q[2])+Math.abs(q[4])+Math.abs(q[6])>.02){/* scheef blokje: schuift mee */const x=q[3],z=q[11];q[3]=opzij(x,y);q[11]=plek(x,y,z);return b(o,mul(HX,q),w,h,d,...r)}
   let t=y+hh,on=y-hh;if(t>.7){/* het deel boven je heup blijft bij je lijf */b(o,mul(m,[1,0,0,0,0,1,0,(t+.66)/2-y,0,0,1,0]),w,t-.66,d,...r);t=.665}
   const smal=w<.05,ny=Math.max(1,Math.ceil((t-on)/(smal&&d>.1?.08:.16)-.01)),sh=(t-on)/ny,xa=q[3]-w/2,xb=q[3]+w/2,i0=Math.round(xa/.1),i1=w>.3?Math.round(xb/.1-.001):i0,uit=smal&&d>.1?.012:0,z0=q[11]-d/2,z1=q[11]+d/2;
   for(let j=0;j<ny;j++)for(let i=i0;i<=i1;i++){const cy=on+(j+.5)*sh,x0=i===i0?xa:(i-.5)*.1,x1=i===i1?xb:(i+.5)*.1,cx=w>.3||smal?i*.1:q[3];if(x1-x0<.001)continue;let a=plek(cx,cy,z0)-uit,c=plek(cx,cy,z1)+uit;
    if(d<.1){/* dun doek: iets dikker waar het schuin loopt, zodat er geen gaatje komt */const p=cy-sh/2,s=cy+sh/2,g=Math.min(.36,.012+Math.max(Math.abs(plek(x0,cy,q[11])-plek(x1,cy,q[11])),Math.abs(plek(cx,p,q[11])-plek(cx,s,q[11]))));if(q[11]>0)a-=g;else c+=g}
-   const l=opzij(x0,cy),R_=opzij(x1,cy);b(o,mul(HM,[1,0,0,(l+R_)/2,0,1,0,cy,0,0,1,(a+c)/2]),Math.max(.01,R_-l),sh,Math.max(.01,c-a),...r)}};
+   const l=opzij(x0,cy),R_=opzij(x1,cy);b(o,mul(HX,[1,0,0,(l+R_)/2,0,1,0,cy,0,0,1,(a+c)/2]),Math.max(.01,R_-l),sh,Math.max(.01,c-a),...r)}};
  try{return f()}finally{box=b}}
 /* in een lang gewaad neem je kleinere passen; je voeten blijven op de grond */
-const pas=A=>{const L=A.leg,g=Math.max(Math.abs(L[0][0]),Math.abs(L[1][0])),k=Math.max(0,Math.min(1,(1.35-g)/.35))*.3;if(k<.01)return A;const diep=l=>Math.max(...l.map(v=>.31*Math.cos(v[0])+.31*Math.cos(v[0]+v[2]))),n=L.map(v=>[v[0]*(1-k),v[1],v[2]*(1-k*1.3),v[3]]);return{...A,leg:n,drop:A.drop-(diep(n)-diep(L))}};
+const pas=A=>{const L=A.leg,g=Math.max(Math.abs(L[0][0]),Math.abs(L[1][0])),k=Math.max(0,Math.min(1,(1.35-g)/.35))*.3;if(k<.01)return A;const diep=l=>Math.max(...l.map(v=>.31*Math.cos(v[0])+.31*Math.cos(v[0]+v[2]))),n=L.map(v=>[v[0]*(1-k),v[1],v[2]*(1-k*1.3),v[3],(v[4]||0)&&v[4]+v[0]*k+v[2]*k*1.3]);return{...A,leg:n,drop:A.drop-(diep(n)-diep(L))}};
 return{zet,om,pas,uit(){HM=null}}})();
+/* BOT: het skelet van je held. De blokjes worden eerst recht getekend en daarna door de botten meegebogen, zodat knie, elleboog, rug en schouder dicht blijven.
+   Een punt dat bij het tweede bot hoort wordt eerst ver weg getekend (VER), zo weten we later van welk bot het was */
+const BOT=(()=>{const VER=1000,lim=v=>v<0?0:v>1?1:v;
+const inv=m=>{const [a,b,c,x,d,e,f,y,g,h,i,z]=m,A=e*i-f*h,D=f*g-d*i,G=d*h-e*g,q=1/(a*A+b*D+c*G),r=[A*q,(c*h-b*i)*q,(b*f-c*e)*q,0,D*q,(a*i-c*g)*q,(c*d-a*f)*q,0,G*q,(b*g-a*h)*q,(a*e-b*d)*q,0];r[3]=-(r[0]*x+r[1]*y+r[2]*z);r[7]=-(r[4]*x+r[5]*y+r[6]*z);r[11]=-(r[8]*x+r[9]*y+r[10]*z);return r};
+const weg=m=>{const r=m.slice();r[3]+=VER;return r};
+/* precies tussen twee botten in, met het gewricht op dezelfde plek; een scherpe bocht wordt iets dikker, net als je knie */
+const half=(a,b,py)=>{const r=a.slice();let hoek=0;for(let c=0;c<3;c++){const x=a[c]+b[c],y=a[c+4]+b[c+4],z=a[c+8]+b[c+8],l=Math.hypot(x,y,z)||1,s=Math.hypot(a[c],a[c+4],a[c+8]),w=c===2?Math.min(1.3,2*s/l):1;r[c]=x/l*s*w;r[c+4]=y/l*s*w;r[c+8]=z/l*s*w;if(c===1)hoek=l/(2*s)}
+ r[3]=a[1]*py+a[3]-r[1]*py;r[7]=a[5]*py+a[7]-r[5]*py;r[11]=a[9]*py+a[11]-r[9]*py;return hoek>.9999?null:r};
+/* knie en elleboog: bij het gewricht deelt elk punt half met het andere bot */
+function knik(o,van,A,B,py,r,enkel=0,grond=-99){const n=o.length,M=half(A,B,py),a=inv(A),b=inv(B),T=M&&[mul(M,a),mul(M,b)],c=Math.cos(enkel),s=Math.sin(enkel);for(let i=van;i<n;i+=9){let x=o[i],y=o[i+1],z=o[i+2],t2=x>500;if(t2)x-=VER;const q=t2?b:a,ly=q[4]*x+q[5]*y+q[6]*z+q[7];
+  let t=t2?lim((ly-(py-r))/r):lim((py+r-ly)/r);if(M&&t>0){const m=T[t2?1:0],u=o[i+5],v=o[i+6],w=o[i+7],X=m[0]*x+m[1]*y+m[2]*z+m[3],Y=m[4]*x+m[5]*y+m[6]*z+m[7],Z=m[8]*x+m[9]*y+m[10]*z+m[11];x+=(X-x)*t;y+=(Y-y)*t;z+=(Z-z)*t;o[i+5]=u+(m[0]*u+m[1]*v+m[2]*w-u)*t;o[i+6]=v+(m[4]*u+m[5]*v+m[6]*w-v)*t;o[i+7]=w+(m[8]*u+m[9]*v+m[10]*w-w)*t}
+  else if(t2&&enkel&&ly<-.5){/* enkel: je voet blijft plat op de grond, en de tenen knikken bij het afzetten */const k=lim((-.5-ly)/.045),lx=b[0]*x+b[1]*y+b[2]*z+b[3],lz=b[8]*x+b[9]*y+b[10]*z+b[11],yy=ly+.57,zz=lz+.01,ny=-.57+yy*c-zz*s,nz=-.01+yy*s+zz*c,Y=ly+(ny-ly)*k,Z=lz+(nz-lz)*k;
+   x=B[0]*lx+B[1]*Y+B[2]*Z+B[3];y=B[4]*lx+B[5]*Y+B[6]*Z+B[7];z=B[8]*lx+B[9]*Y+B[10]*Z+B[11];y=Math.max(y,grond+(ly+.627))}
+  o[i]=x;o[i+1]=y;o[i+2]=z}}
+/* rug: je heup blijft bij je benen, je borst draait en buigt, en alles ertussen loopt mee. sch = hoeveel elk sleutelbeen je schouder optilt */
+function rug(o,van,C,H,sch,h0=0,h1=0){const n=o.length,I_=inv(C),D=mul(H,I_);for(let i=van;i<n;i+=9){if(i===h0&&h1>h0){/* je hoofd zit aan je nek, niet aan je rug */i=h1-9;continue}let x=o[i],y=o[i+1],z=o[i+2];if(x>500){o[i]-=VER;continue}let lx=I_[0]*x+I_[1]*y+I_[2]*z+I_[3],ly=I_[4]*x+I_[5]*y+I_[6]*z+I_[7],lz=I_[8]*x+I_[9]*y+I_[10]*z+I_[11];
+  const w=lim((ly-.62)/.68),h=Math.min(ly,.62);let til=0;if(ly>1&&ly<1.45){const q=sch[lx<0?0:1],g=lim((Math.abs(lx)-.06)/.24)*lim((ly-1)/.25);if(q&&g>0){lx+=q[0]*g;lz+=q[2]*g;ly+=til=q[1]*g}}
+  const ty=w<1?1.3+til:ly;
+  const cx=C[0]*lx+C[1]*ty+C[2]*lz+C[3],cy=C[4]*lx+C[5]*ty+C[6]*lz+C[7],cz=C[8]*lx+C[9]*ty+C[10]*lz+C[11];if(w>=1){o[i]=cx;o[i+1]=cy;o[i+2]=cz;continue}
+  const hx=H[0]*lx+H[1]*h+H[2]*lz+H[3],hy=H[4]*lx+H[5]*h+H[6]*lz+H[7],hz=H[8]*lx+H[9]*h+H[10]*lz+H[11];o[i]=hx+(cx-hx)*w;o[i+1]=hy+(cy-hy)*w;o[i+2]=hz+(cz-hz)*w;
+  const u=o[i+5],v=o[i+6],s=o[i+7],k=1-w;o[i+5]=u+(D[0]*u+D[1]*v+D[2]*s-u)*k;o[i+6]=v+(D[4]*u+D[5]*v+D[6]*s-v)*k;o[i+7]=s+(D[8]*u+D[9]*v+D[10]*s-s)*k}}
+/* sleutelbeen: tot 60 graden beweegt alleen je arm, daarboven gaat je schouder mee omhoog en naar voren */
+const sleutel=(k,a,d)=>{const e=Math.acos(Math.max(-1,Math.min(1,Math.cos(a)*Math.cos(d)))),c=Math.max(0,e-1.05)*.24,f=Math.max(0,Math.min(1.2,-a-.5))*.05;return[e,c||f?[-k*.33*(1-Math.cos(c))-k*f*.3,.33*Math.sin(c),f]:null]};
+/* hand: vier vingers met drie kootjes en een duim met twee. kr = 0 open, 1 vuist */
+const hand=(o,arm,t,dun=0)=>{const k=HERO.kant_||1,kr=HERO.vuist_??.25,b=(m,w,h,d,e)=>box(o,m,w,h,d,T[t],e);b(tr(arm,0,-.588,0),.115+dun,.085,.15,0);
+ for(let n=0;n<4;n++){const L=[.045,.05,.046,.036][n],z=.054-n*.036,los=(1-kr)*(n-1.5)*-.07;let q=rx(rz(tr(arm,k*.012,-.622,z),-k*(.1+kr*1.25)),los);for(let j=0;j<3;j++){const l=L*[1,.8,.66][j],d=.046-j*.005;b(tr(q,0,-l/2,0),d+dun,l+.014,.033-j*.001+dun*.3,j%2*.05);q=rz(tr(q,0,-l,0),-k*(.18+kr*(j?1.15:1.35)))}}
+ let q=rz(rx(tr(arm,-k*.02,-.575,.075),-.75+kr*.45),-k*(.15+kr*.75));for(let j=0;j<2;j++){const l=.05-j*.01;b(tr(q,0,-l/2,0),.042-j*.004+dun,l+.014,.04,j*.05);q=rz(rx(tr(q,0,-l,0),.35),-k*(.2+kr*.7))}};
+return{weg,knik,rug,sleutel,hand}})();
 /* speler-poppetjes: kiezen in het menu, zichtbaar in de rugzak en bij samen spelen */
 const HERO={i:0,names:['CURLY','KNIGHT','ARCHER','WIZARD','LANCER'],
 draw(o,m,i,sw,swing,st,cf,sp){
  const X=HERO.look,G=typeof GEAR!=='undefined'&&X?GEAR.wear:null,ac=ACC.now(i),hat=!(G&&X.head)&&!ac[1]&&!KAPPER.stijl(i,ac),bare_=!(G&&X.armor>3),V=HERO.skin,_=MAKER.nu=ac,b=(mm,w,h,d,t)=>box(o,mm,w,h,d,T[t]);
  /* A = beweging van een medespeler (pals.js): losse heup, romp, hoofd, knieen en ellebogen; zonder A staat hij gewoon recht */
- let A=HERO.act||(typeof PALS!=='undefined'?PALS.calm(i,sw,swing,X,cf):null),mp_=typeof MODE!=='undefined'?MODE.nu(i):null,lang_=A&&!HERO.eigen&&(HERO.rokje||(G&&ARMORS[X.armor]&&ARMORS[X.armor].mage)||(mp_?mp_.d.includes('rok'):i===3)),hm=(lang_&&(A=STOFJE.pas(A)),A?tr(m,A.sx||0,-A.drop,0):m),u=A?tr(rz(rx(ry(tr(hm,0,.62,0),A.tw),A.ln),A.rl),0,-.62,0):m,h=MAKER.hd(A?tr(rx(ry(tr(u,0,1.33,0),A.hy),A.hp),0,-1.33,0):m);
+ let A=HERO.act||(typeof PALS!=='undefined'?PALS.calm(i,sw,swing,X,cf):null),mp_=typeof MODE!=='undefined'?MODE.nu(i):null,lang_=A&&!HERO.eigen&&(HERO.rokje||(G&&ARMORS[X.armor]&&ARMORS[X.armor].mage)||(mp_?mp_.d.includes('rok'):i===3)),hm=(lang_&&(A=STOFJE.pas(A)),A?tr(m,A.sx||0,-A.drop,0):m),bot=!!A&&!HERO.eigen,SL=bot?[-1,1].map(k=>{const a=A.arm[k<0?0:1];return BOT.sleutel(k,a[0],a[3])}):null,rk_=bot?(Math.max(0,SL[1][0]-2.09)-Math.max(0,SL[0][0]-2.09))*.12:0,rb_=bot?(Math.max(0,SL[1][0]-2.09)+Math.max(0,SL[0][0]-2.09))*.05:0,sch=bot&&!A.houd?[SL[0][1],SL[1][1]]:[null,null],HP_=bot&&(A.bk||A.bz)?tr(rz(ry(tr(hm,0,.62,0),A.bk||0),A.bz||0),0,-.62,0):hm,u=A?tr(rz(rx(ry(tr(hm,0,.62,0),A.tw),A.ln-rb_),A.rl+rk_),0,-.62,0):m,h=MAKER.hd(A?tr(rx(ry(tr(u,0,1.33,0),A.hy),A.hp),0,-1.33,0):m);
  const bend=(q,y,a)=>a?tr(rx(tr(q,0,y,0),a),0,-y,0):q;
- const BN_=[];STOFJE.uit();for(const k of [-1,1]){const L=A&&A.leg[k<0?0:1],leg=A?rx(rz(tr(ry(hm,L[3]||0),k*.15,.62,0),L[1]),L[0]):rx(tr(m,k*.15,.62,0),sw*k),shin=A?bend(leg,-.31,L[2]):bend(leg,-.31,Math.max(0,sw*k)*.8);
-  BN_.push([leg,shin]);V.leg(o,leg,shin,i,!(G&&X.feet));if(G)G.leg(o,shin,X)}if(A&&!HERO.eigen)STOFJE.zet(hm,u,BN_,A);if(HERO.rokje){const hq=tr(hm,0,.64,0);if(HERO.eigen||!A)HERO.rokje(hq);else STOFJE.om(()=>HERO.rokje(mul(u,tr(I(),0,.64,0))))}
+ const BN_=[];STOFJE.uit();for(const k of [-1,1]){const L=A&&A.leg[k<0?0:1],leg=A?rx(rz(tr(ry(HP_,L[3]||0),k*.15,.62,0),L[1]),L[0]):rx(tr(m,k*.15,.62,0),sw*k),shin=A?bend(leg,-.31,L[2]):bend(leg,-.31,Math.max(0,sw*k)*.8);
+  BN_.push([leg,shin]);const n_=o.length,sh_=bot?BOT.weg(shin):shin;V.leg(o,leg,sh_,i,!(G&&X.feet));if(G)G.leg(o,sh_,X);if(bot)BOT.knik(o,n_,leg,shin,-.31,.13,L[4]||0,m[7])}if(A&&!HERO.eigen)STOFJE.zet(hm,u,BN_,A,bot);const nr_=o.length;let h0_=0,h1_=0;if(HERO.rokje){const hq=tr(hm,0,.64,0);if(HERO.eigen||!A)HERO.rokje(hq);else STOFJE.om(()=>HERO.rokje(mul(u,tr(I(),0,.64,0))))}
  if(HERO.eigen)u=mul(tr(u,0,0,-.12),[.92,0,0,0,0,1,0,0,0,0,.5,0]);
- HERO.kort=!HERO.eigen&&KAPPER.kort(i,ac);STOFJE.om(()=>V.body(o,u,i,bare_,A,ac[3]));HERO.wie=i;if(HERO.lamp!=null&&!HERO.eigen)LAMP.op(o,u,HERO.lamp,A);if(!HERO.eigen){HERO.geenoor=KAPPER.geenoor(i,ac,hat,G?X.head:0);V.head(o,h,i,A,hat,ac);KAPPER.kapsel(o,h,i,ac,G&&!ac[1]?X.head:0);ACC.head(o,h,ac,A);ACC.back(o,HERO.kort?tr(u,0,0,-.075):u,ac,A)}const gi=!HERO.eigen&&HERO.isGit&&!HERO.bare&&HERO.isGit(X,i,st);if(gi)HERO.gitaar(o,u,X,i,st);if(i===3){if(A&&!HERO.eigen)STOFJE.om(()=>V.skirt(o,tr(u,0,.62,0)));else V.skirt(o,tr(hm,0,.62,0))}
- if(G){STOFJE.om(()=>G.body(o,u,ac[3]||HERO.eigen?{...X,cape:0}:X));if(!ac[1]&&!HERO.eigen)G.head(o,X.head===12?tr(mul(tr(h,0,1.6,0),[1.1,0,0,0,0,1,0,0,0,0,1.08,0]),0,-1.6,0):h,X)}
+ HERO.kort=!HERO.eigen&&KAPPER.kort(i,ac);STOFJE.om(()=>V.body(o,u,i,bare_,A,ac[3]));HERO.wie=i;if(HERO.lamp!=null&&!HERO.eigen)LAMP.op(o,u,HERO.lamp,A);if(!HERO.eigen){HERO.geenoor=KAPPER.geenoor(i,ac,hat,G?X.head:0);h0_=o.length;V.head(o,h,i,A,hat,ac);KAPPER.kapsel(o,h,i,ac,G&&!ac[1]?X.head:0);ACC.head(o,h,ac,A);h1_=o.length;ACC.back(o,HERO.kort?tr(u,0,0,-.075):u,ac,A)}const gi=!HERO.eigen&&HERO.isGit&&!HERO.bare&&HERO.isGit(X,i,st);if(gi)HERO.gitaar(o,u,X,i,st);if(i===3){if(A&&!HERO.eigen)STOFJE.om(()=>V.skirt(o,tr(u,0,.62,0)));else V.skirt(o,tr(hm,0,.62,0))}if(!G&&bot)BOT.rug(o,nr_,u,HP_,sch,h0_,h1_);
+ if(G){STOFJE.om(()=>G.body(o,u,ac[3]||HERO.eigen?{...X,cape:0}:X));if(bot)BOT.rug(o,nr_,u,HP_,sch,h0_,h1_);if(!ac[1]&&!HERO.eigen)G.head(o,X.head===12?tr(mul(tr(h,0,1.6,0),[1.1,0,0,0,0,1,0,0,0,0,1.08,0]),0,-1.6,0):h,X)}
  const KR=m=>{const z=A&&A.krimp!=null?Math.max(.02,A.krimp):1;return z<1?mul(m,[z,0,0,0,0,z,0,0,0,0,z,0]):m};
  const AH=A&&A.houd&&!gi&&!HERO.bare&&!HERO.hap_&&G&&i!==3&&WEAPONS[X.weapon]&&(HERO.recht?{...A,houd:A.houd.map((v,n)=>v+(HOUDING.G.basis[n]-v)*HERO.recht)}:A),IK=AH?HOUDING.armen(u,AH,X.weapon):null;
- if(!HERO.eigen)for(const k of [-1,1]){const mage=i===3&&k<0,[aa,wa]=mage?HERO.armPose(cf||0,sp===2):[0,0],R=A&&A.arm[k<0?0:1],gA=gi?HERO.gitArm(k,!HERO.recht&&X===HERO.zelf):0,up=IK?(k<0?IK.R:IK.L)[0]:gA?rx(rz(ry(tr(u,k*.39,1.22,0),gA[1]),gA[3]),gA[0]):A?rx(rz(ry(tr(u,k*.39,1.22,0),R[1]),R[3]),mage&&cf>0?aa:R[0]):rx(tr(m,k*.39,1.22,0),mage&&cf>0?aa:k<0&&swing?-1.8:-sw*k*.6),el=gA?gA[2]:A?mage&&cf>0?.12:R[2]:0,arm=IK?(k<0?IK.R:IK.L)[1]:bend(up,-.29,-el);
-  V.arm(o,up,arm,i,bare_,!(G&&X.hand));if(G)G.arm(o,up,X,arm);if(k>0&&HERO.hap_)HERO.hapje(o,tr(arm,0,-.63,.09),HERO.hap_);
+ if(!HERO.eigen)for(const k of [-1,1]){const mage=i===3&&k<0,[aa,wa]=mage?HERO.armPose(cf||0,sp===2):[0,0],R=A&&A.arm[k<0?0:1],gA=gi?HERO.gitArm(k,!HERO.recht&&X===HERO.zelf):0,sc_=sch[k<0?0:1],up=IK?(k<0?IK.R:IK.L)[0]:gA?rx(rz(ry(tr(u,k*.39,1.22,0),gA[1]),gA[3]),gA[0]):A?rx(rz(ry(sc_?tr(u,k*.39+sc_[0],1.22+sc_[1],sc_[2]):tr(u,k*.39,1.22,0),R[1]),R[3]),mage&&cf>0?aa:R[0]):rx(tr(m,k*.39,1.22,0),mage&&cf>0?aa:k<0&&swing?-1.8:-sw*k*.6),el=gA?gA[2]:A?mage&&cf>0?.12:R[2]:0,arm=IK?(k<0?IK.R:IK.L)[1]:bend(up,-.29,-el);
+  const na_=o.length,ar_=bot?BOT.weg(arm):arm;HERO.kant_=k;HERO.vuist_=!A?.3:IK||gi||k<0&&!HERO.bare?1:k>0&&HERO.hap_?.8:G&&k>0&&X.shield>=0&&!HERO.bare&&!HERO.greep&&!(WEAPONS[X.weapon]&&WEAPONS[X.weapon].two)?1:Math.min(1,A.vuist??.25);V.arm(o,up,ar_,i,bare_,!(G&&X.hand));if(G)G.arm(o,up,X,ar_);if(bot)BOT.knik(o,na_,up,arm,-.29,.12);if(k>0&&HERO.hap_)HERO.hapje(o,tr(arm,0,-.63,.09),HERO.hap_);
   if(G&&k>0&&X.shield>=0&&(!WEAPONS[X.weapon]||!WEAPONS[X.weapon].two)&&!HERO.bare&&!HERO.greep)GEAR.shield(o,A?KR(tr(rx(tr(arm,.02,-.5,0),(el-R[0])*Math.max(.8,A.guard)),0,0,.19)):tr(arm,.02,-.5,.19),X.shield,.52,.66);
   if(k<0&&!HERO.bare&&!gi){/* recht = in de spiegel en bij het kiezen: het wapen rechtop */const c=HERO.recht||0,w=IK?IK.w:KR(c?rz(rx(tr(arm,-.02*c,-.6,.06+.09*c),(A?1.45+A.wr:1.45)*(1-c)+c*(.1+(A?el-R[0]:0))),A?A.wz*(1-c):0):A?rz(rx(tr(arm,0,-.6,.06),1.45+A.wr),A.wz):rx(tr(arm,0,-.6,.06),1.45));
    if(i===3)HERO.staff(o,A?KR(rx(tr(arm,0,-.6,.1),cf>0?wa-aa+el:(el-R[0])*.85)):rx(tr(arm,0,-.6,.1),cf>0?wa-aa:0),st|0,T[['fire','metal','leaf'][sp|0]],(cf||0)*14,1.45);
@@ -4670,7 +4698,7 @@ return{SK,curls,
   else if(i===4){B(0,-.45,0,.215,.3,.235,'gHide');B(0,-.4,.125,.14,.2,.03,'bronze');B(0,-.31,.13,.1,.06,.04,'gIvory');for(let n=0;n<3;n++)B(0,-.36-n*.08,0,.225,.022,.245,'nCrat');B(0,-.58,.045,.22,.08,.32,'leather');B(0,-.56,.2,.12,.05,.04,'bronze')}
   else{B(0,-.58,.05,.2,.07,.32,'nWine');B(0,-.56,.22,.1,.06,.06,'nWine');B(0,-.535,.24,.05,.05,.04,'gold')}},
  arm(o,up,arm,i,bare,own){const a=at(o,up),B=at(o,arm),t=SK[i].cloth;a(0,-.14,0,.17,.34,.19,t);B(0,-.41,0,.16,.26,.18,t);
-  /* hand met vingers */const s=own&&i===1?'iron':'skin';B(0,-.59,0,.13,.08,.15,s);for(let n=0;n<4;n++)B(.0,-.645,-.054+n*.036,.12,.05,.03,s);B(0,-.6,.085,.06,.07,.04,s);
+  /* hand met vingers */const s=own&&i===1?'iron':'skin';BOT.hand(o,arm,s);
   if(!own)return;
   if(i===0){B(0,-.53,0,.175,.045,.195,'ink');if(bare){a(0,-.29,0,.176,.02,.196,'shade');a(0,-.02,0,.176,.014,.196,'shade')}}
   else if(i===1){B(0,-.43,0,.18,.18,.2,'skSteel');B(0,-.535,0,.2,.05,.22,'wEdge');B(0,-.31,-.09,.14,.11,.05,'gold');B(0,-.565,0,.15,.04,.17,'skSteel')}
@@ -5179,13 +5207,13 @@ function step(p){
  const mv=w*(1-A.sit)*(1-A.dead),fw=v>.05?f/v:1,sd=v>.05?r/v:0,amp=(.52+.24*run)*mv,S1=Math.cos(A.ph-.3),breath=Math.sin(t*1.9);
  /* benen: heup, opzij, knie */
  const crouch=lim(A.land*.55*Math.sin(Math.min(1,A.land)*Math.PI*.5)+A.guard*.24+A.dash*.35+.05,0,.75);A.hk=go(A.hk||0,q.hk&&!q.ry&&!q.su&&!q.dd?1:0,11);A.drop=(.012*(KE.h[0]+KE.h[1])+.62*(1-Math.cos(crouch))+GANG.zak(A.ph,v,.62)*(1-A.air)+.25*A.hk)*(1-A.sit)*(1-A.dead);
- for(const k of [-1,1]){const n=k<0?0:1,ph=A.ph+(k<0?0:Math.PI),[vz,vy]=GANG.voet(ph,v,.62),laag=.62-A.drop-vy-KE.h[n]*.075;let [hip,knee]=GANG.buig(vz*A.fw,laag,.31,.31),side=Math.atan2(-vz*A.sd*.8,laag);
+ for(const k of [-1,1]){const n=k<0?0:1,ph=A.ph+(k<0?0:Math.PI),[vz,vy,vt]=GANG.voet(ph,v,.62),laag=.62-A.drop-vy-KE.h[n]*.075;let [hip,knee]=GANG.buig(vz*A.fw,laag,.31,.31),side=Math.atan2(-vz*A.sd*.8,laag);
   hip=hip*(1-A.air)+A.air*(k<0?-.75:-.15);knee=knee*(1-A.air)+A.air*(k<0?1.15:.85);
   hip=hip*(1-A.sit)-1.45*A.sit;knee=knee*(1-A.sit)+1.4*A.sit;side+=k*.04+k*.1*A.guard+(q.ry?k*.5*A.sit:0);
-  [hip,knee]=GANG.been(A['bv'+n]||(A['bv'+n]=[]),hip,knee,dt);const L=A.leg[n];L[0]=hip*(1-A.dead);L[1]=side;L[2]=Math.max(0,knee)*(1-A.dead);L[3]=KE.w[n]}
+  [hip,knee]=GANG.been(A['bv'+n]||(A['bv'+n]=[]),hip,knee,dt);const L=A.leg[n];L[0]=hip*(1-A.dead);L[1]=side;L[2]=Math.max(0,knee)*(1-A.dead);L[3]=KE.w[n];/* enkel: plat op de grond, hiel los bij het afzetten, tenen omhoog bij het neerzetten */L[4]=(-(L[0]+L[2])*(1-.8*lim(vy/.13,0,1))*(1-A.air)+vt*(1-A.air)+.3*A.air)*(1-A.sit)*(1-A.dead)}
  A.skirt=-S1*amp*.18-crouch*.35*(1-A.air)-A.sit*.7;
  /* armen: omhoog, opzij, elleboog, spreiden */
- const swing=S1*(.5+.35*run)*mv*A.fw,talk=A.talk>0?Math.min(1,A.talk*3):0,wv=Math.sin(t*9);let R=[swing-.1+breath*.02,0,.2+.25*mv+.8*run*mv,-.05-.02*breath],L=[-swing-.06-breath*.02,0,.2+.25*mv+.8*run*mv,.05+.02*breath],tw=S1*.12*mv,ln=.02+.07*mv*fw+.13*run*mv+breath*.008,wr=.1*mv,wz=0;
+ const swing=S1*(.46+.6*run)*mv*A.fw,voor_=Math.max(0,-swing),vr_L=Math.max(0,swing),talk=A.talk>0?Math.min(1,A.talk*3):0,wv=Math.sin(t*9);let R=[swing-.1+breath*.02-.12*run*mv,.3*voor_*run,.2+.12*mv+1.1*run*mv+.75*voor_*(1-run*.5),-.05-.02*breath-.05*run*mv],L=[-swing-.06-breath*.02-.12*run*mv,-.3*vr_L*run,.2+.12*mv+1.1*run*mv+.75*vr_L*(1-run*.5),.05+.02*breath+.05*run*mv],tw=S1*(.13+.16*run)*mv,ln=.02+.06*mv*fw+.27*run*mv*Math.max(0,fw)+breath*.008,wr=.1*mv,wz=0;
  if(mage)R=[-.45+swing*.35,0,.75,-.06];
  if(two){R=[T0[0]+swing*.12+breath*.02,T0[1],T0[2],0];L=[-.78+swing*.12+breath*.02,-.55,.45,0]}
  if(bow)R=[-.5+swing*.4,0,.5,-.05];
@@ -5200,7 +5228,7 @@ function step(p){
  if(A.bt<1&&!on){const g=A.bt<.5?ease(lim(A.bt/.38,0,1)):1-ease(lim((A.bt-.62)/.38,0,1)),n=(a,b)=>a.map((x,i)=>x+(b[i]-x)*g);R=n(R,[-2.75,.3,2.25,-.1]);if(num(q.gx&&q.gx[5])>=0&&!mage&&!bow)L=n(L,[.45,.05,.9,.2]);wr+=1.35*g;wz=0;tw-=.22*g;ln+=.05*g}
  const hit=A.hurt*A.hurt;ln-=.42*hit;tw+=.3*hit*Math.sin(A.seed*7);
  /* rustig staan: gewicht van been naar been, en af en toe een eigen gebaar */
- const rust=(1-w)*(1-A.air)*(1-A.sit)*(1-A.dead)*(1-A.guard)*(on||A.cf>0?0:1),duw=Math.sin(t*.55)*.6+Math.sin(t*.23+1)*.4,sx=lim(duw*1.6,-1,1)*.045*rust;A.sx=veer(A,'sx',sx,60,14,dt);for(const l of A.leg)l[1]-=A.sx/.62;
+ const rust=(1-w)*(1-A.air)*(1-A.sit)*(1-A.dead)*(1-A.guard)*(on||A.cf>0?0:1),duw=Math.sin(t*.55)*.6+Math.sin(t*.23+1)*.4,sx=lim(duw*1.6,-1,1)*.045*rust;{/* je gewicht gaat boven het been dat staat; de heup draait tegen de schouders in en zakt aan de kant van het vrije been. Een vrouw wiegt wat meer */const vr=Array.isArray(q.ax)&&q.ax[ACC.VR]===1?1.9:1,hk=Math.cos(A.ph-1.88)*mv*(1-A.air);A.sxl=-.014*vr*hk*(1-run*.5);A.bz=-.045*vr*hk;A.bk=-S1*(.1+.1*run)*mv*A.fw*(1-A.air);A.vuist=Math.max(.22,run*mv*.95,A.guard,on?1:0)}A.sx=veer(A,'sx',sx,60,14,dt)+A.sxl;for(const l of A.leg)l[1]-=A.sx/.62;
  const beurt=(t/8|0)%3,g8=t%8,geb=rust*(1-talk)*(mage||bow||bare?1:0)*(beurt===1?ease(lim((g8-1)/.5,0,1))*(1-ease(lim((g8-3.4)/.5,0,1))):0);if(geb>.01){const g=GEB[hero];L=L.map((x,i)=>x+(g[i]+(i===0?Math.sin(t*(hero===3?4.2:2.4))*(hero===3?.16:.05):0)-x)*geb)}
  const kijk=rust*(beurt===2?Math.sin(lim((g8-1)/5,0,1)*Math.PI*2)*.75:0);
  ln+=lim(A.acc*.014,-.16,.16)*(1-A.sit);
@@ -5208,10 +5236,11 @@ function step(p){
  /* cape en gewaad blijven wat achter */
  A.cape=veer(A,'cape',lim(f*.075+A.air*.3+Math.abs(sd)*.03*v,-.05,.55)+Math.sin(t*2.1)*.025+Math.sin(A.ph*2)*.05*mv,55,7,dt);A.swish=veer(A,'swish',lim(-turn*2.2-sd*.12*w-tw*.25,-.4,.4),70,7,dt);
  /* grote wapens: beide handen echt om de steel */
- const hs=two&&A.sit<.5&&A.dead<.4?HOUDING.soort(wapenId,!!q.gr):'';if(hs){const f=on?A.sw:0,v=HOUDING.maak(wapenId,hs,f,A.cb,on?0:A.guard,[A.ph,mv],t),kk=on?4200:260,cc=on?112:26;if(A.hw!==wapenId+hs){A.hw=wapenId+hs;for(let i=0;i<8;i++)if(A.V)delete A.V['h'+i]}for(let i=0;i<8;i++)v[i]=veer(A,'h'+i,v[i],kk,cc,dt);tw=v[6]+S1*.08*mv;ln=v[7]+.07*mv*fw+.1*run*mv+breath*.008-.42*hit;A.houd=v;const gr=STAND.grepen(wapenId,f,A.guard>.5&&!on,A.cb);{/* voeten uit elkaar: links voor, rechts achter; bij een slag nog wijder */const b=(1-mv)*(1-A.air)*(.55+(on?.75*Math.sin(Math.PI*Math.min(1,A.sw*1.25)):0));for(const [n,h_,kn,zij] of [[0,.3,.22,-.09],[1,-.36,.3,.09]]){const l=A.leg[n];l[0]+=h_*b;l[2]+=kn*b;l[1]+=zij*b}A.drop+=.03*b}A.grip=[veer(A,'g0',gr[0],kk,cc,dt),veer(A,'g1',gr[1],kk,cc,dt)]}else{A.houd=null;A.hw=0}
+ const hs=two&&A.sit<.5&&A.dead<.4?HOUDING.soort(wapenId,!!q.gr):'';if(hs){const f=on?A.sw:0,v=HOUDING.maak(wapenId,hs,f,A.cb,on?0:A.guard,[A.ph,mv],t),kk=on?4200:260,cc=on?112:26;if(A.hw!==wapenId+hs){A.hw=wapenId+hs;for(let i=0;i<8;i++)if(A.V)delete A.V['h'+i]}for(let i=0;i<8;i++)v[i]=veer(A,'h'+i,v[i],kk,cc,dt);tw=v[6]+S1*.08*mv;ln=v[7]+.07*mv*fw+.1*run*mv+breath*.008-.42*hit;A.houd=v;const gr=STAND.grepen(wapenId,f,A.guard>.5&&!on,A.cb);{/* voeten uit elkaar: links voor, rechts achter; bij een slag nog wijder */const b=(1-mv)*(1-A.air)*(.55+(on?.75*Math.sin(Math.PI*Math.min(1,A.sw*1.25)):0));for(const [n,h_,kn,zij] of [[0,.3,.22,-.09],[1,-.36,.3,.09]]){const l=A.leg[n];l[0]+=h_*b;l[2]+=kn*b;l[1]+=zij*b}A.drop+=.03*b;for(const l of A.leg)l[4]=-(l[0]+l[2])*(1-mv)+l[4]*mv}A.grip=[veer(A,'g0',gr[0],kk,cc,dt),veer(A,'g1',gr[1],kk,cc,dt)]}else{A.houd=null;A.hw=0}
+ if(on&&!bow&&!hs&&!A.sit){/* uitval: bij een klap stap je erin */const b=Math.sin(Math.PI*Math.min(1,A.sw*1.2))*(1-mv)*(1-A.air);for(const [n,h_,kn,zij] of [[0,.42,.2,-.06],[1,-.6,.8,.06]]){const l=A.leg[n];l[0]+=h_*b;l[2]+=kn*b;l[1]+=zij*b;l[4]=-(l[0]+l[2])*b+l[4]*(1-b)}A.drop+=.055*b}
  A.arm[0]=R;A.arm[1]=L;A.wr=wr;A.wz=wz;A.tw=tw;const pt=lim(num(q.pt),-1.3,1.3);
  A.ln=(ln-pt*.18+A.dash*.35*fw)*(1-A.sit*.8);if(q.ry){A.rl_=go(A.rl_||0,.34*lim((v-3.4)/2.2,0,1)+.42*lim(+q.ry[3]||0,0,1)+(jy>.05?.2:0),7);A.ln+=A.rl_*A.sit}else A.rl_=0;A.rl=veer(A,'rl',sd*(.07*mv+.3*A.dash)+turn*.5*w-A.sx*.7,170,15,dt);A.hp=hp;
- A.pitch=veer(A,'hp',-pt*.6-ln*.55+breath*.012-.12*A.hk+.35*hit+(geb>.01&&hero===3?.12*geb:0)-Math.abs(kijk)*.08,190,17,dt);A.hy=veer(A,'hy',-tw*.7-turn*2.2+kijk+rust*Math.sin(t*.43)*Math.sin(t*.29)*.22,150,17,dt);
+ A.pitch=veer(A,'hp',-pt*.6-ln*.72+breath*.012-.12*A.hk+.35*hit+(geb>.01&&hero===3?.12*geb:0)-Math.abs(kijk)*.08,190,17,dt);A.hy=veer(A,'hy',-tw*.7-turn*2.2+kijk+rust*Math.sin(t*.43)*Math.sin(t*.29)*.22,150,17,dt);
  /* live praten: de mond volgt de echte stem; bij de chat een vast ritme */
  const lv=PRAAT.level(p.peer),mw=lv>=0&&A.talk<=.5?lv:talk*Math.max(0,.5+.5*Math.sin(t*17)*Math.sin(t*6.7+1));A.mouth+=(mw-A.mouth)*Math.min(1,dt*(mw>A.mouth?34:20));A.blink=(t%3.7)<.12;return A}
 /* A.hp heet in het tekenen de knik van het hoofd: daarom een eigen kijkje */
@@ -11380,7 +11409,7 @@ V.leg=function(o,leg,shin,i,own){const a=ACC.now(i),b=pak(a,3),s=pak(a,4),p=MODE
 V.arm=function(o,up,arm,i,bare,own){const a=ACC.now(i);if(!boven(a))return a0.call(V,o,up,arm,i,bare,own);const j=pak(a,2),s=onder(a,i),B=at(o,up),C=at(o,arm),m=s.mouw??1,t=s.s&&s.s!=='skin'?s.s:s.r;
  if(j){const d=(j.dik||0)*.02,r=j.sm||j.r;B(0,-.14,0,.19+d,.34,.21+d,r,.02);C(0,-.4,0,.18+d,.25,.2+d,r,.02);if(j.dik>1)for(let n=0;n<3;n++){B(0,-.03-n*.1,0,.245,.075,.265,r,.05+n%2*.06);if(n<2)C(0,-.35-n*.1,0,.235,.075,.255,r,.05+n%2*.06)}if(j.wijd){C(0,-.47,-.02,.23,.14,.27,r,.03);C(0,-.535,-.02,.24,.025,.28,j.a||r,.2)}else C(0,-.515,0,.195+d,.04,.215+d,j.a||r,j.a?.2:.1);if(j.gl){B(0,-.14,.108+d/2,.02,.3,.01,j.gl,1+S_(time*3)*.3);C(0,-.4,.103+d/2,.02,.2,.01,j.gl,1+S_(time*3)*.3)}}
  else{const w=s.dik?.015:0;B(0,-.14,0,.165,.34,.185,m?t:'skin');if(m===1){B(0,-.06,0,.18,.2,.2,t,.02);B(0,-.23,0,.168,.16,.188,'skin');if(s.a)B(0,-.15,0,.184,.025,.204,s.a,.15)}C(0,-.41,0,.16+w,.26,.18+w,m>1?t:'skin');if(m>1)C(0,-.525,0,.172+w,.035,.192+w,s.a||t,.12)}
- C(0,-.59,0,.13,.08,.15,'skin');for(let n=0;n<4;n++)C(0,-.645,-.054+n*.036,.12,.05,.03,'skin');C(0,-.6,.085,.06,.07,.04,'skin')};
+ BOT.hand(o,arm,'skin')};
 /* het gewaad van de tovenaar gaat weg zodra je een broek of een jas aan hebt; rokjes hangen aan je heup */
 V.skirt=function(o,m){const a=ACC.now(HERO.wie|0);if(a[K+3]||boven(a))return;return s0.call(V,o,m)};
 const teken=HERO.draw;HERO.draw=function(o,m,i,...r){const a=ACC.now(i),l=HERO.look;been=0;if(!heeft(a))return teken.call(HERO,o,m,i,...r);const kl=a[K+3]||boven(a);if(l)HERO.look={...l,...(kl?{armor:0,belt:0}:{}),...(a[K+4]?{feet:0}:{})};
